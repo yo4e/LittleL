@@ -1,8 +1,8 @@
-<!doctype html><html lang="ja"><meta charset="utf-8">
+<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little L · World</title>
-<style>body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}</style>
-<canvas></canvas><p></p><nav><button></button><button>視点を戻す</button><button>軽量</button></nav>
+<style>nav{display:flex;flex-wrap:wrap;max-width:calc(100% - 48px)}#lang{color:#aaf1d2}@media(max-width:430px){nav button{padding:10px 8px;font-size:12px}}body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}</style>
+<canvas></canvas><p></p><nav><button></button><button>Reset view</button><button>Lite</button><button id="lang" lang="ja">日本語</button></nav>
 <script>"use strict";
 /*!
 MIT License
@@ -725,6 +725,29 @@ class Renderer{
   }
 }
 (function player(source){
+function languagePreference(){
+  const key='little-l.language',url=new URL(location.href);
+  const requested=url.searchParams.get('lang');
+  const site=/^https?:$/.test(location.protocol);
+  let selected=document.documentElement.lang;
+  function save(lang){
+    selected=lang;
+    if(site)try{localStorage.setItem(key,lang)}catch{}
+  }
+  if(requested==='en'||requested==='ja')save(requested);
+  else if(site)try{selected=localStorage.getItem(key)||selected}catch{}
+  function sync(scene){
+    if(!site)return;
+    const current=new URL(location.href);
+    if(scene)scene==='harbor'?current.searchParams.delete('world'):current.searchParams.set('world',scene);
+    if(selected==='ja'||current.searchParams.has('lang'))current.searchParams.set('lang',selected);
+    if(location.href!==current.href)history.replaceState(history.state,'',current);
+  }
+  return {lang:selected==='ja'?'ja':'en',save,sync};
+}
+  const pref=languagePreference();
+  let english=pref.lang==='en';
+  document.documentElement.lang=pref.lang;
   const canvas=document.querySelector('canvas'),note=document.querySelector('p');
   try{
     const scene=compile(source);
@@ -762,11 +785,19 @@ class Renderer{
       }else move(...q,1,e.shiftKey||e.buttons===2);
     };
     canvas.onwheel=e=>{e.preventDefault();move(0,0,Math.exp(clamp(.0015*e.deltaY,-.33,.33)))};
-    const play=()=>{buttons[0].textContent=running?'一時停止':'再生'};
+    function play(){
+      buttons[0].textContent=english?(running?'Pause':'Play'):(running?'一時停止':'再生');
+      buttons[1].textContent=english?'Reset view':'視点を戻す';
+      buttons[2].textContent=english?(renderer.lite?'Standard':'Lite'):(renderer.lite?'標準':'軽量');
+      buttons[3].textContent=english?'日本語':'English';
+      buttons[3].lang=english?'ja':'en';
+      document.documentElement.lang=english?'en':'ja';
+    }
+    buttons[3].onclick=()=>{english=!english;play();pref.save(document.documentElement.lang);pref.sync()};
     buttons[0].hidden=!scene.animated;
     buttons[0].onclick=()=>{running=!running;play();last=0;dirty=true};
     buttons[1].onclick=home;
-    buttons[2].onclick=()=>{renderer.lite=!renderer.lite;buttons[2].textContent=renderer.lite?'標準':'軽量';dirty=true};
+    buttons[2].onclick=()=>{renderer.lite=!renderer.lite;play();dirty=true};
     function resize(){
       const s=Math.min(devicePixelRatio,2,Math.sqrt(2100000/(innerWidth*innerHeight)));
       canvas.width=Math.round(innerWidth*s);canvas.height=Math.round(innerHeight*s);
@@ -783,6 +814,6 @@ class Renderer{
     canvas.onwebglcontextlost=e=>e.preventDefault();
     canvas.onwebglcontextrestored=()=>{renderer=new Renderer(canvas);dirty=true};
     resize();home();play();requestAnimationFrame(frame);
-  }catch(e){note.textContent=e.message}
+  }catch(e){note.textContent=english&&e.message.includes('WebGL 2 対応')?'Open this page in a browser that supports WebGL 2.':e.message}
 })("little 1\n// 潮待ちの灯台  ·  An island post office in the inner sea\nseed 1321\nview 10 5.6 15 0 2.36 0\nsky #3697cc #ffefce\nsun -4 7 5\nwater 0 #137e90\n\nmat wall #fff1cc matte\nmat stripe #d74832 matte\nmat tile #aa3a23 wood\nmat trim #153946 metal\nmat glass #286776 metal\nmat brass #ffb344 metal\nmat lamp #ffe294 glow\nmat oak #a95930 wood\nmat cliff #736967 rock\nmat pale #baa58a rock\nmat sod #96aa43 leaf\nmat pine #195645 leaf\nmat moss #39824c leaf\nmat sail #fff7dc matte\n\n// Reusable vocabulary in this file only\ndef cypress\n  rod trunk oak .12 .085 .57\n  orb leaf pine .29 1.05 .29 at 0 1.22 0\n  orb crown moss .246 .76 .24 at -.03 1.55 .02\nend\ndef cottage\n  box house wall 2 1.26 1.57 at 0 .63 0\n  tri gable wall -1 1.26 .785 1 1.26 .785 0 2 .785\n  tri back wall -1 1.26 -.785 1 1.26 -.785 0 2 -.785\n  box roofL tile 1.48 .13 1.96 at -.54 1.61 0 rot 0 0 36\n  box roofR stripe 1.48 .13 1.96 at .54 1.61 0 rot 0 0 -36\n  box chimney wall .27 1 .26 at .58 1.79 -.37\n  box cap tile .32 .1 .32 at .58 2.29 -.37\n  box door trim .44 .96 .06 at .25 .48 .79\n  orb knob brass .04 .04 .04 at .37 .51 .84\n  box window glass .42 .46 .04 at -.51 .74 .79\n  box bar wall .035 .47 .06 at -.51 .74 .8\n  box flower oak .54 .14 .16 at -.51 .48 .86\n  row side 2 0 0 .69\n    box pane glass .04 .39 .35 at 1 .78 -.39\n    box sill wall .09 .07 .44 at 1 .55 -.39\n  end\n  orb eye trim .15 .15 .06 at 0 1.55 .79\nend\ndef post\n  rod pile oak .091 .084 1.03\n  rod band trim .088 .088 .09 at 0 .83 0\n  rod cap wall .085 .085 .10 at 0 1 0\nend\ndef skiff\n  orb hull stripe .46 .26 1.2\n  orb rim sail .465 .12 1.18 at 0 .135 0\n  orb inside oak .39 .1 1.03 at 0 .2 0\n  rod mast oak .04 .028 2.19 at 0 .2 0\n  tri main sail .005 2.32 .073 .01 .52 .08 .16 .52 1.05\n  tri jib #ffb234 0 2.08 -.105 -.12 .48 -1.07 0 .48 -.09\n  tri pennant stripe 0 2.41 0 0 2.23 0 -.07 2.32 .58\nend\ndef gull\n  tri a sail 0 0 0 -.51 .19 -.04 -.22 -.02 .19\n  tri b sail 0 0 0 .51 .19 -.04 .22 -.02 .19\n  orb body sail .062 .05 .18\nend\n\n// Outer sea and stepped rocky coast\nring horizon 42 48\n  orb isle #7ca7a9 3~10 1~6 3~7 at 0 -1 0\nend\nring middle 16 30\n  rod ridge #568f92 1.3~4 .55~1.2 .8~3.8 at 0 -.4 0\nend\ngroup island\n  rod base cliff 3.96 3.37 1.42 at 0 -.48 0\n  rod meadow sod 3.42 3.23 .25 at 0 .88 0\n  ring cliffs 33 3.32\n    rod basalt cliff .44~.78 .25~.52 .62~1.48 at 0 -.39 0 rot -12~6 0 0\n    orb boulder pale .22~.49 .31~.61 .26~.52 at 0 .01 .67\n    orb weed moss .26~.54 .12~.39 .22~.46 at 0 .9 -.06\n  end\n  ring ledge 21 4.4\n    orb pool cliff .27~.68 .13~.45 .29~.51 at 0 -.11 0\n  end\n  use west cottage at -1.43 1.12 1.17 rot 0 19 0 scale .91 .91 .91\n  use east cottage at 1.48 1.12 -.29 rot 0 56 0 scale .84 .84 .84\n  use left cypress at -2.63 1.08 .49 scale 1 1.35 1\n  use right cypress at 2.53 1.08 -.88\n  row grove 5 .82 0 -.1 at -1.9 1.08 -1.64\n    use tree cypress scale 1 .78~1.45 1\n  end\n  scatter flowers 94 3.4 1.22 at .42 1.11 1.55 near 27\n    orb bloom #ffce51 .055 .034~.14 .056\n  end\nend\n\ngroup beacon at -.47 1.1 -.53\n  rod base pale 1.16 1.03 .45\n  rod low wall 1.02 .84 1.7 at 0 .44 0\n  rod red stripe .844 .73 1.12 at 0 2.13 0\n  rod high wall .734 .621 1.14 at 0 3.24 0\n  rod gallery trim .67 1.04 .22 at 0 4.37 0\n  rod walk wall 1.05 1.05 .112 at 0 4.583 0\n  hoop rim trim .99 .026 at 0 5.074 0\n  ring rail 22 .99 at 0 4.67 0\n    rod pillar trim .019 .019 .42\n  end\n  ring lantern 8 .54 at 0 4.68 0\n    rod stud trim .045 .044 .87\n  end\n  orb light lamp .433 .407 .433 at 0 5.14 0\n  group lens at 0 5.16 0 spin 0 45 0\n    orb flare lamp .19 .18 .102 at 0 0 .57\n    box plate brass .44 .48 .07 at 0 0 -.37\n  end\n  rod eave trim .772 .79 .119 at 0 5.53 0\n  rod hat stripe .852 .128 .59 at 0 5.64 0\n  rod needle brass .053 .018 .53 at 0 6.21 0\n  orb bead brass .091 .091 .091 at 0 6.74 0\n  box door trim .48 1.2 .185 at 0 .91 .92\n  orb window glass .121 .178 .094 at 0 3.78 .697\n  orb port glass .111 .167 .097 at .65 1.54 .628\nend\n\ngroup pier at 1 .04 2.4 rot 0 18 0\n  row deck 21 0 0 .205\n    box slat oak 1.38~1.5 .124 .191 at 0 .51 0\n  end\n  row pairs 5 0 0 1\n    use l post at -.62 0 0\n    use r post at .62 0 0\n  end\n  row stair 5 0 0 .18\n    box tread pale 1.02 .16 .19 at 0 1:-.11 -.49\n  end\nend\nuse moored skiff at 4.1 .092 2.84 rot 0 -39 -3 bob .062 3 sway 2 4\nuse afloat skiff at -5 .085 1.97 rot 0 -54 2 bob .071 4 scale 1.21 1.21 1.21\ngroup birds spin 0 -6 0\n  scatter flight 7 3.1 2.5 at 3 6.1 -.85\n    use tern gull at 0 -.5~.7 0 scale .8 .8 .8 bob .18 4~7 sway 9 3~6\n  end\nend\ngroup balloon at -7.3 2.16 -.85 bob .24 9\n  ring scarlet 6 .49 at 0 3.54 0\n    orb gore #e63126 .68 1.84 1.12\n  end\n  ring vanilla 6 .49 at 0 3.54 0 rot 0 30 0\n    orb gore #fff0c9 .68 1.84 1.12\n  end\n  orb crown #dc3424 .53 .13 .53 at 0 5.31 0\n  rod skirt #fff0c9 .44 1.03 .54 at 0 1.37 0\n  hoop mouth stripe .445 .06 at 0 1.38 0\n  ring rigging 6 .335 at 0 .39 0\n    rod rope trim .023 .023 1.03 rot 6.4 0 0\n  end\n  rod basket oak .28 .35 .45\n  hoop lip #edb664 .352 .048 at 0 .45 0\n  hoop binding trim .306 .024 at 0 .15 0\n  rod burner trim .105 .125 .14 at 0 .96 0\n  orb fire lamp .085 .18 .085 at 0 1.22 0\nend\nedit pier/pairs[2]/r/cap tint #6ddaff\n");
 </script></html>

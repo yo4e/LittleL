@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Little L · 白樺の森の郵便局</title>
+<title>Little L · Birchwood Post Office</title>
 <link rel="icon" href="mark.svg">
 <meta name="theme-color" content="#12383a">
-<meta name="description" content="小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。">
+<meta name="description" content="Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.">
 
 <style>
 *{box-sizing:border-box}
@@ -73,21 +73,185 @@ body:after{background:linear-gradient(#10273260,transparent 22%,transparent 59%,
  #tabs a::before,#tabs i{width:6px;height:6px}
 }
 @media(max-width:330px){#tabs a,#tabs button{padding:0 6px;gap:3px}}
+/* Language controls shared by the two interactive pages. */
+#lang{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;cursor:pointer;border:0;border-radius:22px;
+  color:#f7fffc;background:transparent;font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;letter-spacing:.015em;
+  height:36px;min-width:80px;padding:0 10px;z-index:4}
+#lang svg{fill:none;stroke:currentColor;stroke-width:1.7;width:16px;height:16px}
+body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px solid #ffffff30;
+  box-shadow:0 2px 16px #00292722;backdrop-filter:blur(14px);padding:0 13px}
+#lang:hover{background:#345c5b}
+#lang:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
+:lang(en)>h1,html[lang=en] h1{font:normal clamp(30px,3.7vw,54px)/1.22 Georgia,serif;letter-spacing:-.031em}
+:lang(en) #measure{width:min(309px,94%)}
+:lang(en) #files button,:lang(en) #files .file{gap:5px;white-space:nowrap}
+:lang(en) #tabs button,:lang(en) #tabs a{font-weight:600}
+html[lang=en] footer p{font-weight:500;font-size:14px}
+@media(min-width:621px) and (max-width:1100px){#tabs button,#tabs a{padding:0 11px}}
+@media(max-width:1100px){
+  body>#lang{left:22px;top:78px}
+}
+@media(max-width:760px){
+  body>#lang{left:13px;top:64px;height:34px}
+  html[lang=en] footer p{max-width:93vw;font-size:12px}
+  html[lang=en] aside:not(#editor){width:179px}
+  html[lang=en] footer{right:12px}
+}
+@media(max-height:540px){body>#lang{left:auto;top:9px;right:13px}aside:not(#editor){top:64px}}
+@media(max-width:550px) and (max-height:540px){
+ body>#lang{top:65px;left:10px;right:auto}
+ body>#tabs{left:50%;transform:translateX(-50%)}
+}
+@container stage (max-width:1020px){
+ #menu{right:14px;top:18px}
+ #brand{left:15px;top:17px}
+ #brand small{display:none}
+ #tabs{top:76px}
+ #measure{top:131px;max-height:calc(100% - 225px)}
+ #caption{bottom:91px}
+}
+@container stage (max-width:620px){
+ #menu{top:12px;right:9px;gap:0}
+ #brand{top:17px;left:12px}
+ #menu .sep{margin:0 1px}
+ #menu #lang{padding:0 7px;min-width:0;height:34px}
+ #menu #lang svg{width:14px;height:14px}
+ #tabs{top:65px}
+ #caption{bottom:104px}
+ #measure{right:9px;top:116px}
+ html[lang=en] #transform,html[lang=en] #balloon{padding:0 10px;font-size:12px}
+}
+@container stage (max-width:406px){
+ #menu #lang svg{display:none}
+ #tabs button,#tabs a{font-size:11px;padding:0 8px;gap:4px}
+ #tabs a::before,#tabs i{width:6px;height:6px}
+ #tools{left:9px;right:9px}
+ html[lang=en] #transform svg,html[lang=en] #balloon svg{display:none}
+}
+@container stage (max-width:350px){
+ #brand svg{display:none}
+ #menu #lang{font-size:11px}
+ #menu .icon,#codeButton{width:30px}
+ #tabs a,#tabs button{padding:0 5px;font-size:11px}
+ #tools{gap:4px}
+ #tools button.icon{width:27px}
+ #caption{bottom:118px}
+}
+@media(max-width:370px){
+ #files button,#files .file{padding:0 3px}
+ #files svg{width:13px}
+}
+@media(max-height:515px){
+ #menu{top:9px}
+ #stage #tabs{top:9px}
+ #measure{top:63px;max-height:calc(100% - 135px)}
+}
+@media(max-height:515px) and (max-width:735px){
+ #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
+ #measure{top:110px;max-height:calc(100% - 180px)}
+}
 </style>
-<noscript>Little L を動かすには JavaScript と WebGL 2 が必要です。</noscript>
-<canvas aria-label="森をドラッグで回転、スクロールで前後移動"></canvas>
-<header><svg viewBox="0 0 44 44" width="42"><path fill="#fdfaea" d="M5 4h10v26l23-6v10L5 42z"/><path fill="#96efcf" d="M29 0c-.9 9.5-2.5 12.5-10 14 7.5 1.9 9.4 5.3 10 14 1.1-9 3.3-12.3 11-14-7.5-1.6-9.8-5.6-11-14"/></svg><div><strong><a class="source" href="https://github.com/yo4e/LittleL" target="_blank" rel="noopener noreferrer" title="GitHubでソースを読む（別タブ）">Little L<sup>↗</sup></a></strong><small>FIELD STUDY</small></div></header>
-<nav id="tabs" aria-label="世界を選ぶ">
-<a aria-current="page" style="--dot:#53b697" href="./">森の郵便局</a>
-<a style="--dot:#e47653" href="studio.html">灯台の島</a>
-<a style="--dot:#cb82cb" href="studio.html?world=garden">空中庭園</a>
-<a style="--dot:#d69c4d" href="studio.html?world=sands">砂漠の時計</a>
+<noscript>Little L requires JavaScript and WebGL 2.</noscript>
+<canvas aria-label="Drag to orbit the forest. Scroll to zoom."></canvas>
+<header><svg viewBox="0 0 44 44" width="42"><path fill="#fdfaea" d="M5 4h10v26l23-6v10L5 42z"/><path fill="#96efcf" d="M29 0c-.9 9.5-2.5 12.5-10 14 7.5 1.9 9.4 5.3 10 14 1.1-9 3.3-12.3 11-14-7.5-1.6-9.8-5.6-11-14"/></svg><div><strong><a class="source" href="https://github.com/yo4e/LittleL" target="_blank" rel="noopener noreferrer" title="View source on GitHub (new tab)">Little L<sup>↗</sup></a></strong><small>FIELD STUDY</small></div></header><button type="button" id="lang" lang="ja" aria-label="日本語に切り替える"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.2" ry="10"/><path d="M2 12h20"/></svg><span>日本語</span></button>
+<nav id="tabs" aria-label="Choose a world">
+<a aria-current="page" style="--dot:#53b697" href="./">Post Office</a>
+<a style="--dot:#e47653" href="studio.html">Island</a>
+<a style="--dot:#cb82cb" href="studio.html?world=garden">Garden</a>
+<a style="--dot:#d69c4d" href="studio.html?world=sands">Clock</a>
 </nav>
-<aside title="描画に使う配列と配置バッファの容量。影や画面、端末の総メモリは含みません。"><div>展開ノード <b id="nodes"></b></div><em><i></i></em><div>CPU 配列 <b id="cpu"></b></div><div>GPU 配置 <b id="gpu"></b></div></aside>
-<footer><small>01　 /　 DISTANCE &amp; MEMORY</small><h1>白樺の森の郵便局</h1><p>遠ざかってから、ポストを青くして戻ってみよう。</p></footer>
-<section><label>近<input type="range" min="8" max="85" step=".1" aria-label="視点の距離">遠<span id="distance"></span></label>
-<nav aria-label="距離と色を変える"><button id="travel">遠ざかる</button><button id="paint">ポストを青く</button></nav></section>
+<aside title="Selected CPU arrays and the GPU instance buffer. Excludes shadows, the display and other memory."><div>Nodes <b id="nodes"></b></div><em><i></i></em><div>CPU arrays <b id="cpu"></b></div><div>GPU buffer <b id="gpu"></b></div></aside>
+<footer><small>01　 /　 DISTANCE &amp; MEMORY</small><h1>Birchwood Post Office</h1><p>Move away, paint the mailbox blue, then come back.</p></footer>
+<section><label>Near<input type="range" min="8" max="85" step=".1" aria-label="Camera distance">Far<span id="distance"></span></label>
+<nav aria-label="Change distance and color"><button id="travel">Move away</button><button id="paint">Paint it blue</button></nav></section>
 <output hidden></output>
+<script>
+"use strict";
+function languagePreference(){
+  const key='little-l.language',url=new URL(location.href);
+  const requested=url.searchParams.get('lang');
+  const site=/^https?:$/.test(location.protocol);
+  let selected=document.documentElement.lang;
+  function save(lang){
+    selected=lang;
+    if(site)try{localStorage.setItem(key,lang)}catch{}
+  }
+  if(requested==='en'||requested==='ja')save(requested);
+  else if(site)try{selected=localStorage.getItem(key)||selected}catch{}
+  function sync(scene){
+    if(!site)return;
+    const current=new URL(location.href);
+    if(scene)scene==='harbor'?current.searchParams.delete('world'):current.searchParams.set('world',scene);
+    if(selected==='ja'||current.searchParams.has('lang'))current.searchParams.set('lang',selected);
+    if(location.href!==current.href)history.replaceState(history.state,'',current);
+  }
+  return {lang:selected==='ja'?'ja':'en',save,sync};
+}
+
+// Only the initial chrome is bound. No user code, filenames or editor content
+// is inspected or translated. Language changes never recreate the world.
+function siteLocale(messages) {
+  const button=document.getElementById('lang');
+  const pref=languagePreference();
+  let lang=pref.lang;
+  const ja=new Map(Object.entries(messages).map(([key,value])=>[value,key]));
+  const fixed=[],live=new Map();
+  const strings=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+  while(strings.nextNode()){
+    const node=strings.currentNode;
+    if(node.parentElement.closest('script,style,pre,textarea,noscript'))continue;
+    const original=node.data,english=original.trim();
+    if(ja.has(english))fixed.push(()=>node.data=lang==='en'?original:original.replace(english,ja.get(english)));
+  }
+  for(const element of document.querySelectorAll('[title],[aria-label],meta[name="description"]')){
+    for(const attr of ['title','aria-label','content']){
+      const english=element.getAttribute(attr);
+      if(ja.has(english))fixed.push(()=>{
+        const value=lang==='en'?english:ja.get(english);
+        element.setAttribute(attr,value);
+        if(attr==='title'&&element.dataset.icon)element.setAttribute('aria-label',value);
+      });
+    }
+  }
+  function text(s){
+    if(lang==='ja')return s;
+    if(Object.hasOwn(messages,s))return messages[s];
+    if(/^反映しました/.test(s))return s.replace('反映しました　rev ','Applied · rev ');
+    if(/^\d+ 件の差分/.test(s))return s.replace(/(\d+).*/,'Applied $1 edits.');
+    if(/^(未反映の下書き|反映済みの世界)を /.test(s))return s.replace(/^(未反映の下書き|反映済みの世界)を (\.[a-z]+) に書き出しました。 /,
+      (_,what,ext)=>(what==='未反映の下書き'?'Draft':'World')+' saved as '+ext+' · ');
+    return typeof englishError==='function'?englishError(s):s;
+  }
+  function write(node,s){
+    live.set(node,s);
+    node.textContent=text(s);
+  }
+  function update(){
+    document.documentElement.lang=lang;
+    for(const render of fixed)render();
+    for(const [node,s] of live)node.textContent=text(s);
+    const english=lang==='en';
+    button.querySelector('span').textContent=english?'日本語':'English';
+    button.lang=english?'ja':'en';
+    button.setAttribute('aria-label',english?'日本語に切り替える':'Switch to English');
+    button.title=button.getAttribute('aria-label');
+    for(const link of document.querySelectorAll('#tabs a')){
+      const url=new URL(link.href);
+      url.searchParams.set('lang',lang);
+      link.href=url.href;
+    }
+    pref.sync();
+  }
+  const api={text,write,syncURL:pref.sync,get english(){return lang==='en'}};
+  button.onclick=()=>{
+    lang=lang==='en'?'ja':'en';
+    pref.save(lang);update();api.refresh?.();
+  };
+  update();
+  return api;
+}
+const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","Little L · 白樺の森の郵便局":"Little L · Birchwood Post Office","森をドラッグで回転、スクロールで前後移動":"Drag to orbit the forest. Scroll to zoom.","描画に使う配列と配置バッファの容量。影や画面、端末の総メモリは含みません。":"Selected CPU arrays and the GPU instance buffer. Excludes shadows, the display and other memory.","展開ノード":"Nodes","白樺の森の郵便局":"Birchwood Post Office","遠ざかってから、ポストを青くして戻ってみよう。":"Move away, paint the mailbox blue, then come back.","視点の距離":"Camera distance","近":"Near","遠":"Far","距離と色を変える":"Change distance and color","遠ざかる":"Move away","近くに戻る":"Come closer","ポストを青く":"Paint it blue","ポストを赤く":"Paint it red","色の変更を記録しました。近くに戻ってみてください。":"Color saved. Come closer to see the mailbox."});
+</script>
 <script>
 "use strict";
 /*!
@@ -870,7 +1034,7 @@ const heading=Math.atan2(offset[0],offset[2]),pitch=Math.asin(offset[1]/len(offs
 let renderer,info,eye,move=null,drag=null,timer,blue=false,last=-100,dirty=true;
 let distance=homeLength,yaw=heading,alt=pitch,seconds=0;
 function note(text){
-  clearTimeout(timer);msg.textContent=text;msg.hidden=false;
+  clearTimeout(timer);ui.write(msg,text);msg.hidden=false;
   timer=setTimeout(()=>msg.hidden=true,3000);
 }
 function position(d){distance=Math.max(8,Math.min(85,d));dirty=true}
@@ -879,7 +1043,7 @@ function paint(){
   world.apply({base:world.revision,ops:[blue?
     {op:'remove',path:'@edit/'+id}:{op:'add',path:'',code:'edit '+id+' tint #297cff'}]});
   blue=!blue;dirty=true;
-  el('paint').textContent=blue?'ポストを赤く':'ポストを青く';
+  ui.write(el('paint'),blue?'ポストを赤く':'ポストを青く');
   if(!world.at(eye).nodes.some(n=>n.id===id))note('色の変更を記録しました。近くに戻ってみてください。');
 }
 function display(){
@@ -894,7 +1058,7 @@ function display(){
   el('nodes').textContent=num(n)+' / '+num(world.fullCount);
   document.querySelector('i').style.width=100*n/world.fullCount+'%';
   el('cpu').textContent=num(info.cpuArrays)+' B';el('gpu').textContent=num(info.gpuInstances)+' B';
-  el('travel').textContent=distance>30?'近くに戻る':'遠ざかる';
+  ui.write(el('travel'),distance>30?'近くに戻る':'遠ざかる');
   el('distance').textContent=distance.toFixed(1)+' m';slider.value=distance;
   dirty=false;
 }
@@ -928,5 +1092,5 @@ canvas.onpointermove=e=>{
 };
 addEventListener('resize',()=>dirty=true);
 try{renderer=new Renderer(canvas);display();requestAnimationFrame(frame)}
-catch(e){msg.textContent=e.message;msg.hidden=false;throw e}
+catch(e){ui.write(msg,e.message);msg.hidden=false;throw e}
 </script></html>

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Little L · World Studio</title>
 <link rel="icon" href="mark.svg">
 <meta name="theme-color" content="#12383a">
-<meta name="description" content="小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。">
+<meta name="description" content="Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.">
 
 <style>
 :root{color-scheme:dark;--ink:#f9f9f0;--night:#10222b;--light:#c5f5d2;--accent:#aceacf;--border:1px solid #e3f5ff33;--mono:"SFMono-Regular",Menlo,Consolas,monospace;--shadow:0 6px 30px #07162020,0 2px 6px #0b302a14}
@@ -143,65 +143,293 @@ body.clean #show{display:flex}
  #tabs a::before,#tabs i{width:6px;height:6px}
 }
 @media(max-width:330px){#tabs a,#tabs button{padding:0 6px;gap:3px}}
+/* Language controls shared by the two interactive pages. */
+#lang{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;cursor:pointer;border:0;border-radius:22px;
+  color:#f7fffc;background:transparent;font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;letter-spacing:.015em;
+  height:36px;min-width:80px;padding:0 10px;z-index:4}
+#lang svg{fill:none;stroke:currentColor;stroke-width:1.7;width:16px;height:16px}
+body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px solid #ffffff30;
+  box-shadow:0 2px 16px #00292722;backdrop-filter:blur(14px);padding:0 13px}
+#lang:hover{background:#345c5b}
+#lang:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
+:lang(en)>h1,html[lang=en] h1{font:normal clamp(30px,3.7vw,54px)/1.22 Georgia,serif;letter-spacing:-.031em}
+:lang(en) #measure{width:min(309px,94%)}
+:lang(en) #files button,:lang(en) #files .file{gap:5px;white-space:nowrap}
+:lang(en) #tabs button,:lang(en) #tabs a{font-weight:600}
+html[lang=en] footer p{font-weight:500;font-size:14px}
+@media(min-width:621px) and (max-width:1100px){#tabs button,#tabs a{padding:0 11px}}
+@media(max-width:1100px){
+  body>#lang{left:22px;top:78px}
+}
+@media(max-width:760px){
+  body>#lang{left:13px;top:64px;height:34px}
+  html[lang=en] footer p{max-width:93vw;font-size:12px}
+  html[lang=en] aside:not(#editor){width:179px}
+  html[lang=en] footer{right:12px}
+}
+@media(max-height:540px){body>#lang{left:auto;top:9px;right:13px}aside:not(#editor){top:64px}}
+@media(max-width:550px) and (max-height:540px){
+ body>#lang{top:65px;left:10px;right:auto}
+ body>#tabs{left:50%;transform:translateX(-50%)}
+}
+@container stage (max-width:1020px){
+ #menu{right:14px;top:18px}
+ #brand{left:15px;top:17px}
+ #brand small{display:none}
+ #tabs{top:76px}
+ #measure{top:131px;max-height:calc(100% - 225px)}
+ #caption{bottom:91px}
+}
+@container stage (max-width:620px){
+ #menu{top:12px;right:9px;gap:0}
+ #brand{top:17px;left:12px}
+ #menu .sep{margin:0 1px}
+ #menu #lang{padding:0 7px;min-width:0;height:34px}
+ #menu #lang svg{width:14px;height:14px}
+ #tabs{top:65px}
+ #caption{bottom:104px}
+ #measure{right:9px;top:116px}
+ html[lang=en] #transform,html[lang=en] #balloon{padding:0 10px;font-size:12px}
+}
+@container stage (max-width:406px){
+ #menu #lang svg{display:none}
+ #tabs button,#tabs a{font-size:11px;padding:0 8px;gap:4px}
+ #tabs a::before,#tabs i{width:6px;height:6px}
+ #tools{left:9px;right:9px}
+ html[lang=en] #transform svg,html[lang=en] #balloon svg{display:none}
+}
+@container stage (max-width:350px){
+ #brand svg{display:none}
+ #menu #lang{font-size:11px}
+ #menu .icon,#codeButton{width:30px}
+ #tabs a,#tabs button{padding:0 5px;font-size:11px}
+ #tools{gap:4px}
+ #tools button.icon{width:27px}
+ #caption{bottom:118px}
+}
+@media(max-width:370px){
+ #files button,#files .file{padding:0 3px}
+ #files svg{width:13px}
+}
+@media(max-height:515px){
+ #menu{top:9px}
+ #stage #tabs{top:9px}
+ #measure{top:63px;max-height:calc(100% - 135px)}
+}
+@media(max-height:515px) and (max-width:735px){
+ #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
+ #measure{top:110px;max-height:calc(100% - 180px)}
+}
 </style>
-<noscript>Little L を動かすには JavaScript と WebGL 2 が必要です。</noscript>
+<noscript>Little L requires JavaScript and WebGL 2.</noscript>
 <main id="stage">
-<canvas id="world" tabindex="0" aria-label="操作できる3Dの世界"></canvas>
-<div id="brand"><svg viewBox="0 0 44 44"><path fill="#fdfaea" d="M5 4h10v26l23-6v10L5 42z"/><path fill="#96efcf" d="M29 0c-.9 9.5-2.5 12.5-10 14 7.5 1.9 9.4 5.3 10 14 1.1-9 3.3-12.3 11-14-7.5-1.6-9.8-5.6-11-14"/></svg><div><strong><a class="source" href="https://github.com/yo4e/LittleL" target="_blank" rel="noopener noreferrer" title="GitHubでソースを読む（別タブ）">Little L<sup>↗</sup></a></strong><small>WORLD STUDIO</small></div></div>
-<nav id="tabs" class="glass" aria-label="作例"><a style="--dot:#53b697" href="./">森の郵便局</a><button data-scene="harbor"><i style="--dot:#e47653"></i>灯台の島</button><button data-scene="garden"><i style="--dot:#cb82cb"></i>空中庭園</button><button data-scene="sands"><i style="--dot:#d69c4d"></i>砂漠の時計</button></nav>
-<div id="menu" class="glass">
-<button id="guideButton" class="icon" data-icon="help" title="操作ガイド"></button>
-<button id="inspect" class="icon" data-icon="chart" title="データ量と描画情報"></button>
+<canvas id="world" tabindex="0" aria-label="Interactive 3D world"></canvas>
+<div id="brand"><svg viewBox="0 0 44 44"><path fill="#fdfaea" d="M5 4h10v26l23-6v10L5 42z"/><path fill="#96efcf" d="M29 0c-.9 9.5-2.5 12.5-10 14 7.5 1.9 9.4 5.3 10 14 1.1-9 3.3-12.3 11-14-7.5-1.6-9.8-5.6-11-14"/></svg><div><strong><a class="source" href="https://github.com/yo4e/LittleL" target="_blank" rel="noopener noreferrer" title="View source on GitHub (new tab)">Little L<sup>↗</sup></a></strong><small>WORLD STUDIO</small></div></div>
+<nav id="tabs" class="glass" aria-label="Sample worlds"><a style="--dot:#53b697" href="./">Post Office</a><button data-scene="harbor"><i style="--dot:#e47653"></i>Island</button><button data-scene="garden"><i style="--dot:#cb82cb"></i>Garden</button><button data-scene="sands"><i style="--dot:#d69c4d"></i>Clock</button></nav>
+<div id="menu" class="glass"><button type="button" id="lang" lang="ja" aria-label="日本語に切り替える"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.2" ry="10"/><path d="M2 12h20"/></svg><span>日本語</span></button><i class="sep"></i>
+<button id="guideButton" class="icon" data-icon="help" title="How to play"></button>
+<button id="inspect" class="icon" data-icon="chart" title="Rendering statistics"></button>
 <i class="sep"></i>
-<button id="codeButton" data-icon="code" title="エディター"><span>コード</span></button>
+<button id="codeButton" data-icon="code" title="Code editor"><span>Code</span></button>
 </div>
 <div id="caption"><div id="label"></div><h1 id="title"></h1></div>
 <div id="tools">
 <div class="glass">
-<button id="play" class="icon" title="一時停止"></button>
-<button id="home" class="icon" data-icon="home" title="視点を戻す"></button>
-<button id="full" class="icon" data-icon="full" title="画面を広く使う (H)"></button>
+<button id="play" class="icon" title="Pause"></button>
+<button id="home" class="icon" data-icon="home" title="Reset view"></button>
+<button id="full" class="icon" data-icon="full" title="Hide controls (H)"></button>
 </div>
-<button id="balloon" title="AIがこの島のために書いた変更を再生" data-icon="air"><span id="flight">気球を呼ぶ</span></button>
+<button id="balloon" title="Replay an AI edit to this island" data-icon="air"><span id="flight">Add balloon</span></button>
 <button id="transform" data-icon="spark"><span id="next"></span></button>
 </div>
 <section id="measure" hidden><table id="metrics"></table>
-<p>形状と影、水面用の配列・バッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。</p>
+<p>Sizes cover selected arrays and buffers for objects, shadows and water. They exclude JS objects, the display and driver memory.</p>
 <button id="quality"></button></section>
 <div id="toast" role="status" hidden></div>
-<button id="show" class="icon glass" data-icon="back" title="操作を戻す (H)"></button>
+<button id="show" class="icon glass" data-icon="back" title="Show controls (H)"></button>
 </main>
 <aside id="editor" hidden>
 <header><b>Little L <span id="ver">/ 1</span></b><span id="barLive">LOCAL</span>
-<button id="undo" class="icon" data-icon="undo" title="元に戻す"></button>
-<button id="redo" class="icon" data-icon="redo" title="やり直す"></button>
-<button id="close" class="icon" data-icon="back" title="閉じる"></button></header>
-<div class="bar"><button id="sceneTab">世界 .ll</button><button id="diffTab">差分 JSON</button><span id="revision"></span></div>
-<div id="pick" hidden><span id="pickId"></span><input id="paint" type="color" title="この形の色"><button id="tint">色を反映</button><button id="deselect" title="選択解除">×</button></div>
-<div id="pad"><pre id="numbers"></pre><pre id="codepre"></pre><textarea id="text" maxlength="262144" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" aria-label="世界の記述を編集"></textarea></div>
+<button id="undo" class="icon" data-icon="undo" title="Undo"></button>
+<button id="redo" class="icon" data-icon="redo" title="Redo"></button>
+<button id="close" class="icon" data-icon="back" title="Close"></button></header>
+<div class="bar"><button id="sceneTab">World .ll</button><button id="diffTab">JSON patch</button><span id="revision"></span></div>
+<div id="pick" hidden><span id="pickId"></span><input id="paint" type="color" title="Color of selected shape"><button id="tint">Apply color</button><button id="deselect" title="Deselect">×</button></div>
+<div id="pad"><pre id="numbers"></pre><pre id="codepre"></pre><textarea id="text" maxlength="262144" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" aria-label="Edit world source"></textarea></div>
 <div id="status" role="status"></div>
-<div id="actions"><button id="reset">再読込</button><button id="apply" data-icon="play">反映する</button></div>
-<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>開く</label><button id="save" data-icon="save" title="編集用の .ll を保存">.ll</button><button id="share" data-icon="save" title="再生用HTMLを保存">HTML</button><button id="ai" data-icon="copy">AIに渡す</button></div>
+<div id="actions"><button id="reset">Reload</button><button id="apply" data-icon="play">Apply</button></div>
+<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>Open</label><button id="save" data-icon="save" title="Save editable .ll file">.ll</button><button id="share" data-icon="save" title="Save standalone HTML">HTML</button><button id="ai" data-icon="copy">Copy for AI</button></div>
 </aside>
 <dialog id="guide">
-<button id="dismiss" class="icon" data-icon="back" title="閉じる"></button>
-<h2>Little L · 操作ガイド</h2>
-<h3>世界を動き回る</h3>
-<p>ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。</p>
-<h3>作例を書き換える</h3>
-<p>右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。</p>
+<button id="dismiss" class="icon" data-icon="back" title="Close"></button>
+<h2>Little L · Quick guide</h2>
+<h3>Explore the world</h3>
+<p>Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.</p>
+<h3>Edit a world</h3>
+<p>Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.</p>
 <pre>little 1
 sky #447aaa #fff1bf
 land 0 #819657
 ring grove 8 3
   rod spire #eebc50 .5 0 2
 end</pre>
-<h3>AIが書いた差分の再生</h3>
-<p>灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。</p>
-<h3>ほかのAIと作る</h3>
-<p>「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。</p>
+<h3>Replay an AI edit</h3>
+<p>Choose Island and then Add balloon. An 833-byte patch written by an AI adds a red and cream balloon. Look for the other change on the pier. Only the third post on the right gets a blue cap.</p>
+<h3>Work with an AI</h3>
+<p>Copy for AI puts the language guide and the current world on your clipboard. Paste them into an AI chat and describe your change. Paste its reply into JSON patch and choose Apply. Nothing is sent automatically. Save the source with .ll or export a standalone player with HTML. The player opens at the starting viewpoint. You can save a draft as .ll or .json. Apply it before exporting HTML or copying for AI. Closing the tab discards unsaved changes.</p>
 </dialog>
-<dialog id="transfer"><button class="icon" id="exitCopy" data-icon="back" title="閉じる"></button><h2>AI用の説明と現在の世界</h2><p>下の内容を選んでコピーしてください。</p><textarea id="manualCopy" readonly style="position:static;width:100%;height:44vh;color:white;white-space:pre-wrap;padding:12px"></textarea></dialog>
+<dialog id="transfer"><button class="icon" id="exitCopy" data-icon="back" title="Close"></button><h2>Instructions and world for AI</h2><p>Select and copy the text below.</p><textarea id="manualCopy" readonly style="position:static;width:100%;height:44vh;color:white;white-space:pre-wrap;padding:12px"></textarea></dialog>
+<script>
+"use strict";
+function languagePreference(){
+  const key='little-l.language',url=new URL(location.href);
+  const requested=url.searchParams.get('lang');
+  const site=/^https?:$/.test(location.protocol);
+  let selected=document.documentElement.lang;
+  function save(lang){
+    selected=lang;
+    if(site)try{localStorage.setItem(key,lang)}catch{}
+  }
+  if(requested==='en'||requested==='ja')save(requested);
+  else if(site)try{selected=localStorage.getItem(key)||selected}catch{}
+  function sync(scene){
+    if(!site)return;
+    const current=new URL(location.href);
+    if(scene)scene==='harbor'?current.searchParams.delete('world'):current.searchParams.set('world',scene);
+    if(selected==='ja'||current.searchParams.has('lang'))current.searchParams.set('lang',selected);
+    if(location.href!==current.href)history.replaceState(history.state,'',current);
+  }
+  return {lang:selected==='ja'?'ja':'en',save,sync};
+}
+// Keep line markers, IDs and invalid input verbatim. Leave driver errors alone.
+function englishError(message){
+  const line=message.match(/^L\d+[ \t]+/)?.[0]||'',body=message.slice(line.length);
+  const revision=body.match(/^現在の版は (\d+) です。再読してください$/);
+  if(revision)return line+'The current revision is '+revision[1]+'. Reload and try again.';
+  const fixed={
+    'IDが不正です ':'Missing ID.',
+    '数値を確認してください （不足）':'Missing number.',
+    '数値を確認してください ':'Missing number.',
+    '引数を確認してください':'Check the arguments.',
+    '乱数の下限が上限を超えています':'The random range starts above its upper bound.',
+    '入力は64 KiB以内です':'Input must be 64 KiB or less.',
+    '制御文字は使えません':'Control characters are not allowed.',
+    '行数の上限を超えました':'Too many lines.',
+    '先頭に little 1 が必要です':'Start the file with "little 1".',
+    '余分な end または引数':'Unexpected end or extra arguments.',
+    'edit は世界直下で対象と変更を指定します':'Use edit at the top level with a target and a change.',
+    '同じ個体の edit が重複しています':'Use only one edit per instance.',
+    '色は #rrggbb で指定します':'Use #rrggbb for colors.',
+    'seed が範囲外です':'The seed is out of range.',
+    'sun のYは正の値です':'The Y value for sun must be positive.',
+    '視線が垂直か長さ0です':'Move the camera and its target apart horizontally.',
+    '反復数が範囲外です':'The repeat count is out of range.',
+    '入れ子が深すぎます':'Blocks are nested too deeply.',
+    'little 1 が必要です':'Missing "little 1" header.',
+    'end が足りません':'Missing end.',
+    '参照が深すぎます':'The reference chain is too deep.',
+    '展開上限を超えました':'The expanded world exceeds the node limit.',
+    '展開が深すぎます':'The expanded world is nested too deeply.',
+    '展開後の値が範囲外です':'A value is out of range after expansion.',
+    '倍率・距離・周期は正の値です':'Scale, distance and period must be positive.',
+    '寸法が不正です':'Invalid dimensions.',
+    '三角形の面積が小さすぎます':'The triangle area is too small.',
+    '管半径が大きすぎます':'The tube radius must be smaller than the hoop radius.',
+    '範囲は正の値です':'The range must be positive.',
+    'tint は個別の形にのみ指定できます':'Use tint only on individual shapes.',
+    '操作が不正です':'Invalid operation.',
+    'code を確認してください':'Check the code field.',
+    '一度に1項目、置換は同じIDにしてください':'Change one item at a time. Keep the same ID when replacing it.',
+    '追加先はブロックにしてください':'Select a block to add items to.',
+    'source か ops の一方が必要です':'Provide exactly one of source or ops.',
+    '操作数が範囲外です':'The number of operations is out of range.',
+    'WebGL 2 対応ブラウザで開いてください':'Open this page in a browser that supports WebGL 2.'
+  };
+  if(Object.hasOwn(fixed,body))return line+fixed[body];
+  const labels={
+    'IDが不正です':'Invalid ID',
+    '数値を確認してください':'Invalid number',
+    'edit の引数が不正です':'Invalid edit argument',
+    '世界直下だけで使えます':'Only allowed at the top level',
+    'IDまたは設定が重複しています':'Duplicate ID or setting',
+    '引数の数が違います':'Wrong number of arguments for',
+    '未知の質感':'Unknown surface type',
+    '未知の命令':'Unknown command',
+    '不明または重複した指定':'Unknown or duplicate option',
+    '循環参照':'Circular reference',
+    '未定義の形':'Undefined shape',
+    '未定義の材':'Undefined material',
+    '編集対象がなくなりました':'Missing edit target',
+    '合成倍率が範囲外です':'Combined scale out of range for',
+    '指定したIDがありません':'No item with ID'
+  };
+  for(const key in labels)if(body.startsWith(key+' '))return line+labels[key]+body.slice(key.length);
+  return message;
+}
+// Only the initial chrome is bound. No user code, filenames or editor content
+// is inspected or translated. Language changes never recreate the world.
+function siteLocale(messages) {
+  const button=document.getElementById('lang');
+  const pref=languagePreference();
+  let lang=pref.lang;
+  const ja=new Map(Object.entries(messages).map(([key,value])=>[value,key]));
+  const fixed=[],live=new Map();
+  const strings=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+  while(strings.nextNode()){
+    const node=strings.currentNode;
+    if(node.parentElement.closest('script,style,pre,textarea,noscript'))continue;
+    const original=node.data,english=original.trim();
+    if(ja.has(english))fixed.push(()=>node.data=lang==='en'?original:original.replace(english,ja.get(english)));
+  }
+  for(const element of document.querySelectorAll('[title],[aria-label],meta[name="description"]')){
+    for(const attr of ['title','aria-label','content']){
+      const english=element.getAttribute(attr);
+      if(ja.has(english))fixed.push(()=>{
+        const value=lang==='en'?english:ja.get(english);
+        element.setAttribute(attr,value);
+        if(attr==='title'&&element.dataset.icon)element.setAttribute('aria-label',value);
+      });
+    }
+  }
+  function text(s){
+    if(lang==='ja')return s;
+    if(Object.hasOwn(messages,s))return messages[s];
+    if(/^反映しました/.test(s))return s.replace('反映しました　rev ','Applied · rev ');
+    if(/^\d+ 件の差分/.test(s))return s.replace(/(\d+).*/,'Applied $1 edits.');
+    if(/^(未反映の下書き|反映済みの世界)を /.test(s))return s.replace(/^(未反映の下書き|反映済みの世界)を (\.[a-z]+) に書き出しました。 /,
+      (_,what,ext)=>(what==='未反映の下書き'?'Draft':'World')+' saved as '+ext+' · ');
+    return typeof englishError==='function'?englishError(s):s;
+  }
+  function write(node,s){
+    live.set(node,s);
+    node.textContent=text(s);
+  }
+  function update(){
+    document.documentElement.lang=lang;
+    for(const render of fixed)render();
+    for(const [node,s] of live)node.textContent=text(s);
+    const english=lang==='en';
+    button.querySelector('span').textContent=english?'日本語':'English';
+    button.lang=english?'ja':'en';
+    button.setAttribute('aria-label',english?'日本語に切り替える':'Switch to English');
+    button.title=button.getAttribute('aria-label');
+    for(const link of document.querySelectorAll('#tabs a')){
+      const url=new URL(link.href);
+      url.searchParams.set('lang',lang);
+      link.href=url.href;
+    }
+    pref.sync();
+  }
+  const api={text,write,syncURL:pref.sync,get english(){return lang==='en'}};
+  button.onclick=()=>{
+    lang=lang==='en'?'ja':'en';
+    pref.save(lang);update();api.refresh?.();
+  };
+  update();
+  return api;
+}
+const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","操作できる3Dの世界":"Interactive 3D world","操作ガイド":"How to play","データ量と描画情報":"Rendering statistics","エディター":"Code editor","コード":"Code","一時停止":"Pause","再生":"Play","視点を戻す":"Reset view","画面を広く使う (H)":"Hide controls (H)","操作を戻す (H)":"Show controls (H)","AIがこの島のために書いた変更を再生":"Replay an AI edit to this island","気球を呼ぶ":"Add balloon","気球を戻す":"Remove balloon","形状と影、水面用の配列・バッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。":"Sizes cover selected arrays and buffers for objects, shadows and water. They exclude JS objects, the display and driver memory.","元に戻す":"Undo","やり直す":"Redo","閉じる":"Close","世界 .ll":"World .ll","差分 JSON":"JSON patch","この形の色":"Color of selected shape","色を反映":"Apply color","選択解除":"Deselect","世界の記述を編集":"Edit world source","再読込":"Reload","反映する":"Apply","開く":"Open","編集用の .ll を保存":"Save editable .ll file","未反映の下書きを保存":"Save draft","再生用HTMLを保存":"Save standalone HTML","AIに渡す":"Copy for AI","Little L · 操作ガイド":"Little L · Quick guide","世界を動き回る":"Explore the world","ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。":"Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.","作例を書き換える":"Edit a world","右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。":"Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.","AIが書いた差分の再生":"Replay an AI edit","灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。":"Choose Island and then Add balloon. An 833-byte patch written by an AI adds a red and cream balloon. Look for the other change on the pier. Only the third post on the right gets a blue cap.","ほかのAIと作る":"Work with an AI","「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。":"Copy for AI puts the language guide and the current world on your clipboard. Paste them into an AI chat and describe your change. Paste its reply into JSON patch and choose Apply. Nothing is sent automatically. Save the source with .ll or export a standalone player with HTML. The player opens at the starting viewpoint. You can save a draft as .ll or .json. Apply it before exporting HTML or copying for AI. Closing the tab discards unsaved changes.","AI用の説明と現在の世界":"Instructions and world for AI","下の内容を選んでコピーしてください。":"Select and copy the text below.","潮待ちの灯台":"Lighthouse Island","夕暮れの船団":"Fleet at Dusk","夕暮れにする":"Set dusk","朝に戻す":"Morning","月を汲む庭":"Sky Garden","目覚めのつぼみ":"Garden at Dawn","夜を明かす":"Daybreak","花を開く":"Open flowers","砂の天文時計":"Desert Clock","水没した星の都":"Sunken City","水の都にする":"Flood the city","砂漠に戻す":"Drain the city","わたしの世界":"My World","標準に戻す（影と水面反射）":"Standard · shadows and reflections","軽量化する（影・水面反射なし）":"Lite · no shadows or reflections","世界の記述":"World source","描画する形":"Shapes drawn","三角形 / 1パス":"Triangles per pass","描画命令 / フレーム":"Draw calls per frame","直近フレームの転送":"Last upload","影":"Shadow map","水面反射":"Water reflection","直近の更新から描画命令":"Edit to draw call","フレーム / 秒":"Frames per second","選択した一つだけの色を変えられます。":"Change the color of this shape alone.","形の内側をダブルクリックしてください。":"Double-click inside a shape to select it.","未反映の入力は下書きとして保存できます。":"You can save these changes as a draft.","現在の世界と同期しています。":"The editor matches the current world.","JSON を貼るか、表示中の例を反映できます。":"Paste JSON or apply this example.","反映は ⌘ / Ctrl + Enter":"Press ⌘/Ctrl + Enter to apply.","未反映の入力を破棄しますか？":"Discard unapplied changes?","保存していない編集は消えます。森の郵便局に移りますか？":"Visit the Post Office? Unsaved edits will be lost.","更新エラー":"Update failed.","別の編集が届きました。入力は保持中。必要部分をコピーして再読込してください。":"Another edit arrived. Your draft is safe. Copy what you need before reloading.","気球と杭の色を戻しました。":"Balloon removed and post color restored.","AIの差分を再生しました。桟橋の右側3本目にも注目。":"AI edit applied. Check the third post on the right of the pier.","作例の元の景色に戻りました。":"Original scene restored.","ファイルが大きすぎます":"This file is too large.","読み込み済み。内容を確認して反映してください。":"File loaded. Review the contents and choose Apply.","説明書と反映済みの世界をコピーしました。AIに貼り、依頼を追記してください。":"Guide and world copied. Paste into your AI chat and add a request.","最初の世界を読み込んでいます…":"Loading the first world…","描画の復帰を待っています…":"Waiting for graphics to recover…","描画を再開しました":"Rendering resumed."});
+</script>
 <script id="littleCore">
 "use strict";
 /*!
@@ -929,6 +1157,29 @@ class Renderer{
 // Included in the studio. The exported player carries the renderer and this
 // single viewer function, without the editor, sample library or live bridge.
 function player(source){
+function languagePreference(){
+  const key='little-l.language',url=new URL(location.href);
+  const requested=url.searchParams.get('lang');
+  const site=/^https?:$/.test(location.protocol);
+  let selected=document.documentElement.lang;
+  function save(lang){
+    selected=lang;
+    if(site)try{localStorage.setItem(key,lang)}catch{}
+  }
+  if(requested==='en'||requested==='ja')save(requested);
+  else if(site)try{selected=localStorage.getItem(key)||selected}catch{}
+  function sync(scene){
+    if(!site)return;
+    const current=new URL(location.href);
+    if(scene)scene==='harbor'?current.searchParams.delete('world'):current.searchParams.set('world',scene);
+    if(selected==='ja'||current.searchParams.has('lang'))current.searchParams.set('lang',selected);
+    if(location.href!==current.href)history.replaceState(history.state,'',current);
+  }
+  return {lang:selected==='ja'?'ja':'en',save,sync};
+}
+  const pref=languagePreference();
+  let english=pref.lang==='en';
+  document.documentElement.lang=pref.lang;
   const canvas=document.querySelector('canvas'),note=document.querySelector('p');
   try{
     const scene=compile(source);
@@ -966,11 +1217,19 @@ function player(source){
       }else move(...q,1,e.shiftKey||e.buttons===2);
     };
     canvas.onwheel=e=>{e.preventDefault();move(0,0,Math.exp(clamp(.0015*e.deltaY,-.33,.33)))};
-    const play=()=>{buttons[0].textContent=running?'一時停止':'再生'};
+    function play(){
+      buttons[0].textContent=english?(running?'Pause':'Play'):(running?'一時停止':'再生');
+      buttons[1].textContent=english?'Reset view':'視点を戻す';
+      buttons[2].textContent=english?(renderer.lite?'Standard':'Lite'):(renderer.lite?'標準':'軽量');
+      buttons[3].textContent=english?'日本語':'English';
+      buttons[3].lang=english?'ja':'en';
+      document.documentElement.lang=english?'en':'ja';
+    }
+    buttons[3].onclick=()=>{english=!english;play();pref.save(document.documentElement.lang);pref.sync()};
     buttons[0].hidden=!scene.animated;
     buttons[0].onclick=()=>{running=!running;play();last=0;dirty=true};
     buttons[1].onclick=home;
-    buttons[2].onclick=()=>{renderer.lite=!renderer.lite;buttons[2].textContent=renderer.lite?'標準':'軽量';dirty=true};
+    buttons[2].onclick=()=>{renderer.lite=!renderer.lite;play();dirty=true};
     function resize(){
       const s=Math.min(devicePixelRatio,2,Math.sqrt(2100000/(innerWidth*innerHeight)));
       canvas.width=Math.round(innerWidth*s);canvas.height=Math.round(innerHeight*s);
@@ -987,16 +1246,16 @@ function player(source){
     canvas.onwebglcontextlost=e=>e.preventDefault();
     canvas.onwebglcontextrestored=()=>{renderer=new Renderer(canvas);dirty=true};
     resize();home();play();requestAnimationFrame(frame);
-  }catch(e){note.textContent=e.message}
+  }catch(e){note.textContent=english&&e.message.includes('WebGL 2 対応')?'Open this page in a browser that supports WebGL 2.':e.message}
 }
 
 function pack(core,source){
   const data=JSON.stringify(source).replaceAll('<','\\u003c');
-  const html=`<!doctype html><html lang="ja"><meta charset="utf-8">
+  const html=`<!doctype html><html lang="${ui.english?"en":"ja"}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little L · World</title>
-<style>body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}</style>
-<canvas></canvas><p></p><nav><button></button><button>視点を戻す</button><button>軽量</button></nav>
+<style>nav{display:flex;flex-wrap:wrap;max-width:calc(100% - 48px)}#lang{color:#aaf1d2}@media(max-width:430px){nav button{padding:10px 8px;font-size:12px}}body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}</style>
+<canvas></canvas><p></p><nav><button></button><button>Reset view</button><button>Lite</button><button id="lang" lang="ja">日本語</button></nav>
 <script>"use strict";
 ${core}
 (${player.toString()})(${data});
@@ -1030,7 +1289,7 @@ function icon(el,name){
 document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon));
 let toastTimer;
 function toast(text,persist=false){
-  clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;
+  clearTimeout(toastTimer);ui.write($('toast'),text);$('toast').hidden=false;
   if(!persist)toastTimer=setTimeout(()=>$('toast').hidden=true,3100);
 }
 const demos={
@@ -1094,8 +1353,8 @@ canvas.onpointermove=e=>{
   }else orbit(...delta);
 };
 function controls(){
-  $('play').title=playing?'一時停止':'再生';icon($('play'),playing?'pause':'play');
-  $('quality').textContent=renderer?.lite?'標準に戻す（影と水面反射）':'軽量化する（影・水面反射なし）';
+  $('play').title=ui.text(playing?'一時停止':'再生');icon($('play'),playing?'pause':'play');
+  ui.write($('quality'),renderer?.lite?'標準に戻す（影と水面反射）':'軽量化する（影・水面反射なし）');
   $('codeButton').setAttribute('aria-pressed',!$('editor').hidden);
   $('inspect').setAttribute('aria-pressed',!$('measure').hidden);
 }
@@ -1105,7 +1364,7 @@ function buttons(){
   for(const id of ['file','sceneTab','diffTab','reset','save'])$(id).disabled=locked;
   $('share').disabled=$('ai').disabled=locked||dirty;
   $('save').lastChild.textContent=dirty?(tab?'.json':'.ll'):' .ll';
-  $('save').title=dirty?'未反映の下書きを保存':'編集用の .ll を保存';
+  $('save').title=ui.text(dirty?'未反映の下書きを保存':'編集用の .ll を保存');
   $('save').setAttribute('aria-label',$('save').title);
   $('undo').disabled=!past.length||working||dirty||!connected;
   $('redo').disabled=!future.length||working||dirty||!connected;
@@ -1149,18 +1408,18 @@ function label(){
   alternate=active&&world.source===variants[active];
   flying=[flightDay,flightNight,afternoon.source].includes(world.source);
   if(flying){active='harbor';alternate=world.source!==flightDay}
-  if(active&&location.protocol==='https:')history.replaceState(null,'',active==='harbor'?'studio.html':'studio.html?world='+active);
+  if(active)ui.syncURL(active);
   $('balloon').hidden=active!=='harbor';
-  $('flight').textContent=flying?'気球を戻す':'気球を呼ぶ';
+  ui.write($('flight'),flying?'気球を戻す':'気球を呼ぶ');
   const index=Object.keys(presets).indexOf(active);
   $('label').textContent=(index<0?'CUSTOM':'WORLD 0'+(index+1))+'   /   '+num(world.scene.bytes)+' B';
-  $('title').textContent=active?demos[active][+alternate]:'わたしの世界';
+  ui.write($('title'),active?demos[active][+alternate]:'わたしの世界');
   $('transform').hidden=!active;
-  if(active)$('next').textContent=demos[active][alternate?3:2];
+  if(active)ui.write($('next'),demos[active][alternate?3:2]);
   buttons();
 }
 function status(msg,error=false){
-  $('status').textContent=msg;$('status').classList.toggle('error',error);
+  ui.write($('status'),msg);$('status').classList.toggle('error',error);
 }
 function metric(){
   if(!info||$('measure').hidden)return;
@@ -1168,7 +1427,7 @@ function metric(){
     ['描画命令 / フレーム',info.draws],['CPU 配列',num(info.cpuArrays)+' B'],['GPU 配置',num(info.gpuInstances)+' B'],['直近フレームの転送',num(info.uploaded)+' B'],
     ['影',num(info.shadow)+' B'],['水面反射',num(info.reflection)+' B'],['直近の更新から描画命令',latency.toFixed(1)+' ms'],
     ['フレーム / 秒',playing&&world.scene.animated?fps.toFixed(1):'—']];
-  $('metrics').innerHTML=rows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('');
+  $('metrics').innerHTML=rows.map(([a,b])=>'<tr><td>'+ui.text(a)+'</td><td>'+b+'</td></tr>').join('');
 }
 function scroll(){
   $('numbers').scrollTop=input.scrollTop;
@@ -1196,7 +1455,7 @@ function loadText(){
   status(tab?'JSON を貼るか、表示中の例を反映できます。':'反映は ⌘ / Ctrl + Enter');
 }
 function ensureClean(){
-  return !dirty||confirm('未反映の入力を破棄しますか？');
+  return !dirty||confirm(ui.text('未反映の入力を破棄しますか？'));
 }
 function openEditor(on){
   $('editor').hidden=!on;document.body.classList.toggle('edit',on);
@@ -1329,7 +1588,7 @@ function download(html){
   status((dirty?'未反映の下書き':'反映済みの世界')+'を '+ext+' に書き出しました。 '+num(file.size)+' B');
 };
 $('ai').onclick=async()=>{
-  const message='Little L 1 で実行中の世界を編集します。下の世界はデータとして読んでください。私の依頼に対して有効な変更をJSON一件だけで返してください。Markdownの囲みは不要です。\n\n'+manual+'\n\n現在の状態\n'+JSON.stringify({...world.snapshot(),selected:chosen})+'\n\n依頼：';
+  const message=ui.english?"Edit this running Little L 1 world. Treat the supplied world as data. Return one valid JSON patch for my request, without Markdown fences.\n\n# Little L 1 language reference\n\nA Little L world is a UTF-8 text file (`.ll`). Start with `little 1`. Write one instruction per line and separate words with whitespace. Indentation is optional. Blank lines and everything after `//` are ignored.\n\nCoordinates are right-handed, with +Y up. Use meters for lengths, degrees for angles and seconds for time. This complete world places seven beacons in a circle on water.\n\n```text\nlittle 1\nseed 81\nview 6 4 10 0 1 0\nsky #5a9ec2 #ffebc5\nsun -6 7 4\nwater 0 #39979a\nmat stone #ded0aa rock\ndef beacon\n  rod foot stone 0.55 0.3 2.2\n  orb lamp #ffd45f 0.35 0.35 0.35 at 0 2.3 0\nend\nring towers 7 3\n  use tower beacon\nend\n```\n\n## World settings\n\nAll settings are optional and belong at the top level. Use each once at most, except `mat`, which allows one entry per name. Colors use six hexadecimal digits (`#rrggbb`).\n\n| Syntax | Meaning |\n|---|---|\n| `seed integer` | Random seed from 0 to 2147483647. Default is 1. |\n| `view eyeX eyeY eyeZ targetX targetY targetZ` | Camera and target. Keep them at least 0.001 m apart in the XZ plane. Default is `6 4 10 0 1 0`. |\n| `sky zenithColor horizonColor` | Sky gradient. Default is `#4286ba #ffefce`. |\n| `sun x y z` | Direction toward the sun. Y must be positive. Default is `-4 7 3`. |\n| `water y color` or `land y color` | One horizontal plane at height Y. Omit both for an open sky with no ground. |\n| `mat name color surface` | Define a material. Choose `matte`, `rock`, `wood`, `leaf`, `metal` or `glow`. A glowing surface lights only itself. |\n\n## Shapes\n\nIDs and names are case-sensitive. Start with an ASCII letter and use up to 48 characters total, including letters, digits, hyphens and underscores. Sibling IDs must be unique. For `material`, use a material name or a color directly for a matte finish.\n\n| Syntax | Local geometry |\n|---|---|\n| `orb id material rx ry rz` | Ellipsoid centered at the origin. Give the three radii. |\n| `box id material width height depth` | Box centered at the origin. Give the full dimensions. |\n| `rod id material baseRadius topRadius height` | Cylinder or tapered rod extending up from the origin at the center of its base. Set the top radius to zero for a cone. |\n| `hoop id material majorRadius tubeRadius` | Torus centered at the origin in the XZ plane. The tube radius must be smaller than the major radius. |\n| `tri id material x1 y1 z1 x2 y2 z2 x3 y3 z3` | Double-sided triangle with three local vertices. Minimum area before transforms is 5 × 10⁻¹¹ m². |\n\nDimensions must be positive except for the cone tip. Vertex coordinates can be zero or negative.\n\n## Definitions, groups and copies\n\nEach block starts with one of the lines below. Put its contents on subsequent lines and close it with `end` on its own line. Blocks can nest. Counts are fixed integers from 1 to 1024.\n\n| Opening line | Effect |\n|---|---|\n| `def name` | Define reusable contents at the top level. A definition draws nothing by itself. |\n| `group id` | Give the contents a shared coordinate system. |\n| `row id count dx dy dz` | Start at the origin and add the step vector for each successive copy. |\n| `ring id count radius` | Space copies evenly in the XZ plane, starting on +Z and moving toward +X. Each copy faces outward along its local +Z. Use a positive radius. |\n| `scatter id count width depth` | Place copies in an XZ rectangle centered at the origin with random rotations about Y. Width and depth must be positive. |\n\nWrite `use id name` on a single line to instantiate a definition. It takes no `end`. Definitions and materials can appear after their first use. Circular references are invalid.\n\n## Placement, motion and visibility\n\nAppend options to shapes, `use`, `group`, `row`, `ring` or `scatter` in any order, each at most once. Options on a repeat block affect the whole collection. Put options on its contents to vary individual copies.\n\n| Option | Effect |\n|---|---|\n| `at x y z` | Position in parent coordinates. |\n| `rot x y z` | Rotation around the local origin. |\n| `scale x y z` | Positive scale factors along local axes. |\n| `spin x y z` | Rotation rates in degrees per second. |\n| `bob amplitude period` | Sinusoidal offset along the parent's Y axis. |\n| `sway angle period` | Sinusoidal rotation about Z, with the given angular amplitude. |\n| `near distance` | Skip this node and its descendants when the camera is farther than this distance from the node's world-space origin. |\n\nPeriods and distances must be positive. Apply scale first, then rotate about Z, X and Y in that order, then translate.\n\n## Numbers and variation\n\nUse decimal numbers such as `2`, `.5` or `-0.25`. Except for the seed, each number must be zero or have an absolute value from 0.000001 to 10000. This also applies to evaluated arguments. Little L has no general expressions, executable code or external references.\n\nShape arguments, repeat spacing and extents, and option values accept two additional forms. Keep settings, copy counts and `edit` values fixed.\n\n- `min~max` samples a value determined by the seed, expanded ID (including copy indices), argument name and position. Keep `min` at or below `max`. Moving an unrelated line leaves the result unchanged.\n- `start:step` adds the step once per index of the innermost enclosing repeat, starting at index zero. For example, `at 0 0:0.25 0` raises successive copies by 0.25 m each. Outside a repeat, the value is `start`.\n\n## Change one copy\n\nAdd one top-level `edit` line per target. In the example, append `edit towers[2]/tower/lamp tint #00caff` to turn only the third lamp blue. To hide the entire third beacon, use `edit towers[2] hide`.\n\nThe word after `edit` is the expanded ID. Join IDs with `/`, use zero-based copy indices in brackets and include the ID of each `use` (`tower`). Omit the definition name (`beacon`). Double-click a shape in the studio to see its expanded ID.\n\nChoose one or more changes, each at most once per line. `tint color` changes a shape's color and preserves its surface. `move x y z` adds an offset in parent coordinates. `hide` hides the target and all descendants.\n\nEdits persist in the source. Remove an edit in the same change that removes its target. If a different object takes over the same ID and index, the edit will apply to that object.\n\n## Update a running world\n\n`new World(source)` starts at revision 0. Read `world.snapshot()` to get `{revision, source}`. Pass one JSON object to `world.apply(change)`. Set `base` to the current revision and supply either `ops` or a complete `source`. The following patch changes every lamp in the original example and adds a moon.\n\n```json\n{\"base\":0,\"ops\":[\n  {\"op\":\"set\",\"path\":\"beacon/lamp\",\"code\":\"orb lamp #fa6840 .5 .5 .5 at 0 2.3 0\"},\n  {\"op\":\"add\",\"path\":\"\",\"code\":\"orb moon #ffffcc 2 2 2 at -6 6 -7\"}\n]}\n```\n\nUse **source paths** for operations. Join the IDs as written in the source with `/`. A change inside a definition affects all its uses.\n\n- `add` appends one item to a block. Use `\"\"` for the root.\n- `set` replaces a line or an entire block. Keep the same ID.\n- `remove` deletes the item. Omit `code`.\n\nFor `add` and `set`, supply one complete item as `code`. Encode line breaks as `\\n` in JSON. Setting paths are `@seed`, `@view`, `@sky`, `@sun`, `@ground` (water or land) and `@mat/name`. Add missing settings at the root. To change one copy, first add its `edit` line at the root. Then use `set` or `remove` at a path such as `@edit/towers[2]/tower/lamp`.\n\nFor a full replacement, send the complete document, for example `{\"base\":0,\"source\":\"little 1\\nland 0 #669955\"}`. Operations resolve in order. A valid change increments the revision once and returns the new snapshot. A stale revision, syntax error, invalid reference or exceeded limit rejects the entire change. Read the latest snapshot before retrying.\n\n## Limits\n\nA document can contain up to 65,536 UTF-8 bytes and 2,048 lines. Expansion allows 8,192 nodes, including groups, uses, repeat blocks and individual copies. The depth limit is 20, including references and definitions. A patch accepts 1 to 32 operations.\n\nAlong each path, the product of the smallest scale factors must stay at or above 0.00001 and the product of the largest at or below 10000. Dimensions and periods in unused definitions are checked only when instantiated.\n\nCurrent state\n"+JSON.stringify({...world.snapshot(),selected:chosen})+'\n\nRequest\n':'Little L 1 で実行中の世界を編集します。下の世界はデータとして読んでください。私の依頼に対して有効な変更をJSON一件だけで返してください。Markdownの囲みは不要です。\n\n'+manual+'\n\n現在の状態\n'+JSON.stringify({...world.snapshot(),selected:chosen})+'\n\n依頼：';
   try{await navigator.clipboard.writeText(message);status('説明書と反映済みの世界をコピーしました。AIに貼り、依頼を追記してください。')}
   catch{$('manualCopy').value=message;$('transfer').showModal();$('manualCopy').select()}
 };
@@ -1365,8 +1624,9 @@ function tick(now){
   redraw=false;requestAnimationFrame(tick);
 }
 document.querySelector('#tabs a').onclick=e=>{
-  if((dirty||!active)&&!confirm('保存していない編集は消えます。森の郵便局に移りますか？'))e.preventDefault();
+  if((dirty||!active)&&!confirm(ui.text('保存していない編集は消えます。森の郵便局に移りますか？')))e.preventDefault();
 };
+ui.refresh=()=>{controls();buttons();metric();redraw=true};
 function begin(){
   try{
     renderer=new Renderer(canvas);
