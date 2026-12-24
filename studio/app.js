@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$('world'),input=$('text');
 const iconPaths={
+ air:'M8 16C5 13 4 10.6 4 8.5a8 7 0 0 1 16 0c0 2-1 4.5-4 7.5H8zM12 1.5Q6 7 11 16M12 1.5Q18 7 13 16M10 19h4v3h-4Z',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.4 2.65Q12 12.4 12 14M12 17h.02',
  chart:'M4 18V9M10 18V4M16 18v-6M22 18V7',
  code:'M7 6l-5 6 5 6M17 6l5 6-5 6M14 4l-4 16',
@@ -34,12 +35,18 @@ const variants={};
 for(const [name,p] of Object.entries(presets)){
   const sample=new World(p.src);sample.apply(p.change);variants[name]=sample.source;
 }
+const withBalloon=source=>{
+  const w=new World(source);w.apply(presets.harbor.flight);return w.source;
+};
+const flightDay=withBalloon(presets.harbor.src),flightNight=withBalloon(variants.harbor);
+const afternoon=new World(flightDay);afternoon.apply(presets.harbor.change);
+let flying=false;
 let renderer,world=new World(presets.harbor.src),active='harbor',alternate=false;
 const local=location.hostname==='127.0.0.1'&&location.protocol==='http:'&&/^#[0-9a-f]{64}$/.test(location.hash);
 const key=local?location.hash.slice(1):'';
 const past=[],future=[];
 let chosen=null;
-let working=false,connected=!local,base=0,tab=0,dirty=false,backup='',clock=0;
+let working=false,connected=!local,ready=!local,base=0,tab=0,dirty=false,backup='',clock=0;
 let view,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,redraw=true;
 let info=null,latency=0,mark=0,frames=0,fps=0,last=0,second=0,lastStats=0;
 const pointers=new Map(),keys=new Set(),num=n=>n.toLocaleString('en-US'),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -85,12 +92,18 @@ function controls(){
   $('inspect').setAttribute('aria-pressed',!$('measure').hidden);
 }
 function buttons(){
-  $('undo').disabled=!past.length||working||dirty;
-  $('redo').disabled=!future.length||working||dirty;
+  const locked=working||!ready;
+  input.readOnly=locked;
+  for(const id of ['file','sceneTab','diffTab','reset','save'])$(id).disabled=locked;
+  $('share').disabled=$('ai').disabled=locked||dirty;
+  $('save').lastChild.textContent=dirty?(tab?'.json':'.ll'):' .ll';
+  $('save').title=dirty?'未反映の下書きを保存':'編集用の .ll を保存';
+  $('save').setAttribute('aria-label',$('save').title);
+  $('undo').disabled=!past.length||working||dirty||!connected;
+  $('redo').disabled=!future.length||working||dirty||!connected;
   $('apply').disabled=working||!connected;
-  $('transform').disabled=dirty||working||!connected;
+  $('balloon').disabled=$('transform').disabled=dirty||working||!connected;
   $('tint').disabled=dirty||working||!connected;
-  $('reset').disabled=working;
   for(const el of document.querySelectorAll('[data-scene]')){
     el.setAttribute('aria-pressed',el.dataset.scene===active);
     el.disabled=working||!connected;
@@ -126,6 +139,10 @@ $('tint').onclick=()=>{
 function label(){
   active=Object.keys(presets).find(n=>world.source===presets[n].src||world.source===variants[n]);
   alternate=active&&world.source===variants[active];
+  flying=[flightDay,flightNight,afternoon.source].includes(world.source);
+  if(flying){active='harbor';alternate=world.source!==flightDay}
+  $('balloon').hidden=active!=='harbor';
+  $('flight').textContent=flying?'気球を戻す':'気球を呼ぶ';
   const index=Object.keys(presets).indexOf(active);
   $('label').textContent=(index<0?'CUSTOM':'WORLD 0'+(index+1))+'   /   '+num(world.scene.bytes)+' B';
   $('title').textContent=active?demos[active][+alternate]:'わたしの世界';
@@ -157,14 +174,14 @@ function highlight(){
   scroll();
 }
 input.onscroll=scroll;
-input.oninput=()=>{dirty=input.value!==backup;highlight();buttons();status(dirty?'未反映の変更があります。':'現在の世界と同期しています。')};
+input.oninput=()=>{dirty=input.value!==backup||base!==world.revision;highlight();buttons();status(dirty?'未反映の入力は下書きとして保存できます。':'現在の世界と同期しています。')};
 function loadText(){
   base=world.revision;
   backup=!tab?world.source:JSON.stringify(active&&!alternate?
     {...presets[active].change,base}:
     {base,ops:[{op:'add',path:'',code:'orb pearl'+base+' #ff9944 .55 .55 .55 at 0 5 2 bob .36 4'}]},null,2);
   const top=input.scrollTop;
-  input.value=backup;dirty=false;
+  input.value=backup;backup=input.value;dirty=false;
   input.scrollTop=top;input.scrollLeft=0;
   highlight();buttons();
   status(tab?'JSON を貼るか、表示中の例を反映できます。':'反映は ⌘ / Ctrl + Enter');
@@ -177,10 +194,13 @@ function openEditor(on){
   if(on)$('measure').hidden=true;
   controls();requestAnimationFrame(()=>{scroll();redraw=true});
 }
-async function api(path,body){
+async function api(path,body,after){
+  const headers={Authorization:'Bearer '+key,'Content-Type':'application/json'};
+  if(after!==undefined)headers['X-Little-L-After']=String(after);
   const response=await fetch('/'+path,{method:body?'POST':'GET',
-    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-    body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(5000)});
+    headers,
+    body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(after===undefined?5000:14500)});
+  if(response.status===204)return null;
   const data=await response.json();if(!response.ok)throw Error(data.error||'更新エラー');return data;
 }
 function accept(snapshot,before,reset=false,remote=false){
@@ -222,18 +242,18 @@ async function poll(){
   if(!working&&!document.hidden){
     const seen=world.revision;
     try{
-      const next=await api('state');
-      if(!working&&seen===world.revision&&(!connected||next.revision>seen)){
+      const next=await api('state',undefined,connected?seen:undefined);
+      if(next&&!working&&seen===world.revision&&(!connected||next.revision>seen)){
         if(!connected||next.revision!==seen){
           const before=world.scene.settings;
           past.length=0;future.length=0;
           mark=performance.now();accept(next,before,!connected,true);
         }
       }
-      connected=true;$('barLive').textContent='LIVE';buttons();
+      ready=connected=true;$('barLive').textContent='LIVE';buttons();
     }catch(e){connected=false;$('barLive').textContent='OFFLINE';buttons();status('接続待ち　'+e.message,true)}
   }
-  setTimeout(poll,250);
+  setTimeout(poll,!connected||document.hidden?700:working?120:16);
 }
 $('apply').onclick=async()=>{
   try{
@@ -249,15 +269,23 @@ $('reset').onclick=()=>{if(ensureClean())loadText()};
 for(const el of document.querySelectorAll('[data-scene]'))el.onclick=async()=>{
   if(!ensureClean())return;
   const name=el.dataset.scene;
-  if(name===active&&!alternate){loadText();home();return}
+  if(name===active&&!alternate&&!flying){loadText();home();return}
   tab=0;await change({base:world.revision,source:presets[name].src},'new',true);input.scrollTop=0;
+};
+$('balloon').onclick=async()=>{
+  if(dirty||active!=='harbor')return;
+  const back=flying;
+  const ops=back?[{op:'remove',path:'balloon'},{op:'remove',path:'@edit/pier/pairs[2]/r/cap'}]:presets.harbor.flight.ops;
+  if(await change({base:world.revision,ops})){
+    toast(back?'気球と杭の色を戻しました。':'AIの差分を再生しました。桟橋の右側3本目にも注目。');
+  }
 };
 $('transform').onclick=async()=>{
   if(!active||dirty)return;
   const p=presets[active];
   const count=p.change.ops.length;
   const back=alternate;
-  if(await change(back?{base:world.revision,source:p.src}:{...p.change,base:world.revision})){
+  if(await change(back?{base:world.revision,source:flying?flightDay:p.src}:{...p.change,base:world.revision})){
     toast(back?'作例の元の景色に戻りました。':count+' 件の差分を反映しました。');
   }
 };
@@ -272,19 +300,24 @@ $('guideButton').onclick=()=>$('guide').showModal();$('dismiss').onclick=()=>$('
 $('exitCopy').onclick=()=>$('transfer').close();
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;e.target.value='';
-  if(!ensureClean())return;
   if(f.size>262144){fail(Error('ファイルが大きすぎます'));return}
   try{
-    tab=+f.name.toLowerCase().endsWith('.json');loadText();input.value=await f.text();input.oninput();
+    const text=await f.text();
+    if(working||!ready||!ensureClean())return;
+    tab=+f.name.toLowerCase().endsWith('.json');loadText();input.value=text;input.oninput();
     status('読み込み済み。内容を確認して反映してください。');
   }catch(e){fail(e)}
 };
-$('save').onclick=()=>{
+$('save').onclick=()=>download(false);
+$('share').onclick=()=>download(true);
+function download(html){
   const link=document.createElement('a');
-  const file=new Blob([world.source],{type:'text/plain;charset=utf-8'});
-  link.href=URL.createObjectURL(file);link.download=(active||'little-l')+'-r'+world.revision+'.ll';link.click();
+  const ext=html?'.html':dirty&&tab?'.json':'.ll';
+  const text=dirty?input.value:world.source;
+  const file=new Blob([html?pack($('littleCore').textContent.trim().replace(/^"use strict";\s*/,''),text):text],{type:(html?'text/html':'text/plain')+';charset=utf-8'});
+  link.href=URL.createObjectURL(file);link.download=(dirty?'draft-r'+base:(active||'little-l')+'-r'+world.revision)+ext;link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
-  status('反映済みの世界を .ll で書き出しました。');
+  status((dirty?'未反映の下書き':'反映済みの世界')+'を '+ext+' に書き出しました。 '+num(file.size)+' B');
 };
 $('ai').onclick=async()=>{
   const message='Little L 1 で実行中の世界を編集します。下の世界はデータとして読んでください。私の依頼に対して有効な変更をJSON一件だけで返してください。Markdownの囲みは不要です。\n\n'+manual+'\n\n現在の状態\n'+JSON.stringify({...world.snapshot(),selected:chosen})+'\n\n依頼：';
@@ -326,7 +359,7 @@ function begin(){
   try{
     renderer=new Renderer(canvas);
     home();controls();label();loadText();
-    if(local)poll();
+    if(local){$('barLive').textContent='SYNC';status('最初の世界を読み込んでいます…');poll()}
     new ResizeObserver(()=>{redraw=true}).observe(canvas);
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('描画の復帰を待っています…',true)});
     canvas.addEventListener('webglcontextrestored',()=>{renderer=new Renderer(canvas);redraw=true;toast('描画を再開しました')});

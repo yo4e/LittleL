@@ -29,6 +29,7 @@ function authorized(req, secret) {
 export async function startLive({source, html, port = 0}) {
   const {World} = await import('../src/language.mjs');
   const world = new World(source);
+  const waiting = new Set();
   const token = randomBytes(32).toString('hex');
   const secret = Buffer.from('Bearer ' + token);
   const server = createServer({requestTimeout: 10_000, headersTimeout: 8_000}, async (req, res) => {
@@ -67,7 +68,20 @@ export async function startLive({source, html, port = 0}) {
       return res.end(html);
     }
     if (!authorized(req, secret)) return reject(401, 'AUTH', 'Bearer token required');
-    if (url === '/state') return json(200, world.snapshot());
+    if (url === '/state') {
+      if (headers['x-little-l-after'] === String(world.revision)) {
+        if (waiting.size >= 32) return reject(429, 'BUSY', 'Too many waiting readers');
+        const wake = () => { waiting.delete(wake); clearTimeout(timer); json(200, world.snapshot()); };
+        const timer = setTimeout(() => {
+          waiting.delete(wake);
+          res.writeHead(204); res.end();
+        }, 10000);
+        waiting.add(wake);
+        res.once('close', () => { waiting.delete(wake); clearTimeout(timer); });
+        return;
+      }
+      return json(200, world.snapshot());
+    }
     if (headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json' ||
         headers['content-encoding'] !== undefined) {
       return reject(415, 'TYPE', 'Expected uncompressed application/json');
@@ -89,6 +103,7 @@ export async function startLive({source, html, port = 0}) {
       return reject(e.code === 'CONFLICT' ? 409 : 400, e.code || 'PATCH', e.message);
     }
     json(200, world.snapshot());
+    for (const wake of waiting) wake();
   });
   await new Promise((resolve, reject) => {
     server.once('error', reject);

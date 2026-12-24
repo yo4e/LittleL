@@ -30,11 +30,12 @@ for(const name of ['harbor','garden','sands']){
     for(let i=-10;i<n;i++){
       const x=new World(text),t=performance.now();
       x.apply(change);const y=new Batch(x.scene);
-      y.update(0,cam,720,1280/720);
+      const v=x.scene.settings.view;
+      y.update(0,camera(v.slice(0,3),v.slice(3)),720,1280/720);
       if(i>=0)samples.push(performance.now()-t);
     }
     samples.sort((a,b)=>a-b);
-    return {p50:+samples[49].toFixed(3),p95:+samples[94].toFixed(3)};
+    return {p50:+samples[Math.ceil(n*.5)-1].toFixed(3),p95:+samples[Math.ceil(n*.95)-1].toFixed(3)};
   }
   report.worlds[name]={source:bytes(text),patch:bytes(patch),nodes:w.scene.nodes.length,stats,initial,frame,applyAndStage:delta()};
 }

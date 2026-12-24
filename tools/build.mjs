@@ -1,4 +1,6 @@
-import {readFileSync as read,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {World} from '../src/language.mjs';
+import {pack} from '../src/pack.mjs';
+import {readFileSync as read,writeFileSync,mkdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
@@ -9,15 +11,18 @@ const code=parts.join('\n\n')+'\n';
 const engine=code+'export {World,compile,limits,Renderer};\n';
 const sample={};
 for(const name of ['harbor','garden','sands']){
-  if(!existsSync('worlds/'+name+'.ll'))continue;
-  const src=get('worlds/'+name+'.ll'),file='worlds/'+name+'.json';
-  sample[name]={src,change:existsSync(file)?JSON.parse(get(file)):null};
+  const src=read('worlds/'+name+'.ll','utf8'),file='worlds/'+name+'.json';
+  sample[name]={src,change:JSON.parse(get(file))};
+  new World(src).apply(sample[name].change);
 }
+sample.harbor.flight=JSON.parse(get('worlds/balloon.json'));
+const flight=new World(sample.harbor.src);
+flight.apply(sample.harbor.flight);
 const encode=v=>JSON.stringify(v).replaceAll('<','\\u003c');
-const js='"use strict";\n'+code+'\nconst manual='+encode(get('docs/language.md'))+';\nconst presets='+encode(sample)+';\n'+get('studio/app.js');
+const js='"use strict";\n'+code+'</script><script>\n"use strict";\n'+get('src/pack.mjs').replace(/^export /gm,'')+'\nconst manual='+encode(get('docs/language.md'))+';\nconst presets='+encode(sample)+';\n'+get('studio/app.js');
 const page=get('studio/page.html').replace('/*BUNDLE*/',()=>js)+'\n';
 mkdirSync('dist',{recursive:true});
-for(const [path,file] of [['little-l.mjs',engine],['index.html',page]]){
+for(const [path,file] of [['little-l.mjs',engine],['index.html',page],['flight.html',pack(code.trim(),flight.source)]]){
   writeFileSync('dist/'+path,file);
   console.log(path,Buffer.byteLength(file),'B / gzip -9',gzipSync(file,{level:9}).length,'B');
 }

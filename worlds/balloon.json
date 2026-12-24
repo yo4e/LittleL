@@ -1,0 +1,15 @@
+{
+  "base": 0,
+  "ops": [
+    {
+      "op": "add",
+      "path": "",
+      "code": "group balloon at -7.3 2.16 -.85 bob .24 9\n  ring scarlet 6 .49 at 0 3.54 0\n    orb gore #e63126 .68 1.84 1.12\n  end\n  ring vanilla 6 .49 at 0 3.54 0 rot 0 30 0\n    orb gore #fff0c9 .68 1.84 1.12\n  end\n  orb crown #dc3424 .53 .13 .53 at 0 5.31 0\n  rod skirt #fff0c9 .44 1.03 .54 at 0 1.37 0\n  hoop mouth stripe .445 .06 at 0 1.38 0\n  ring rigging 6 .335 at 0 .39 0\n    rod rope trim .023 .023 1.03 rot 6.4 0 0\n  end\n  rod basket oak .28 .35 .45\n  hoop lip #edb664 .352 .048 at 0 .45 0\n  hoop binding trim .306 .024 at 0 .15 0\n  rod burner trim .105 .125 .14 at 0 .96 0\n  orb fire lamp .085 .18 .085 at 0 1.22 0\nend"
+    },
+    {
+      "op": "add",
+      "path": "",
+      "code": "edit pier/pairs[2]/r/cap tint #6ddaff"
+    }
+  ]
+}

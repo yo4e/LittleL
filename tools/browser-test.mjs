@@ -1,0 +1,232 @@
+// Optional integration check. No accounts, installed extensions or network services needed.
+import {spawn} from 'node:child_process';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync,mkdirSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {join,resolve} from 'node:path';
+import {setTimeout as sleep} from 'node:timers/promises';
+import assert from 'node:assert/strict';
+import {performance} from 'node:perf_hooks';
+import {startLive} from './live.mjs';
+import {World} from '../src/language.mjs';
+process.chdir(fileURLToPath(new URL('..',import.meta.url)));
+const dest=resolve('.tmp'),profile=mkdtempSync(join(tmpdir(),'little-l-'));
+mkdirSync(dest,{recursive:true});
+const exe=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
+const child=spawn(exe,['--headless=new','--no-first-run','--no-default-browser-check','--disable-extensions',
+  '--disable-background-networking','--disable-sync','--disable-component-update','--mute-audio',
+  '--remote-debugging-pipe','--user-data-dir='+profile,...(process.argv.includes('--native')?[]:['--use-angle=swiftshader']),'about:blank'],
+  {stdio:['ignore','ignore','ignore','pipe','pipe']});
+let seq=0,buffer='',sid,server;
+const pending=new Map(),errors=[],report={};
+const finished=new Promise(ok=>child.on('close',ok));
+function cancel(e){for(const w of pending.values())w.reject(e);pending.clear()}
+child.on('error',cancel);child.on('exit',()=>cancel(Error('Chrome closed')));
+child.stdio[4].setEncoding('utf8');
+child.stdio[4].on('data',chunk=>{
+  buffer+=chunk;
+  while(buffer.includes('\0')){
+    const end=buffer.indexOf('\0'),x=JSON.parse(buffer.slice(0,end));buffer=buffer.slice(end+1);
+    if(x.id){
+      const w=pending.get(x.id);pending.delete(x.id);
+      if(x.error)w.reject(Error(x.error.message));else w.ok(x.result);
+    }else if(x.method==='Runtime.exceptionThrown')errors.push(x.params.exceptionDetails.text);
+  }
+});
+function call(method,params={}){
+  const id=++seq;
+  return new Promise((ok,reject)=>{
+    pending.set(id,{ok,reject});
+    child.stdio[3].write(JSON.stringify({method,params,id,sessionId:sid})+'\0');
+  });
+}
+async function run(expression){
+  const x=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
+  if(x.exceptionDetails)throw Error(x.exceptionDetails.exception?.description||x.exceptionDetails.text);
+  return x.result.value;
+}
+async function wait(expr){
+  for(let i=0;i<180;i++){
+    if(await run(expr))return;
+    await sleep(70);
+  }
+  throw Error('Timed out waiting for '+expr);
+}
+const dims=(width,height)=>call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+const click=id=>run('$('+JSON.stringify(id)+').click()');
+const after=()=>run('new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>{renderer.gl.finish();ok()})))');
+async function snap(name){
+  await after();
+  const {data}=await call('Page.captureScreenshot',{format:'png'});
+  writeFileSync(join(dest,name+'.png'),Buffer.from(data,'base64'));
+  if(['garden','sands','flight','studio','garden-after','sands-after'].includes(name)){
+    const shot=await call('Page.captureScreenshot',{format:'jpeg',quality:89});
+    writeFileSync(join(dest,name+'.jpg'),Buffer.from(shot.data,'base64'));
+  }
+  assert.equal(await run('renderer.gl.getError()'),0);
+}
+async function go(url){
+  await call('Page.navigate',{url});
+  await wait('document.readyState==="complete" && document.title.includes("Little L") && typeof info!=="undefined" && !!info');
+}
+const kill=setTimeout(()=>child.kill('SIGTERM'),240000);
+try{
+  report.browser=(await call('Browser.getVersion')).product;
+  let {targetId}=await call('Target.createTarget',{url:'about:blank'});
+  sid=(await call('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+  await call('Page.enable');await call('Runtime.enable');
+  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await dims(1350,854);
+  await go(pathToFileURL(resolve('dist/index.html')).href);
+  report.backend=await run(`(()=>{
+    const g=renderer.gl,a=g.getExtension('WEBGL_debug_renderer_info');
+    if(!a)return 'not reported';
+    const id=g.getParameter(a.UNMASKED_RENDERER_WEBGL);
+    return /SwiftShader/i.test(id)?'SwiftShader':/Metal/i.test(id)?'Metal':'Other';
+  })()`);
+  assert.equal(await run('playing'),false);
+  await snap('studio');
+  await click('balloon');await after();
+  assert.ok(await run('flying&&active==="harbor"'));
+  const downloadDir=mkdtempSync(join(dest,'download-'));
+  await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloadDir});
+  await click('share');
+  await run("$('toast').hidden=true");await snap('flight');
+  await click('transform');await after();
+  assert.ok(await run('flying&&alternate'));
+  await click('balloon');await after();
+  assert.ok(await run('!flying&&alternate'));
+  await click('transform');await after();
+  assert.ok(await run('!flying&&!alternate&&active==="harbor"'));
+  for(const type of ['mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type,x:662,y:354,button:'left',clickCount:2});
+  await after();
+  report.hit=await run('chosen');
+  assert.equal(report.hit,'beacon/red');
+  await run("document.getElementById('paint').value='#31c2ba'");
+  await click('tint');await snap('selected');
+  assert.equal(await run('world.scene.nodes.find(n=>n.id===chosen).mat[0]'),'#31c2ba');
+  assert.equal(await run('info.uploaded'),64);
+  await click('undo');await after();assert.equal(await run('active'),'harbor');
+  await click('redo');await after();assert.ok(await run('world.source.includes("edit beacon/red")'));
+  await click('undo');await click('deselect');
+  await run("input.value+='\\norb broken #cafe 1 0 1';input.oninput()");
+  const rev=await run('world.revision');await click('apply');
+  assert.equal(await run('world.revision'),rev);
+  assert.ok(await run("$('status').classList.contains('error')"));
+  await run('input.value=backup;input.oninput()');
+  await click('diffTab');await click('apply');await after();
+  assert.ok(await run('alternate'));await click('close');await click('transform');await after();
+  await run("document.getElementById('toast').hidden=true");
+  await snap('restored');
+  await dims(390,844);await click('home');await snap('mobile');
+  await dims(1080,760);
+  await run("document.getElementById('show').style.visibility='hidden';document.body.classList.add('clean')");
+  for(const name of ['harbor','garden','sands']){
+    await run('document.querySelector("[data-scene='+name+']").click();home()');
+    await after();assert.equal(await run('active'),name);
+    report[name]=await run('info');
+    await snap(name);
+    await click('transform');await after();
+    assert.equal(await run('alternate'),true);await snap(name+'-after');
+    assert.ok(await run('world.source===variants[active]'));
+    await click('transform');await after();await snap(name+'-return');
+    assert.ok(readFileSync(join(dest,name+'.png')).equals(readFileSync(join(dest,name+'-return.png'))),'image mismatch '+name);
+    console.log(name,'replay OK');
+  }
+  await click('quality');await after();assert.equal(await run('info.shadow+info.reflection'),0);
+  await click('play');await wait('clock>.1');await click('play');
+  await after();
+  await dims(800,540);await after();
+  assert.ok(await run('canvas.width===800&&canvas.height===540'));
+  if(process.argv.includes('--timing')){
+    report.readbackMs=await run(`(()=>{
+      const result={},g=renderer.gl,px=new Uint8Array(4);
+      for(const name of Object.keys(presets)){
+        const w=new World(presets[name].src);
+        for(const lite of [false,true]){
+          renderer.lite=lite;
+          let times=[];
+          for(let i=0;i<23;i++){
+            const t=performance.now();renderer.render(w.scene,i/30);
+            g.readPixels(410,240,1,1,g.RGBA,g.UNSIGNED_BYTE,px);
+            if(i>=3)times.push(performance.now()-t);
+          }
+          times.sort((a,b)=>a-b);result[name+(lite?'Lite':'')]=[times[9],times[18]].map(x=>+x.toFixed(2));
+        }
+      }
+      return result;
+    })()`);
+  }
+  const saved=join(downloadDir,'harbor-r1.html');
+  const file=readFileSync(saved,'utf8');
+  assert.ok(!file.includes('const presets=')&&file.includes('group balloon'));
+  report.playerBytes=Buffer.byteLength(file);
+  assert.equal(file,readFileSync('dist/flight.html','utf8'));
+  await call('Page.navigate',{url:pathToFileURL(saved).href});
+  await wait('document.title==="Little L · World"&&document.readyState==="complete"&&document.querySelector("nav button").textContent.length>0');
+  await run('new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok())))');
+  assert.equal(await run('document.querySelector("p").textContent'),'');
+  assert.equal(await run('document.querySelector("canvas").getContext("webgl2").getError()'),0);
+  const player=await call('Page.captureScreenshot',{format:'png'});
+  writeFileSync(join(dest,'player.png'),Buffer.from(player.data,'base64'));
+  server=await startLive({source:readFileSync('worlds/harbor.ll','utf8'),html:readFileSync('dist/index.html')});
+  // Delay only the first state read and this tab's first write, like a slow connection.
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+    const get=window.fetch.bind(window),hold=new Set(['/state','/apply']);
+    window.fetch=async(url,opts)=>{
+      if(hold.delete(url))await new Promise(res=>window.resumeFetch=res);
+      return get(url,opts);
+    };
+  })()`});
+  await go(server.url);
+  assert.ok(await run("!ready&&input.readOnly&&$('file').disabled&&$('save').disabled&&$('apply').disabled"));
+  await run('window.resumeFetch()');
+  await wait("typeof local!=='undefined'&&local&&connected&&world.revision===0");
+  const send=(cmd,input)=>new Promise((ok,reject)=>{
+    const cli=spawn(process.execPath,['tools/send.mjs',cmd],{env:{...process.env,LITTLE_L_URL:server.url}});
+    let stdout='',stderr='';
+    cli.stdout.setEncoding('utf8');cli.stderr.setEncoding('utf8');
+    cli.stdout.on('data',x=>stdout+=x);cli.stderr.on('data',x=>stderr+=x);
+    cli.on('error',reject);cli.on('close',c=>c?reject(Error(stderr)):ok(JSON.parse(stdout)));cli.stdin.end(input);
+  });
+  const state=await send('state'),expected=new World(state.source);
+  assert.equal(state.revision,0);
+  const patch=readFileSync('worlds/harbor.json','utf8');
+  expected.apply(JSON.parse(patch));
+  const t=performance.now();
+  assert.deepEqual(await send('apply',patch),expected.snapshot());
+  await wait('world.revision===1');await after();
+  report.bridgeMs=Math.round(performance.now()-t);
+  assert.equal(await run('world.source'),expected.source);
+  await snap('live');
+  await assert.rejects(send('apply',patch),/409/);
+  assert.deepEqual(await send('state'),expected.snapshot());
+  await click('codeButton');await run("input.value+='\\n// local draft';input.oninput()");
+  await send('apply',JSON.stringify({base:1,ops:[{op:'add',path:'',code:'orb comet #00ccff .5 .5 .5 at 2 6 0'}]}));
+  await wait('world.revision===2');
+  assert.ok(await run("dirty&&input.value.endsWith('local draft')"));
+  assert.ok(await run("$('share').disabled&&!$('save').disabled&&$('ai').disabled"));
+  await click('save');
+  const draft=join(downloadDir,'draft-r1.ll');
+  for(let i=0;i<60&&!existsSync(draft);i++)await sleep(50);
+  assert.equal(readFileSync(draft,'utf8'),await run('input.value'));
+  await click('apply');
+  assert.ok(await run("working&&input.readOnly&&$('sceneTab').disabled&&$('diffTab').disabled&&$('file').disabled"));
+  await run('window.resumeFetch()');await wait('!working');
+  assert.ok(await run("!input.readOnly&&dirty&&input.value.endsWith('local draft')"));
+  assert.equal((await send('state')).revision,2);
+  await run("window.confirm=()=>true");await click('reset');
+  assert.ok(await run('!dirty&&base===2&&input.value===world.source'));
+  await run("input.value+='\\n// shared';input.oninput()");await click('apply');await wait('world.revision===3');
+  assert.ok((await send('state')).source.endsWith('// shared'));
+  assert.deepEqual(errors,[]);
+  writeFileSync(join(dest,process.argv.includes('--native')?'native.json':'report.json'),JSON.stringify(report,null,2)+'\n');
+  console.log('Offline, rendering and live CLI ↔ browser OK. Results in .tmp/');
+}finally{
+  if(server)await server.close();
+  clearTimeout(kill);sid=undefined;
+  const timer=setTimeout(()=>child.kill('SIGTERM'),1800);
+  if(child.exitCode===null&&child.pid)await call('Browser.close').catch(()=>{});
+  await finished;clearTimeout(timer);
+  rmSync(profile,{recursive:true,force:true,maxRetries:3});
+}

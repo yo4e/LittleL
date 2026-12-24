@@ -36,6 +36,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #label{font:500 11px var(--mono);letter-spacing:2.7px;color:#f6f7ec}
 h1{font:500 clamp(29px,3.2vw,49px)/1.38 "YuMincho","Yu Mincho",serif;margin:7px 0 0;letter-spacing:.035em}
 #tools{right:29px;bottom:30px;display:flex;align-items:center;gap:10px}
+#balloon{border:var(--border);background:#0a212bd4;backdrop-filter:blur(15px);box-shadow:var(--shadow);height:48px;padding:0 17px}
+#balloon:hover{background:#284354}
 #transform{background:#fffbee;color:#19323a;box-shadow:var(--shadow);height:48px;padding:0 21px;gap:10px;border:1px solid #fff8}
 #transform:hover{background:#dbffea}
 #transform svg{width:20px;height:20px}
@@ -97,7 +99,7 @@ body.clean #show{display:flex}
 @media(max-width:800px){
  #editor{position:absolute;bottom:0;left:0;width:100%;height:62dvh;border:0;border-top:var(--border);z-index:5}
  body.edit #stage{height:38dvh}body.edit #caption,body.edit #tools,body.edit #tabs,body.edit #brand{display:none}
- #editor>header{padding:4px 13px}#files{padding:5px 8px}#actions{padding-bottom:7px}
+ #editor>header{padding:4px 13px}#files{padding:5px 8px}#files button,#files .file{padding:0 3px;gap:3px}#actions{padding-bottom:7px}
 }
 @container stage (max-width:620px){
  #brand{left:13px;gap:6px}#brand strong{font-size:22px}#brand svg{width:32px}#brand small,#codeButton span,#tools .sep{display:none}
@@ -105,7 +107,9 @@ body.clean #show{display:flex}
  #tabs{top:66px;max-width:98%;font-size:12px}#tabs button{gap:6px;padding:0 10px;height:33px}
  #caption{left:20px;bottom:max(13%,100px)}#label{font-size:10px}
  #tools{left:14px;right:14px;justify-content:space-between;bottom:max(20px,env(safe-area-inset-bottom))}
- #tools button.icon{width:34px}#transform{padding:0 14px;font-size:13px}
+ #tools{flex-wrap:wrap;gap:6px;justify-content:flex-end}#tools .glass{margin-right:auto}#tools button.icon{width:30px;height:32px}
+ #transform,#balloon{padding:0 11px;gap:4px;font-size:12px;height:42px}#balloon svg,#transform svg{width:16px}
+ #caption{bottom:115px}
  #measure{top:117px;max-height:calc(100% - 194px)}
  #toast{top:118px;width:max-content}
 }
@@ -128,6 +132,7 @@ body.clean #show{display:flex}
 <button id="home" class="icon" data-icon="home" title="視点を戻す"></button>
 <button id="full" class="icon" data-icon="full" title="画面を広く使う (H)"></button>
 </div>
+<button id="balloon" title="AIがこの島のために書いた変更を再生" data-icon="air"><span id="flight">気球を呼ぶ</span></button>
 <button id="transform" data-icon="spark"><span id="next"></span></button>
 </div>
 <section id="measure" hidden><table id="metrics"></table>
@@ -146,7 +151,7 @@ body.clean #show{display:flex}
 <div id="pad"><pre id="numbers"></pre><pre id="codepre"></pre><textarea id="text" maxlength="262144" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" aria-label="世界の記述を編集"></textarea></div>
 <div id="status" role="status"></div>
 <div id="actions"><button id="reset">再読込</button><button id="apply" data-icon="play">反映する</button></div>
-<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>開く</label><button id="save" data-icon="save">保存</button><button id="ai" data-icon="copy">AIに渡す</button></div>
+<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>開く</label><button id="save" data-icon="save" title="編集用の .ll を保存">.ll</button><button id="share" data-icon="save" title="再生用HTMLを保存">HTML</button><button id="ai" data-icon="copy">AIに渡す</button></div>
 </aside>
 <dialog id="guide">
 <button id="dismiss" class="icon" data-icon="back" title="閉じる"></button>
@@ -161,11 +166,13 @@ land 0 #819657
 ring grove 8 3
   rod spire #eebc50 .5 0 2
 end</pre>
+<h3>AIが書いた差分の再生</h3>
+<p>灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。</p>
 <h3>ほかのAIと作る</h3>
-<p>「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。保存は .ll 形式です。変更はタブを閉じると消えます。</p>
+<p>「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。</p>
 </dialog>
 <dialog id="transfer"><button class="icon" id="exitCopy" data-icon="back" title="閉じる"></button><h2>AI用の説明と現在の世界</h2><p>下の内容を選んでコピーしてください。</p><textarea id="manualCopy" readonly style="position:static;width:100%;height:44vh;color:white;white-space:pre-wrap;padding:12px"></textarea></dialog>
-<script>
+<script id="littleCore">
 "use strict";
 // Little L 1. The input is data, never executable JavaScript.
 const limits = Object.freeze({bytes:65536, lines:2048, depth:20, copies:1024, nodes:8192, ops:32});
@@ -864,11 +871,90 @@ class Renderer{
       gpuInstances:b.stream.byteLength,shadow:shadow?.bytes||0,reflection:mirror?.bytes||0};
   }
 }
+</script><script>
+"use strict";
+// Included in the studio. The exported player carries the renderer and this
+// single viewer function, without the editor, sample library or live bridge.
+function player(source){
+  const canvas=document.querySelector('canvas'),note=document.querySelector('p');
+  try{
+    const scene=compile(source);
+    let renderer=new Renderer(canvas),view,running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let time=0,last=0,dirty=true;
+    const pointers=new Map(),buttons=document.querySelectorAll('button');
+    const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+    const sum=(a,b,s)=>a.map((v,i)=>v+b[i]*s);
+    function home(){
+      const t=scene.settings.view.slice(3),d=sub(scene.settings.view.slice(0,3),t);
+      view=[...sum(t,d,clamp(.92*innerHeight/innerWidth,1,2.75)),...t];dirty=true;
+    }
+    function move(dx,dy,factor,pan=false){
+      const t=view.slice(3),e=view.slice(0,3),d=sub(e,t),a=Math.atan2(d[0],d[2])-dx*.006;
+      const h=clamp(Math.atan2(d[1],Math.hypot(d[0],d[2]))+dy*.005,-1.54,1.54);
+      if(pan){
+        const c=camera(e,t),k=len(d)/innerHeight;
+        const translate=p=>sum(sum(p,c.r,-dx*k),c.u,dy*k);
+        view=[...translate(e),...translate(t)];
+      }else{
+        const r=clamp(len(d)*factor,.15,220),c=Math.cos(h);
+        view=[...sum(t,[Math.sin(a)*c,Math.sin(h),Math.cos(a)*c],r),...t];
+      }
+      dirty=true;
+    }
+    canvas.oncontextmenu=e=>e.preventDefault();
+    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])};
+    canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+    canvas.onpointermove=e=>{
+      const old=pointers.get(e.pointerId);if(!old)return;
+      const p=[e.clientX,e.clientY],q=sub(p,old);pointers.set(e.pointerId,p);
+      if(pointers.size>1){
+        const b=[...pointers.values()].find(x=>x!==p);
+        move(0,0,Math.max(4,len(sub(old,b)))/Math.max(4,len(sub(p,b))));
+      }else move(...q,1,e.shiftKey||e.buttons===2);
+    };
+    canvas.onwheel=e=>{e.preventDefault();move(0,0,Math.exp(clamp(.0015*e.deltaY,-.33,.33)))};
+    const play=()=>{buttons[0].textContent=running?'一時停止':'再生'};
+    buttons[0].hidden=!scene.animated;
+    buttons[0].onclick=()=>{running=!running;play();last=0;dirty=true};
+    buttons[1].onclick=home;
+    buttons[2].onclick=()=>{renderer.lite=!renderer.lite;buttons[2].textContent=renderer.lite?'標準':'軽量';dirty=true};
+    function resize(){
+      const s=Math.min(devicePixelRatio,2,Math.sqrt(2100000/(innerWidth*innerHeight)));
+      canvas.width=Math.round(innerWidth*s);canvas.height=Math.round(innerHeight*s);
+      dirty=true;
+    }
+    function frame(now){
+      if(dirty||running&&scene.animated&&now-last>=31){
+        if(last&&running)time+=Math.min(.1,(now-last)*.001);
+        renderer.render(scene,time,view);dirty=false;last=now;
+      }
+      requestAnimationFrame(frame);
+    }
+    addEventListener('resize',resize);
+    canvas.onwebglcontextlost=e=>e.preventDefault();
+    canvas.onwebglcontextrestored=()=>{renderer=new Renderer(canvas);dirty=true};
+    resize();home();play();requestAnimationFrame(frame);
+  }catch(e){note.textContent=e.message}
+}
 
+function pack(core,source){
+  const data=JSON.stringify(source).replaceAll('<','\\u003c');
+  const html=`<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little L · World</title>
+<style>body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}</style>
+<canvas></canvas><p></p><nav><button></button><button>視点を戻す</button><button>軽量</button></nav>
+<script>"use strict";
+${core}
+(${player.toString()})(${data});
+`;
+  return html+'<'+'/script></html>\n';
+}
 const manual="# Little L 1　言語リファレンス\n\nUTF-8の行指向の記述言語。先頭は `little 1`。空白区切り、空行と `//` 以降は無視。右手系、+Yが上、長さはm、角度は度。まずはこのファイルだけで新しい世界を書けるか試してください。\n\n```text\nlittle 1\nseed 81\nview 6 4 10 0 1 0\nsky #5a9ec2 #ffebc5\nsun -6 7 4\nwater 0 #39979a\nmat stone #ded0aa rock\ndef beacon\n  rod foot stone 0.55 0.3 2.2\n  orb lamp #ffd45f 0.35 0.35 0.35 at 0 2.3 0\nend\nring towers 7 3\n  use tower beacon\nend\n```\n\n## 世界設定（トップレベルで任意に各一行）\n\n- `seed 整数` 0〜2147483647。省略時 1。\n- `view 目X 目Y 目Z 注視X 注視Y 注視Z`。視点と注視点は水平方向に少し離す。\n- `sky 天頂色 地平色` と `sun X Y Z`（太陽へ向かうベクトル、Yは正）。色は常に `#rrggbb`。\n- `water 高さ 色` または `land 高さ 色`。水平面を一つ。両方省くと空だけ。\n- `mat 名前 色 質感`。名前が異なれば何個でも。質感は `matte`、`rock`、`wood`、`leaf`、`metal`、`glow`。発光は表面だけ。形の「材」には名前か色を直接指定。\n\n## 形\n\n各行の2語目はID。英字始まり、英数字・ハイフン・下線の48文字以内。同じ階層で重複不可。形は中央が原点（rodは底面の中心）。\n\n```text\norb  ID 材 半径X 半径Y 半径Z\nbox  ID 材 幅 高さ 奥行\nrod  ID 材 底半径 上半径 高さ\nhoop ID 材 大半径 管半径\ntri  ID 材 X1 Y1 Z1 X2 Y2 Z2 X3 Y3 Z3\n```\n\nrod は+Y方向の円柱・円錐台、上半径を0にすれば円錐。hoop はXZ面のドーナツ。tri は両面。大きさは正、hoopの管半径は大半径より小さく。\n\n## 組み合わせ\n\n```text\ndef 名前\n  ... 共通形。トップレベルにだけ定義可能。直接は表示しない\nend\nuse ID 名前\ngroup ID\n  ... 部品を同じ座標系にまとめる\nend\nrow ID 個数 間隔X 間隔Y 間隔Z\n  ... 原点から順に複製\nend\nring ID 個数 半径\n  ... +ZからXZ平面上に等間隔。各コピーは+Zを外に向ける\nend\nscatter ID 個数 幅 奥行\n  ... 原点中心の長方形の中へ置き、方位をランダム化\nend\n```\n\nブロックには `end` 必須（use は一行）。入れ子と定義の再使用可。循環参照不可。個数は1〜1024の固定整数。\n\n形、use、group、row、ring、scatter の行末に以下を任意の順で各一回付ける。繰り返しの行に付けると集合全体に作用する。個々を変えるには内側の行に付ける。\n\n- `at x y z` 位置、`rot x y z` 回転、`scale x y z` 正の倍率。拡縮→Z→X→Y回転→移動の順。\n- `spin x y z` 各軸の回転速度（度/秒）。`bob 振幅 周期` は上下動、`sway 角度 周期` はZ軸を中心に揺れる。周期は秒。原点が支点。\n- `near 距離` カメラからその原点までの距離が指定値を超えたら子を含めて描かない。\n- 形と変換の数値を `最小~最大` にすると seed と展開先のID・添字・引数名で決まる乱数。`初期値:増分` は一番内側の繰り返しの添字（0始まり）に比例。例 `at 0 0:0.25 0`。入れ子の無いところでは初期値。設定と繰り返し個数は固定値にする。\n- 数値は十進、小数と負数可。絶対値は0または0.000001〜10000。三角形の面積は5×10⁻¹¹以上。式や任意コード、外部参照はない。\n\n1文書65,536 B・2,048行、展開後8,192ノード、深さ20（参照と定義を含む）、一括32操作まで。\n\n未使用のdefの寸法や周期は展開時にはじめて検査する。\n\n## 複製した一個だけを変える\n\n世界の直下に `edit 展開ID tint 色 move X Y Z hide` を置く。tint（形の色）、move（親座標で元の配置に足す移動量）、hide（子も隠す）から一つ以上を選ぶ。各対象に一行まで。数値と色は固定。スタジオでは形をダブルクリックすると展開IDを確認できる。\n\n冒頭の例で3本目の灯だけ青くするなら `edit towers[2]/tower/lamp tint #00caff` と末尾に一行足す。添字は0から、展開経路にはuseのIDを使う。def自体の名前は入れない。輪の中の3本目全体を隠すには `edit towers[2] hide`。保存と再読込で復元する。対象が消える変更では同時にeditも取り除く。添字を別の意味に再利用した場合、意味の変化は検出できない。\n\n初回はルートへadd、変更は `@edit/towers[2]/tower/lamp` にset、解除は同じパスにremove。\n\n## 稼働中の書き換え\n\n`new World(source)` は版0。現在の `{revision,source}` を `snapshot()` で読み、`apply` に次の形のJSONを一つ渡す。\n\n```json\n{\"base\":0,\"ops\":[{\"op\":\"set\",\"path\":\"beacon/lamp\",\"code\":\"orb lamp #fa6840 .5 .5 .5 at 0 2.3 0\"},{\"op\":\"add\",\"path\":\"\",\"code\":\"orb moon #ffffcc 2 2 2 at -6 6 -7\"}]}\n```\n\n- path は**記述上の**IDを `/` でつないだもの。複製一個だけを変える場合は上記のeditを使う。定義内を変えると全使用箇所に反映される。\n- `set` は指定箇所の行またはブロック全体を同一IDで置換。`remove` は code 不要。`add` は指定ブロック末尾へ追加（空文字列なら世界の直下）。各操作のcodeは1項目分、複数行はJSONの `\\n`。\n- 設定のパスは `@view`、`@sky`、`@sun`、`@seed`、`@ground`（水または地面）、`@mat/名前`。既存の設定変更にはset、未定義ならルートにadd。\n- 一括置換は `{\"base\":0,\"source\":\"little 1\\n...\"}`。変更は1件ずつ順番に解決し、最終状態の検証成功時だけ一度版を進める。古い版、文法エラー、参照ミス、上限超過は全体を棄却。エラー時は再読して修正する。";
-const presets={"harbor":{"src":"little 1\n// 潮待ちの灯台  ·  An island post office in the inner sea\nseed 1321\nview 10 5.6 15 0 2.36 0\nsky #3697cc #ffefce\nsun -4 7 5\nwater 0 #137e90\n\nmat wall #fff1cc matte\nmat stripe #d74832 matte\nmat tile #aa3a23 wood\nmat trim #153946 metal\nmat glass #286776 metal\nmat brass #ffb344 metal\nmat lamp #ffe294 glow\nmat oak #a95930 wood\nmat cliff #736967 rock\nmat pale #baa58a rock\nmat sod #96aa43 leaf\nmat pine #195645 leaf\nmat moss #39824c leaf\nmat sail #fff7dc matte\n\n// Reusable vocabulary in this file only\ndef cypress\n  rod trunk oak .12 .085 .57\n  orb leaf pine .29 1.05 .29 at 0 1.22 0\n  orb crown moss .246 .76 .24 at -.03 1.55 .02\nend\ndef cottage\n  box house wall 2 1.26 1.57 at 0 .63 0\n  tri gable wall -1 1.26 .785 1 1.26 .785 0 2 .785\n  tri back wall -1 1.26 -.785 1 1.26 -.785 0 2 -.785\n  box roofL tile 1.48 .13 1.96 at -.54 1.61 0 rot 0 0 36\n  box roofR stripe 1.48 .13 1.96 at .54 1.61 0 rot 0 0 -36\n  box chimney wall .27 1 .26 at .58 1.79 -.37\n  box cap tile .32 .1 .32 at .58 2.29 -.37\n  box door trim .44 .96 .06 at .25 .48 .79\n  orb knob brass .04 .04 .04 at .37 .51 .84\n  box window glass .42 .46 .04 at -.51 .74 .79\n  box bar wall .035 .47 .06 at -.51 .74 .8\n  box flower oak .54 .14 .16 at -.51 .48 .86\n  row side 2 0 0 .69\n    box pane glass .04 .39 .35 at 1 .78 -.39\n    box sill wall .09 .07 .44 at 1 .55 -.39\n  end\n  orb eye trim .15 .15 .06 at 0 1.55 .79\nend\ndef post\n  rod pile oak .091 .084 1.03\n  rod band trim .088 .088 .09 at 0 .83 0\n  rod cap wall .085 .085 .10 at 0 1 0\nend\ndef skiff\n  orb hull stripe .46 .26 1.2\n  orb rim sail .465 .12 1.18 at 0 .135 0\n  orb inside oak .39 .1 1.03 at 0 .2 0\n  rod mast oak .04 .028 2.19 at 0 .2 0\n  tri main sail .005 2.32 .073 .01 .52 .08 .16 .52 1.05\n  tri jib #ffb234 0 2.08 -.105 -.12 .48 -1.07 0 .48 -.09\n  tri pennant stripe 0 2.41 0 0 2.23 0 -.07 2.32 .58\nend\ndef gull\n  tri a sail 0 0 0 -.51 .19 -.04 -.22 -.02 .19\n  tri b sail 0 0 0 .51 .19 -.04 .22 -.02 .19\n  orb body sail .062 .05 .18\nend\n\n// Outer sea and stepped rocky coast\nring horizon 42 48\n  orb isle #7ca7a9 3~10 1~6 3~7 at 0 -1 0\nend\nring middle 16 30\n  rod ridge #568f92 1.3~4 .55~1.2 .8~3.8 at 0 -.4 0\nend\ngroup island\n  rod base cliff 3.96 3.37 1.42 at 0 -.48 0\n  rod meadow sod 3.42 3.23 .25 at 0 .88 0\n  ring cliffs 33 3.32\n    rod basalt cliff .44~.78 .25~.52 .62~1.48 at 0 -.39 0 rot -12~6 0 0\n    orb boulder pale .22~.49 .31~.61 .26~.52 at 0 .01 .67\n    orb weed moss .26~.54 .12~.39 .22~.46 at 0 .9 -.06\n  end\n  ring ledge 21 4.4\n    orb pool cliff .27~.68 .13~.45 .29~.51 at 0 -.11 0\n  end\n  use west cottage at -1.43 1.12 1.17 rot 0 19 0 scale .91 .91 .91\n  use east cottage at 1.48 1.12 -.29 rot 0 56 0 scale .84 .84 .84\n  use left cypress at -2.63 1.08 .49 scale 1 1.35 1\n  use right cypress at 2.53 1.08 -.88\n  row grove 5 .82 0 -.1 at -1.9 1.08 -1.64\n    use tree cypress scale 1 .78~1.45 1\n  end\n  scatter flowers 94 3.4 1.22 at .42 1.11 1.55 near 27\n    orb bloom #ffce51 .055 .034~.14 .056\n  end\nend\n\ngroup beacon at -.47 1.1 -.53\n  rod base pale 1.16 1.03 .45\n  rod low wall 1.02 .84 1.7 at 0 .44 0\n  rod red stripe .844 .73 1.12 at 0 2.13 0\n  rod high wall .734 .621 1.14 at 0 3.24 0\n  rod gallery trim .67 1.04 .22 at 0 4.37 0\n  rod walk wall 1.05 1.05 .112 at 0 4.583 0\n  hoop rim trim .99 .026 at 0 5.074 0\n  ring rail 22 .99 at 0 4.67 0\n    rod pillar trim .019 .019 .42\n  end\n  ring lantern 8 .54 at 0 4.68 0\n    rod stud trim .045 .044 .87\n  end\n  orb light lamp .433 .407 .433 at 0 5.14 0\n  group lens at 0 5.16 0 spin 0 45 0\n    orb flare lamp .19 .18 .102 at 0 0 .57\n    box plate brass .44 .48 .07 at 0 0 -.37\n  end\n  rod eave trim .772 .79 .119 at 0 5.53 0\n  rod hat stripe .852 .128 .59 at 0 5.64 0\n  rod needle brass .053 .018 .53 at 0 6.21 0\n  orb bead brass .091 .091 .091 at 0 6.74 0\n  box door trim .48 1.2 .185 at 0 .91 .92\n  orb window glass .121 .178 .094 at 0 3.78 .697\n  orb port glass .111 .167 .097 at .65 1.54 .628\nend\n\ngroup pier at 1 .04 2.4 rot 0 18 0\n  row deck 21 0 0 .205\n    box slat oak 1.38~1.5 .124 .191 at 0 .51 0\n  end\n  row pairs 5 0 0 1\n    use l post at -.62 0 0\n    use r post at .62 0 0\n  end\n  row stair 5 0 0 .18\n    box tread pale 1.02 .16 .19 at 0 1:-.11 -.49\n  end\nend\nuse moored skiff at 4.1 .092 2.84 rot 0 -39 -3 bob .062 3 sway 2 4\nuse afloat skiff at -5 .085 1.97 rot 0 -54 2 bob .071 4 scale 1.21 1.21 1.21\ngroup birds spin 0 -6 0\n  scatter flight 7 3.1 2.5 at 3 6.1 -.85\n    use tern gull at 0 -.5~.7 0 scale .8 .8 .8 bob .18 4~7 sway 9 3~6\n  end\nend","change":{"base":0,"ops":[{"op":"set","path":"@sky","code":"sky #342449 #e97256"},{"op":"set","path":"@sun","code":"sun -7 1.45 -12"},{"op":"set","path":"@ground","code":"water 0 #314b75"},{"op":"set","path":"@mat/glass","code":"mat glass #ffca58 glow"},{"op":"set","path":"beacon/lens","code":"group lens at 0 5.16 0 spin 0 33 0\n orb flare lamp .3 .25 .15 at 0 0 .57\n row blink 36 0 0 .33\n  orb spark lamp .038 .037 .046 at 0 0 .86\n end\nend"},{"op":"add","path":"","code":"scatter flotilla 22 17 7 at -4 .1 -7\n use boat skiff rot 0 34 0 scale .64 .64 .64 bob .08 2~5\nend"},{"op":"add","path":"","code":"scatter lights 75 12 13 at 0 1 0\n orb light lamp .039 .039 .039 at 0 0~2 0 bob .5 2~6\nend"}]}},"garden":{"src":"little 1\n// The Tide of Pollen   |   月を汲む庭\nseed 70417\nview 0 4.85 19 0 4.95 0\nsky #090e31 #514a85\nsun -5 5 3\nwater 0 #143d58\n\nmat moonlight #fff2c6 glow\nmat cell #ffe69e glow\nmat brass #e6a654 metal\nmat copper #b66b37 metal\nmat bone #f3d8a9 matte\nmat jade #16878b metal\nmat tile #154864 metal\nmat base #1a2443 rock\nmat lake #34b9b7 metal\nmat reed #155e65 leaf\nmat blade #279d89 leaf\nmat stripe #69d4b0 leaf\nmat cortex #b52f68 leaf\nmat carmine #fc5575 leaf\nmat blush #ff9785 leaf\nmat pollen #ffb152 glow\nmat dew #95fff3 glow\n\n// Each sepal turns at its own foot.\ndef sepal\n  orb silk cortex 0.395 0.135 1.04 at 0 0 0.96\n  orb lining carmine 0.355 0.095 0.97 at 0 0.074 0.93\n  tri point carmine -0.268 0.075 1.56 0.268 0.075 1.56 0 0.28 2.31\n  tri seam blush -0.057 0.175 0.83 0.057 0.175 0.83 0 0.28 2.31\n  orb tear cell 0.046 0.046 0.046 at 0 0.32 2.35\nend\n\ndef petal\n  orb face blush 0.405 0.162 0.92 at 0 0 0.79\n  orb streak pollen 0.076 0.038 0.66 at 0 0.144 0.74\n  tri tip blush -0.24 0.062 1.39 0.24 0.062 1.39 0 0.21 1.94\nend\n\ndef blossom\n  ring outer 9 0.12\n    use wing sepal rot -17~-12 0 0\n  end\n  ring inner 7 0.085 rot 0 18 0\n    use fan petal rot -40~-34 0 0\n  end\n  orb heart brass 0.47 0.29 0.47 at 0 0.26 0\n  orb eye cell 0.32 0.35 0.32 at 0 0.48 0\n  ring lashes 12 0.21 at 0 0.41 0 spin 0 4 0\n    group lash rot 24 0 0\n      rod ray brass 0.026 0.012 0.77\n      orb seedpod pollen 0.078 0.126 0.078 at 0 0.78 0\n    end\n  end\n  hoop crown brass 0.33 0.024 at 0 1.2 0\n  orb pearl moonlight 0.185 0.185 0.185 at 0 1.32 0 bob 0.095 4\nend\n\ndef plant\n  rod stem reed 0.126 0.067 3.57\n  rod cup reed 0.089 0.39 0.42 at 0 3.14 0\n  hoop collar brass 0.181 0.033 at 0 3.27 0\n  ring leaves 9 0.05\n    group frond rot -56~-17 0 0 at 0 0.16:0.16 0\n      orb leaf blade 0.34 0.087 1.16 at 0 0 1.08\n      tri rib stripe -0.047 0.09 0.55 0.047 0.09 0.55 0 0.03 2.25\n    end\n  end\n  use bloom blossom at 0 3.55 0 rot 41 0 0 sway 3 7\nend\n\n// Inverted bowls with hanging droplets and an orbiting rim.\ndef vessel\n  rod keel base 0.32 2.43 1.25 at 0 -1.91 0\n  rod belt copper 1.64 2.32 0.26 at 0 -1.17 0\n  rod wall jade 2.26 3.58 0.63 at 0 -0.92 0\n  rod edge tile 3.6 3.6 0.31 at 0 -0.31 0\n  hoop lip brass 3.6 0.072\n  hoop stripeLow brass 3.51 0.05 at 0 -0.33 0\n  rod pool lake 3.41 3.41 0.041\n  hoop poolEdge bone 3.28 0.059 at 0 0.05 0\n  hoop halo brass 3.998 0.026 at 0 -0.24 0 rot 0 0 7\n  ring drops 16 3.48 at 0 -0.3 0\n    group pendant scale 1 0.6~1.48 1\n      rod wire brass 0.023 0.016 0.72 rot 180 0 0\n      orb bead dew 0.061 0.115 0.061 at 0 -0.73 0\n    end\n  end\n  ring stones 24 3.61 at 0 -0.154 0 spin 0 2 0\n    orb stone cell 0.05 0.051 0.05\n  end\n  rod tip brass 0.026 0.355 0.41 at 0 -2.25 0\nend\n\ndef pavilion\n  use bowl vessel\n  ring pillars 10 3.12 rot 0 18 0\n    rod step bone 0.224 0.22 0.19\n    rod foot brass 0.209 0.108 0.38 at 0 0.18 0\n    rod post bone 0.102 0.084 1.96 at 0 0.55 0\n    rod capital brass 0.098 0.23 0.33 at 0 2.43 0\n    rod support bone 0.145 0.16 0.95 at 0 2.73 0\n    hoop cuff brass 0.118 0.031 at 0 0.82 0\n  end\n  ring bays 10 2.97\n    box left bone 1.265 0.118 0.17 at -0.48 3.08 0 rot 0 0 39\n    box right bone 1.265 0.118 0.17 at 0.48 3.08 0 rot 0 0 -39\n    rod chain brass 0.017 0.017 0.38 at 0 3.15 0\n    orb lamp cell 0.115 0.216 0.115 at 0 3.01 0\n    box rail brass 1.94 0.056 0.068 at 0 0.48 0\n  end\n  rod lintel copper 3.42 3.63 0.19 at 0 3.53 0\n  rod eaves tile 4.12 2.93 0.39 at 0 3.72 0\n  hoop roofEdge brass 4.1 0.064 at 0 3.735 0\n  rod cone jade 2.94 1.48 1.32 at 0 4.1 0\n  hoop lower brass 2.94 0.059 at 0 4.11 0\n  rod lantern tile 1.48 0.49 1.13 at 0 5.42 0\n  hoop upper brass 1.49 0.062 at 0 5.42 0\n  ring ribs 20 0.49 at 0 6.55 0\n    box ridge brass 0.048 0.076 1.54 at 0 -0.555 0.495 rot 48.8 0 0\n    box spine brass 0.05 0.081 2.02 at 0 -1.78 1.73 rot 42 0 0\n    box fin brass 0.064 0.096 1.33 at 0 -2.63 3.06 rot 18 0 0\n  end\n  rod cap brass 0.56 0.24 0.31 at 0 6.54 0\n  rod spire brass 0.148 0.008 1.73 at 0 6.84 0\n  orb lamp cell 0.301 0.301 0.301 at 0 7.46 0\n  group clock at 0 7.46 0 spin 0 9 0\n    hoop arc brass 0.66 0.036 rot 90 0 0\n    hoop axis brass 0.56 0.028 rot 54 60 0\n  end\n  use flower plant scale 0.56 0.56 0.56\nend\n\nuse court pavilion at 2.82 2.58 -2.3 bob 0.1 12\nuse west pavilion at -12.4 4.8 -9.4 scale 0.6 0.6 0.6 bob 0.16 14\nuse east pavilion at 13.1 5 -11.6 scale 0.72 0.72 0.72 bob 0.14 10\n\ngroup orchard at -3.58 1.48 5.06 bob 0.11 9\n  use raft vessel scale 0.683 0.57 0.683\n  use queen plant rot 0 16 0\n  use daughter plant at 1.49 0 0.47 rot 0 42 -17 scale 0.418 0.418 0.418\n  use sister plant at -1.42 0 0.61 rot 0 -24 12 scale 0.49 0.49 0.49\nend\n\ngroup shore at 4.86 0.88 8.94 bob 0.055 7\n  use raft vessel scale 0.53 0.32 0.53\n  use bud plant rot 0 -31 9 scale 0.62 0.62 0.62\n  use shoot plant at -1 0 0.59 rot 0 -20 14 scale 0.36 0.36 0.36\nend\n\n// The moon and its companion travel behind the west garden.\ngroup lunar at -11.45 14.35 -22\n  orb disk moonlight 3.07 3.07 3.07\n  hoop thin brass 3.68 0.035 rot 90 0 0\n  hoop path brass 4.95 0.046 rot 16 0 -16\n  group planet spin 0 3 0 rot 0 45 0\n    orb bead pollen 0.282 0.282 0.282 at 0 0 4.95\n  end\nend\n\nscatter stars 184 75 17 at 0 0 -32\n  orb spark moonlight 0.041 0.041 0.041 at 0 6~31 0 scale 0.48~1.7 0.46~2.2 1\nend\n\nscatter motes 88 18 13 at 0 0 1.5\n  orb spore cell 0.021 0.024 0.021 at 0 0.65~7.5 0 bob 0.12~0.69 4~11\nend\n\nscatter ripples 39 37 26 at 0 0 -3\n  hoop ringlet lake 0.23~1.19 0.016 at 0 0.025 0\n  orb seed dew 0.042 0.067 0.042 at 0 0.16 0 bob 0.096 3~7\nend","change":{"base":0,"ops":[{"op":"set","path":"@sky","code":"sky #5aacbc #ffd399"},{"op":"set","path":"@sun","code":"sun 8 3 4"},{"op":"set","path":"@ground","code":"water 0 #429eac"},{"op":"set","path":"@mat/cortex","code":"mat cortex #a24148 leaf"},{"op":"set","path":"@mat/carmine","code":"mat carmine #ff764a leaf"},{"op":"set","path":"@mat/blush","code":"mat blush #ffe6c3 leaf"},{"op":"set","path":"@mat/tile","code":"mat tile #7c413b metal"},{"op":"set","path":"@mat/jade","code":"mat jade #ca623c metal"},{"op":"set","path":"blossom/outer/wing","code":"use wing sepal rot -79~-72 0 0"},{"op":"set","path":"blossom/inner/fan","code":"use fan petal rot -84~-79 0 0"},{"op":"set","path":"plant/bloom","code":"use bloom blossom at 0 3.55 0 rot 12 0 0 sway 6 6"},{"op":"remove","path":"blossom/lashes"},{"op":"remove","path":"stars"},{"op":"remove","path":"motes"},{"op":"set","path":"lunar","code":"orb lunar moonlight 2.52 2.52 2.52 at -7.05 9.35 -26"},{"op":"set","path":"west","code":"use west pavilion at -14.6 1.96 -13 scale 0.77 0.77 0.77 bob 0.11 10"},{"op":"set","path":"east","code":"use east pavilion at 11.4 6.87 -8.5 scale 0.52 0.52 0.52 bob 0.24 12"},{"op":"add","path":"","code":"def ibis\n  tri body base 0 0 0.41 -0.085 0 -0.16 0.08 0 -0.23\n  tri left base 0 0 0.17 0 0 -0.15 -0.71 0.32 -0.31 sway 16 2.8~4.4\n  tri right base 0 0 0.17 0 0 -0.15 0.71 0.32 -0.31 sway -16 2.8~4.4\nend"},{"op":"add","path":"","code":"group migration at -4.3 10.6 -10 bob 0.4 14\n  row north 9 -1.23 0.4 -0.34\n    use bird ibis rot 0 22~48 0 bob 0.14~0.41 4~7\n  end\n  row south 5 0.74 0.19 -1.32 at 0.74 0.19 -1.32\n    use bird ibis rot 0 26~41 0 bob 0.19~0.53 4~8\n  end\nend"}]}},"sands":{"src":"little 1\n// The Tide Clock of Iram\nseed 1809\nview 7.2 6.2 24 0 5.5 0\nsky #327f9d #ffe7af\nsun -9 6 4\nland 0 #eaaa66\nmat stone #db9358 rock\nmat ivory #ffdb9c rock\nmat brick #a34e32 rock\nmat shadow #63312c rock\nmat tile #086475 matte\nmat gem #22c4c4 metal\nmat brass #e89a3f metal\nmat bronze #763f28 metal\nmat gild #ffcf5e metal\nmat flame #fff3bd glow\nmat red #e73828 matte\nmat frond #428063 leaf\nmat grass #859d53 leaf\nmat far #c46d49 rock\nmat dune #f1b568 rock\nmat night #203b61 matte\n\n// Azure inlay marks the waterline on each pier.\ndef pier\n  box heel brick 1.1 0.4 1.35 at 0 0.2 0\n  box foot ivory 1.01 0.21 1.27 at 0 0.5 0\n  box shaft stone 0.77 2.6 1 at 0 1.9 0\n  box tide tile 0.8 0.36 1.03 at 0 1.48 0\n  box seam gild 0.84 0.065 1.06 at 0 1.68 0\n  box neck brick 0.89 0.24 1.15 at 0 3.06 0\n  box crown ivory 1.1 0.26 1.33 at 0 3.31 0\nend\ndef gate\n  use left pier at -2.5 0 0\n  use right pier at 2.5 0 0\n  row stones 13 0 0 0 at 0 3.42 0\n    group wedge rot 0 0 -90:15\n      box block stone 0.67 0.77 1 at 0 2.5 0\n      box crest ivory 0.765 0.17 1.08 at 0 2.94 0\n    end\n  end\n  box key brick 0.68 1.15 1.17 at 0 5.98 0\n  box eye tile 0.43 0.43 1.2 at 0 5.95 0 rot 0 0 45\n  box pin gild 0.22 0.22 1.23 at 0 5.95 0 rot 0 0 45\nend\ndef standard\n  rod mast bronze 0.065 0.039 3.3\n  orb finial gild 0.105 0.15 0.105 at 0 3.34 0\n  group cloth at 0 3.12 0 sway 5 2.8\n    tri banner red 0 0 0 0 -0.79 0 1.24 -0.59 0.25\n    tri fold red 0 0 0 1.24 -0.59 0.25 1.24 -0.04 0.25\n    tri tip red 1.24 -0.59 0.25 1.24 -0.04 0.25 2.39 -0.44 -0.14 sway 4 1.7\n    tri thread gild 0 -0.79 0.01 1.24 -0.58 0.27 0 -0.7 0.01\n  end\nend\ndef watch\n  row levels 5 0 1.42 0\n    box step stone 5:-0.52 1.42 5:-0.52 at 0 0.71 0\n    box ledge brick 5.1:-0.52 0.2 5.1:-0.52 at 0 1.24 0\n    box lip ivory 5.23:-0.52 0.15 5.23:-0.52 at 0 1.38 0\n  end\n  box room tile 2.41 1.95 2.41 at 0 8.08 0\n  ring sides 4 1.23 at 0 7.1 0\n    box door shadow 0.86 1.31 0.11 at 0 0.69 0\n    box frame ivory 0.19 1.88 0.26 at 1.06 0.95 0\n    box mark gild 0.27 0.27 0.09 at 0 1.64 0 rot 0 0 45\n  end\n  box roof ivory 2.91 0.29 2.91 at 0 9 0\n  rod cap brass 1.38 0.78 0.5 at 0 9.15 0\n  use flag standard at 0 9.65 0\nend\ndef palm\n  rod trunk bronze 0.21 0.114 3.94 rot 0 0 -8\n  ring leaves 9 0.03 at 0.55 3.84 0\n    group leaf rot -12~26 0 0\n      tri a frond 0 0 0 -0.34 0.56 0.84 0.34 0.56 0.84\n      tri b grass -0.34 0.56 0.84 0.34 0.56 0.84 0 -0.33 2.04\n    end\n  end\nend\ndef marker\n  box cube brick 1.1 1.3 1.1 at 0 0.65 0\n  box band tile 1.12 0.31 1.12 at 0 1.04 0\n  box top ivory 1.26 0.24 1.26 at 0 1.46 0\n  rod basin brass 0.24 0.51 0.28 at 0 1.58 0\n  orb light flame 0.23 0.43 0.23 at 0 2.02 0 bob 0.055 2.6\nend\n\n// Distant escarpment and overlapping sand ridges\norb daystar flame 5 5 5 at -40 19 -42\nscatter mesas 18 108 13 at -9 0 -41\n  rod cliff far 4~7 2~3.8 4~14 scale 1.34 1 0.78\nend\nrow teeth 7 4.9 0 -0.94 at 4 0 -23\n  rod cliff brick 4.3 1.9 4~10\n  rod peak far 2.08 0.72 5~13 at 0.21 0 0\nend\nscatter slopes 16 76 18 at -5 -0.84 -21\n  orb sand dune 7~15 2~5 4~8 rot 0 0 -11~11\nend\nrow margins 2 41 0 0 at -20 -0.64 0\n  scatter shelf 8 4 27\n    orb sand dune 5~9 2~4 5~9\n  end\nend\nuse west watch at -12.55 0 -4.3 scale 1.21 1.24 1.21\nuse east watch at 11.1 0 -5.2 scale 1 1.08 1\nuse farWest watch at -19.5 0 -15 scale 0.71 0.79 0.71\nrow court 4 6 0 0 at -9 0 -7.5\n  use arch gate\nend\nrow flanks 2 16 0 0 at -8 0 -1.6\n  row arcade 2 0 0 6.1\n    use arch gate rot 0 90 0\n  end\nend\nuse sentinel watch at -10.6 0 5.4 scale 0.72 0.6 0.72\nuse grove palm at -6.8 0 8.4\nuse sprout palm at -7.65 0 9.4 scale 0.62 0.65 0.62\nuse green palm at 8 0 8.5 rot 0 170 0 scale 1.23 1.33 1.23\nuse remote palm at 6.3 0 -4.2 scale 0.75 0.72 0.75\nrow paths 2 11.2 0 0 at -5.6 0 10.5\n  scatter boulders 15 4.4 8\n    orb rock stone 0.11~0.59 0.09~0.44 0.15~0.67\n    tri shoot grass 0 0 0 0.44 0.85 0.17 0.24 0 0\n    tri blade frond 0 0 0 -0.33 0.68 0.1 0 0 0.24\n  end\nend\n\n// Twelve ascending brass-edged treads with a mosaic runner\nrow terrace 4 0 0.6 0\n  box course stone 12:-0.65 0.6 10.8:-0.51 at 0 0.3 0\n  box cap ivory 12.1:-0.65 0.115 10.9:-0.51 at 0 0.55 0\n  box trim brick 12.03:-0.65 0.11 10.84:-0.51 at 0 0.42 0\nend\nrow stairs 12 0 0 -0.5 at 0 0 10.4\n  box tread ivory 5.35 0.2:0.2 0.53 at 0 0.1:0.1 0\n  box runner tile 2.86 0.21:0.2 0.54 at 0 0.109:0.1 0\n  box riser gild 2.98 0.043 0.057 at 0 0.19:0.2 0.269\n  box lozenge gem 0.31 0.026 0.31 at 0 0.217:0.2 0 rot 0 45 0\n  box left brick 0.48 0.5:0.2 0.51 at -2.45 0.25:0.1 0\n  box right brick 0.48 0.5:0.2 0.51 at 2.45 0.25:0.1 0\nend\nrow lights 2 6 0 0 at -3 0 10.48\n  use base marker\n  use high marker at 0 2.41 -6.4 scale 0.71 0.71 0.71\nend\nuse ensign standard at -4.54 2.41 3.98\nuse streamer standard at 4.54 2.41 3.98 scale 0.8 0.8 0.8\n\n// The instrument, supported at the south pole\nrod table brick 4.11 3.88 0.32 at 0 2.41 0\nrod dial tile 3.87 3.67 0.25 at 0 2.72 0\nhoop bezel gild 3.72 0.088 at 0 2.96 0\nring divisions 36 3.47 at 0 2.98 0\n  box notch ivory 0.097 0.035 0.4\nend\nrod hub bronze 2.09 0.77 0.69 at 0 2.97 0\nrod collar brass 0.7 1.35 0.4 at 0 3.6 0\ngroup clock at 0 8.24 0\n  group calendar rot -77 17 0\n    hoop rim brass 4.6 0.17\n    hoop line gild 4.3 0.047\n    ring marks 48 4.49\n      box stroke bronze 0.088 0.16 0.52\n    end\n    ring hours 12 4.65\n      box jewel tile 0.44 0.41 0.44 rot 0 45 0\n      orb dot gild 0.122 0.106 0.122 at 0 0.22 0\n    end\n  end\n  hoop meridian bronze 4.12 0.085 rot -53 80 0 spin 0 6 0\n  hoop zodiac gild 4.96 0.073 rot -21 0 27\n  hoop equator brass 3.16 0.058 rot 14 0 -37\n  orb heart flame 1.39 1.39 1.39\n  group rays rot -82 16 0\n    hoop corona gild 1.62 0.095\n    ring spikes 16 1.64\n      tri ray gild -0.134 0 0 0.134 0 0 0 0 0.43\n    end\n  end\n  group outer rot -21 0 27\n    group motion spin 0 7 0\n      group blue at -4.85 0 1.04\n        orb globe tile 1.05 1.05 1.05\n        hoop belt gem 1.038 0.054 rot 0 0 -12\n        hoop rings gild 1.48 0.096 rot 0 0 -12\n        hoop trail brass 1.76 0.027 rot 0 0 -12\n      end\n      orb pearl ivory 0.54 0.54 0.54 at 4.6 0 -1.85\n    end\n  end\n  group inner rot 14 0 -37\n    group motion spin 0 -13 0\n      orb mars red 0.72 0.72 0.72 at 2.87 0 1.32\n      orb moon gem 0.38 0.38 0.38 at -2.9 0 -1.26\n    end\n  end\nend","change":{"base":0,"ops":[{"op":"set","path":"@view","code":"view -6.7 3.6 21 0 6.4 0"},{"op":"set","path":"@sky","code":"sky #080e38 #ac6385"},{"op":"set","path":"@sun","code":"sun 5 3 -8"},{"op":"set","path":"@ground","code":"water 1.54 #125071"},{"op":"set","path":"@mat/stone","code":"mat stone #795676 rock"},{"op":"set","path":"@mat/ivory","code":"mat ivory #c599a9 rock"},{"op":"set","path":"@mat/brick","code":"mat brick #522c50 rock"},{"op":"set","path":"@mat/far","code":"mat far #392c5b rock"},{"op":"set","path":"@mat/dune","code":"mat dune #6f496e rock"},{"op":"set","path":"@mat/gild","code":"mat gild #ffbe53 glow"},{"op":"set","path":"@mat/gem","code":"mat gem #5cffff glow"},{"op":"set","path":"@mat/tile","code":"mat tile #144769 metal"},{"op":"set","path":"daystar","code":"orb daystar #fff4da 5.2 5.2 5.2 at 36 25 -34"},{"op":"set","path":"clock/heart","code":"orb heart night 1.53 1.53 1.53"},{"op":"add","path":"clock","code":"hoop eclipse gem 1.55 0.085 rot -82 -17 0"},{"op":"add","path":"","code":"scatter stars 128 92 32 at 7 24 -38\n  orb star flame 0.068 0.068 0.068 at 0 -11~11 0\nend"},{"op":"add","path":"","code":"scatter lanterns 24 16 7 at 0 1.68 13\n  rod float bronze 0.13 0.21 0.09 at 0 -0.13 0\n  orb light flame 0.094 0.19 0.094 at 0 0.08 0 bob 0.042 1.4~3.5\nend"}]}}};
+const presets={"harbor":{"src":"little 1\n// 潮待ちの灯台  ·  An island post office in the inner sea\nseed 1321\nview 10 5.6 15 0 2.36 0\nsky #3697cc #ffefce\nsun -4 7 5\nwater 0 #137e90\n\nmat wall #fff1cc matte\nmat stripe #d74832 matte\nmat tile #aa3a23 wood\nmat trim #153946 metal\nmat glass #286776 metal\nmat brass #ffb344 metal\nmat lamp #ffe294 glow\nmat oak #a95930 wood\nmat cliff #736967 rock\nmat pale #baa58a rock\nmat sod #96aa43 leaf\nmat pine #195645 leaf\nmat moss #39824c leaf\nmat sail #fff7dc matte\n\n// Reusable vocabulary in this file only\ndef cypress\n  rod trunk oak .12 .085 .57\n  orb leaf pine .29 1.05 .29 at 0 1.22 0\n  orb crown moss .246 .76 .24 at -.03 1.55 .02\nend\ndef cottage\n  box house wall 2 1.26 1.57 at 0 .63 0\n  tri gable wall -1 1.26 .785 1 1.26 .785 0 2 .785\n  tri back wall -1 1.26 -.785 1 1.26 -.785 0 2 -.785\n  box roofL tile 1.48 .13 1.96 at -.54 1.61 0 rot 0 0 36\n  box roofR stripe 1.48 .13 1.96 at .54 1.61 0 rot 0 0 -36\n  box chimney wall .27 1 .26 at .58 1.79 -.37\n  box cap tile .32 .1 .32 at .58 2.29 -.37\n  box door trim .44 .96 .06 at .25 .48 .79\n  orb knob brass .04 .04 .04 at .37 .51 .84\n  box window glass .42 .46 .04 at -.51 .74 .79\n  box bar wall .035 .47 .06 at -.51 .74 .8\n  box flower oak .54 .14 .16 at -.51 .48 .86\n  row side 2 0 0 .69\n    box pane glass .04 .39 .35 at 1 .78 -.39\n    box sill wall .09 .07 .44 at 1 .55 -.39\n  end\n  orb eye trim .15 .15 .06 at 0 1.55 .79\nend\ndef post\n  rod pile oak .091 .084 1.03\n  rod band trim .088 .088 .09 at 0 .83 0\n  rod cap wall .085 .085 .10 at 0 1 0\nend\ndef skiff\n  orb hull stripe .46 .26 1.2\n  orb rim sail .465 .12 1.18 at 0 .135 0\n  orb inside oak .39 .1 1.03 at 0 .2 0\n  rod mast oak .04 .028 2.19 at 0 .2 0\n  tri main sail .005 2.32 .073 .01 .52 .08 .16 .52 1.05\n  tri jib #ffb234 0 2.08 -.105 -.12 .48 -1.07 0 .48 -.09\n  tri pennant stripe 0 2.41 0 0 2.23 0 -.07 2.32 .58\nend\ndef gull\n  tri a sail 0 0 0 -.51 .19 -.04 -.22 -.02 .19\n  tri b sail 0 0 0 .51 .19 -.04 .22 -.02 .19\n  orb body sail .062 .05 .18\nend\n\n// Outer sea and stepped rocky coast\nring horizon 42 48\n  orb isle #7ca7a9 3~10 1~6 3~7 at 0 -1 0\nend\nring middle 16 30\n  rod ridge #568f92 1.3~4 .55~1.2 .8~3.8 at 0 -.4 0\nend\ngroup island\n  rod base cliff 3.96 3.37 1.42 at 0 -.48 0\n  rod meadow sod 3.42 3.23 .25 at 0 .88 0\n  ring cliffs 33 3.32\n    rod basalt cliff .44~.78 .25~.52 .62~1.48 at 0 -.39 0 rot -12~6 0 0\n    orb boulder pale .22~.49 .31~.61 .26~.52 at 0 .01 .67\n    orb weed moss .26~.54 .12~.39 .22~.46 at 0 .9 -.06\n  end\n  ring ledge 21 4.4\n    orb pool cliff .27~.68 .13~.45 .29~.51 at 0 -.11 0\n  end\n  use west cottage at -1.43 1.12 1.17 rot 0 19 0 scale .91 .91 .91\n  use east cottage at 1.48 1.12 -.29 rot 0 56 0 scale .84 .84 .84\n  use left cypress at -2.63 1.08 .49 scale 1 1.35 1\n  use right cypress at 2.53 1.08 -.88\n  row grove 5 .82 0 -.1 at -1.9 1.08 -1.64\n    use tree cypress scale 1 .78~1.45 1\n  end\n  scatter flowers 94 3.4 1.22 at .42 1.11 1.55 near 27\n    orb bloom #ffce51 .055 .034~.14 .056\n  end\nend\n\ngroup beacon at -.47 1.1 -.53\n  rod base pale 1.16 1.03 .45\n  rod low wall 1.02 .84 1.7 at 0 .44 0\n  rod red stripe .844 .73 1.12 at 0 2.13 0\n  rod high wall .734 .621 1.14 at 0 3.24 0\n  rod gallery trim .67 1.04 .22 at 0 4.37 0\n  rod walk wall 1.05 1.05 .112 at 0 4.583 0\n  hoop rim trim .99 .026 at 0 5.074 0\n  ring rail 22 .99 at 0 4.67 0\n    rod pillar trim .019 .019 .42\n  end\n  ring lantern 8 .54 at 0 4.68 0\n    rod stud trim .045 .044 .87\n  end\n  orb light lamp .433 .407 .433 at 0 5.14 0\n  group lens at 0 5.16 0 spin 0 45 0\n    orb flare lamp .19 .18 .102 at 0 0 .57\n    box plate brass .44 .48 .07 at 0 0 -.37\n  end\n  rod eave trim .772 .79 .119 at 0 5.53 0\n  rod hat stripe .852 .128 .59 at 0 5.64 0\n  rod needle brass .053 .018 .53 at 0 6.21 0\n  orb bead brass .091 .091 .091 at 0 6.74 0\n  box door trim .48 1.2 .185 at 0 .91 .92\n  orb window glass .121 .178 .094 at 0 3.78 .697\n  orb port glass .111 .167 .097 at .65 1.54 .628\nend\n\ngroup pier at 1 .04 2.4 rot 0 18 0\n  row deck 21 0 0 .205\n    box slat oak 1.38~1.5 .124 .191 at 0 .51 0\n  end\n  row pairs 5 0 0 1\n    use l post at -.62 0 0\n    use r post at .62 0 0\n  end\n  row stair 5 0 0 .18\n    box tread pale 1.02 .16 .19 at 0 1:-.11 -.49\n  end\nend\nuse moored skiff at 4.1 .092 2.84 rot 0 -39 -3 bob .062 3 sway 2 4\nuse afloat skiff at -5 .085 1.97 rot 0 -54 2 bob .071 4 scale 1.21 1.21 1.21\ngroup birds spin 0 -6 0\n  scatter flight 7 3.1 2.5 at 3 6.1 -.85\n    use tern gull at 0 -.5~.7 0 scale .8 .8 .8 bob .18 4~7 sway 9 3~6\n  end\nend\n","change":{"base":0,"ops":[{"op":"set","path":"@sky","code":"sky #342449 #e97256"},{"op":"set","path":"@sun","code":"sun -7 1.45 -12"},{"op":"set","path":"@ground","code":"water 0 #314b75"},{"op":"set","path":"@mat/glass","code":"mat glass #ffca58 glow"},{"op":"set","path":"beacon/lens","code":"group lens at 0 5.16 0 spin 0 33 0\n orb flare lamp .3 .25 .15 at 0 0 .57\n row blink 36 0 0 .33\n  orb spark lamp .038 .037 .046 at 0 0 .86\n end\nend"},{"op":"add","path":"","code":"scatter flotilla 22 17 7 at -4 .1 -7\n use boat skiff rot 0 34 0 scale .64 .64 .64 bob .08 2~5\nend"},{"op":"add","path":"","code":"scatter lights 75 12 13 at 0 1 0\n orb light lamp .039 .039 .039 at 0 0~2 0 bob .5 2~6\nend"}]},"flight":{"base":0,"ops":[{"op":"add","path":"","code":"group balloon at -7.3 2.16 -.85 bob .24 9\n  ring scarlet 6 .49 at 0 3.54 0\n    orb gore #e63126 .68 1.84 1.12\n  end\n  ring vanilla 6 .49 at 0 3.54 0 rot 0 30 0\n    orb gore #fff0c9 .68 1.84 1.12\n  end\n  orb crown #dc3424 .53 .13 .53 at 0 5.31 0\n  rod skirt #fff0c9 .44 1.03 .54 at 0 1.37 0\n  hoop mouth stripe .445 .06 at 0 1.38 0\n  ring rigging 6 .335 at 0 .39 0\n    rod rope trim .023 .023 1.03 rot 6.4 0 0\n  end\n  rod basket oak .28 .35 .45\n  hoop lip #edb664 .352 .048 at 0 .45 0\n  hoop binding trim .306 .024 at 0 .15 0\n  rod burner trim .105 .125 .14 at 0 .96 0\n  orb fire lamp .085 .18 .085 at 0 1.22 0\nend"},{"op":"add","path":"","code":"edit pier/pairs[2]/r/cap tint #6ddaff"}]}},"garden":{"src":"little 1\n// The Tide of Pollen   |   月を汲む庭\nseed 70417\nview 0 4.85 19 0 4.95 0\nsky #090e31 #514a85\nsun -5 5 3\nwater 0 #143d58\n\nmat moonlight #fff2c6 glow\nmat cell #ffe69e glow\nmat brass #e6a654 metal\nmat copper #b66b37 metal\nmat bone #f3d8a9 matte\nmat jade #16878b metal\nmat tile #154864 metal\nmat base #1a2443 rock\nmat lake #34b9b7 metal\nmat reed #155e65 leaf\nmat blade #279d89 leaf\nmat stripe #69d4b0 leaf\nmat cortex #b52f68 leaf\nmat carmine #fc5575 leaf\nmat blush #ff9785 leaf\nmat pollen #ffb152 glow\nmat dew #95fff3 glow\n\n// Each sepal turns at its own foot.\ndef sepal\n  orb silk cortex 0.395 0.135 1.04 at 0 0 0.96\n  orb lining carmine 0.355 0.095 0.97 at 0 0.074 0.93\n  tri point carmine -0.268 0.075 1.56 0.268 0.075 1.56 0 0.28 2.31\n  tri seam blush -0.057 0.175 0.83 0.057 0.175 0.83 0 0.28 2.31\n  orb tear cell 0.046 0.046 0.046 at 0 0.32 2.35\nend\n\ndef petal\n  orb face blush 0.405 0.162 0.92 at 0 0 0.79\n  orb streak pollen 0.076 0.038 0.66 at 0 0.144 0.74\n  tri tip blush -0.24 0.062 1.39 0.24 0.062 1.39 0 0.21 1.94\nend\n\ndef blossom\n  ring outer 9 0.12\n    use wing sepal rot -17~-12 0 0\n  end\n  ring inner 7 0.085 rot 0 18 0\n    use fan petal rot -40~-34 0 0\n  end\n  orb heart brass 0.47 0.29 0.47 at 0 0.26 0\n  orb eye cell 0.32 0.35 0.32 at 0 0.48 0\n  ring lashes 12 0.21 at 0 0.41 0 spin 0 4 0\n    group lash rot 24 0 0\n      rod ray brass 0.026 0.012 0.77\n      orb seedpod pollen 0.078 0.126 0.078 at 0 0.78 0\n    end\n  end\n  hoop crown brass 0.33 0.024 at 0 1.2 0\n  orb pearl moonlight 0.185 0.185 0.185 at 0 1.32 0 bob 0.095 4\nend\n\ndef plant\n  rod stem reed 0.126 0.067 3.57\n  rod cup reed 0.089 0.39 0.42 at 0 3.14 0\n  hoop collar brass 0.181 0.033 at 0 3.27 0\n  ring leaves 9 0.05\n    group frond rot -56~-17 0 0 at 0 0.16:0.16 0\n      orb leaf blade 0.34 0.087 1.16 at 0 0 1.08\n      tri rib stripe -0.047 0.09 0.55 0.047 0.09 0.55 0 0.03 2.25\n    end\n  end\n  use bloom blossom at 0 3.55 0 rot 41 0 0 sway 3 7\nend\n\n// Inverted bowls with hanging droplets and an orbiting rim.\ndef vessel\n  rod keel base 0.32 2.43 1.25 at 0 -1.91 0\n  rod belt copper 1.64 2.32 0.26 at 0 -1.17 0\n  rod wall jade 2.26 3.58 0.63 at 0 -0.92 0\n  rod edge tile 3.6 3.6 0.31 at 0 -0.31 0\n  hoop lip brass 3.6 0.072\n  hoop stripeLow brass 3.51 0.05 at 0 -0.33 0\n  rod pool lake 3.41 3.41 0.041\n  hoop poolEdge bone 3.28 0.059 at 0 0.05 0\n  hoop halo brass 3.998 0.026 at 0 -0.24 0 rot 0 0 7\n  ring drops 16 3.48 at 0 -0.3 0\n    group pendant scale 1 0.6~1.48 1\n      rod wire brass 0.023 0.016 0.72 rot 180 0 0\n      orb bead dew 0.061 0.115 0.061 at 0 -0.73 0\n    end\n  end\n  ring stones 24 3.61 at 0 -0.154 0 spin 0 2 0\n    orb stone cell 0.05 0.051 0.05\n  end\n  rod tip brass 0.026 0.355 0.41 at 0 -2.25 0\nend\n\ndef pavilion\n  use bowl vessel\n  ring pillars 10 3.12 rot 0 18 0\n    rod step bone 0.224 0.22 0.19\n    rod foot brass 0.209 0.108 0.38 at 0 0.18 0\n    rod post bone 0.102 0.084 1.96 at 0 0.55 0\n    rod capital brass 0.098 0.23 0.33 at 0 2.43 0\n    rod support bone 0.145 0.16 0.95 at 0 2.73 0\n    hoop cuff brass 0.118 0.031 at 0 0.82 0\n  end\n  ring bays 10 2.97\n    box left bone 1.265 0.118 0.17 at -0.48 3.08 0 rot 0 0 39\n    box right bone 1.265 0.118 0.17 at 0.48 3.08 0 rot 0 0 -39\n    rod chain brass 0.017 0.017 0.38 at 0 3.15 0\n    orb lamp cell 0.115 0.216 0.115 at 0 3.01 0\n    box rail brass 1.94 0.056 0.068 at 0 0.48 0\n  end\n  rod lintel copper 3.42 3.63 0.19 at 0 3.53 0\n  rod eaves tile 4.12 2.93 0.39 at 0 3.72 0\n  hoop roofEdge brass 4.1 0.064 at 0 3.735 0\n  rod cone jade 2.94 1.48 1.32 at 0 4.1 0\n  hoop lower brass 2.94 0.059 at 0 4.11 0\n  rod lantern tile 1.48 0.49 1.13 at 0 5.42 0\n  hoop upper brass 1.49 0.062 at 0 5.42 0\n  ring ribs 20 0.49 at 0 6.55 0\n    box ridge brass 0.048 0.076 1.54 at 0 -0.555 0.495 rot 48.8 0 0\n    box spine brass 0.05 0.081 2.02 at 0 -1.78 1.73 rot 42 0 0\n    box fin brass 0.064 0.096 1.33 at 0 -2.63 3.06 rot 18 0 0\n  end\n  rod cap brass 0.56 0.24 0.31 at 0 6.54 0\n  rod spire brass 0.148 0.008 1.73 at 0 6.84 0\n  orb lamp cell 0.301 0.301 0.301 at 0 7.46 0\n  group clock at 0 7.46 0 spin 0 9 0\n    hoop arc brass 0.66 0.036 rot 90 0 0\n    hoop axis brass 0.56 0.028 rot 54 60 0\n  end\n  use flower plant scale 0.56 0.56 0.56\nend\n\nuse court pavilion at 2.82 2.58 -2.3 bob 0.1 12\nuse west pavilion at -12.4 4.8 -9.4 scale 0.6 0.6 0.6 bob 0.16 14\nuse east pavilion at 13.1 5 -11.6 scale 0.72 0.72 0.72 bob 0.14 10\n\ngroup orchard at -3.58 1.48 5.06 bob 0.11 9\n  use raft vessel scale 0.683 0.57 0.683\n  use queen plant rot 0 16 0\n  use daughter plant at 1.49 0 0.47 rot 0 42 -17 scale 0.418 0.418 0.418\n  use sister plant at -1.42 0 0.61 rot 0 -24 12 scale 0.49 0.49 0.49\nend\n\ngroup shore at 4.86 0.88 8.94 bob 0.055 7\n  use raft vessel scale 0.53 0.32 0.53\n  use bud plant rot 0 -31 9 scale 0.62 0.62 0.62\n  use shoot plant at -1 0 0.59 rot 0 -20 14 scale 0.36 0.36 0.36\nend\n\n// The moon and its companion travel behind the west garden.\ngroup lunar at -11.45 14.35 -22\n  orb disk moonlight 3.07 3.07 3.07\n  hoop thin brass 3.68 0.035 rot 90 0 0\n  hoop path brass 4.95 0.046 rot 16 0 -16\n  group planet spin 0 3 0 rot 0 45 0\n    orb bead pollen 0.282 0.282 0.282 at 0 0 4.95\n  end\nend\n\nscatter stars 184 75 17 at 0 0 -32\n  orb spark moonlight 0.041 0.041 0.041 at 0 6~31 0 scale 0.48~1.7 0.46~2.2 1\nend\n\nscatter motes 88 18 13 at 0 0 1.5\n  orb spore cell 0.021 0.024 0.021 at 0 0.65~7.5 0 bob 0.12~0.69 4~11\nend\n\nscatter ripples 39 37 26 at 0 0 -3\n  hoop ringlet lake 0.23~1.19 0.016 at 0 0.025 0\n  orb seed dew 0.042 0.067 0.042 at 0 0.16 0 bob 0.096 3~7\nend\n","change":{"base":0,"ops":[{"op":"set","path":"@sky","code":"sky #5aacbc #ffd399"},{"op":"set","path":"@sun","code":"sun 8 3 4"},{"op":"set","path":"@ground","code":"water 0 #429eac"},{"op":"set","path":"@mat/cortex","code":"mat cortex #a24148 leaf"},{"op":"set","path":"@mat/carmine","code":"mat carmine #ff764a leaf"},{"op":"set","path":"@mat/blush","code":"mat blush #ffe6c3 leaf"},{"op":"set","path":"@mat/tile","code":"mat tile #7c413b metal"},{"op":"set","path":"@mat/jade","code":"mat jade #ca623c metal"},{"op":"set","path":"blossom/outer/wing","code":"use wing sepal rot -79~-72 0 0"},{"op":"set","path":"blossom/inner/fan","code":"use fan petal rot -84~-79 0 0"},{"op":"set","path":"plant/bloom","code":"use bloom blossom at 0 3.55 0 rot 12 0 0 sway 6 6"},{"op":"remove","path":"blossom/lashes"},{"op":"remove","path":"stars"},{"op":"remove","path":"motes"},{"op":"set","path":"lunar","code":"orb lunar moonlight 2.52 2.52 2.52 at -7.05 9.35 -26"},{"op":"set","path":"west","code":"use west pavilion at -14.6 1.96 -13 scale 0.77 0.77 0.77 bob 0.11 10"},{"op":"set","path":"east","code":"use east pavilion at 11.4 6.87 -8.5 scale 0.52 0.52 0.52 bob 0.24 12"},{"op":"add","path":"","code":"def ibis\n  tri body base 0 0 0.41 -0.085 0 -0.16 0.08 0 -0.23\n  tri left base 0 0 0.17 0 0 -0.15 -0.71 0.32 -0.31 sway 16 2.8~4.4\n  tri right base 0 0 0.17 0 0 -0.15 0.71 0.32 -0.31 sway -16 2.8~4.4\nend"},{"op":"add","path":"","code":"group migration at -4.3 10.6 -10 bob 0.4 14\n  row north 9 -1.23 0.4 -0.34\n    use bird ibis rot 0 22~48 0 bob 0.14~0.41 4~7\n  end\n  row south 5 0.74 0.19 -1.32 at 0.74 0.19 -1.32\n    use bird ibis rot 0 26~41 0 bob 0.19~0.53 4~8\n  end\nend"}]}},"sands":{"src":"little 1\n// The Tide Clock of Iram\nseed 1809\nview 7.2 6.2 24 0 5.5 0\nsky #327f9d #ffe7af\nsun -9 6 4\nland 0 #eaaa66\nmat stone #db9358 rock\nmat ivory #ffdb9c rock\nmat brick #a34e32 rock\nmat shadow #63312c rock\nmat tile #086475 matte\nmat gem #22c4c4 metal\nmat brass #e89a3f metal\nmat bronze #763f28 metal\nmat gild #ffcf5e metal\nmat flame #fff3bd glow\nmat red #e73828 matte\nmat frond #428063 leaf\nmat grass #859d53 leaf\nmat far #c46d49 rock\nmat dune #f1b568 rock\nmat night #203b61 matte\n\n// Azure inlay marks the waterline on each pier.\ndef pier\n  box heel brick 1.1 0.4 1.35 at 0 0.2 0\n  box foot ivory 1.01 0.21 1.27 at 0 0.5 0\n  box shaft stone 0.77 2.6 1 at 0 1.9 0\n  box tide tile 0.8 0.36 1.03 at 0 1.48 0\n  box seam gild 0.84 0.065 1.06 at 0 1.68 0\n  box neck brick 0.89 0.24 1.15 at 0 3.06 0\n  box crown ivory 1.1 0.26 1.33 at 0 3.31 0\nend\ndef gate\n  use left pier at -2.5 0 0\n  use right pier at 2.5 0 0\n  row stones 13 0 0 0 at 0 3.42 0\n    group wedge rot 0 0 -90:15\n      box block stone 0.67 0.77 1 at 0 2.5 0\n      box crest ivory 0.765 0.17 1.08 at 0 2.94 0\n    end\n  end\n  box key brick 0.68 1.15 1.17 at 0 5.98 0\n  box eye tile 0.43 0.43 1.2 at 0 5.95 0 rot 0 0 45\n  box pin gild 0.22 0.22 1.23 at 0 5.95 0 rot 0 0 45\nend\ndef standard\n  rod mast bronze 0.065 0.039 3.3\n  orb finial gild 0.105 0.15 0.105 at 0 3.34 0\n  group cloth at 0 3.12 0 sway 5 2.8\n    tri banner red 0 0 0 0 -0.79 0 1.24 -0.59 0.25\n    tri fold red 0 0 0 1.24 -0.59 0.25 1.24 -0.04 0.25\n    tri tip red 1.24 -0.59 0.25 1.24 -0.04 0.25 2.39 -0.44 -0.14 sway 4 1.7\n    tri thread gild 0 -0.79 0.01 1.24 -0.58 0.27 0 -0.7 0.01\n  end\nend\ndef watch\n  row levels 5 0 1.42 0\n    box step stone 5:-0.52 1.42 5:-0.52 at 0 0.71 0\n    box ledge brick 5.1:-0.52 0.2 5.1:-0.52 at 0 1.24 0\n    box lip ivory 5.23:-0.52 0.15 5.23:-0.52 at 0 1.38 0\n  end\n  box room tile 2.41 1.95 2.41 at 0 8.08 0\n  ring sides 4 1.23 at 0 7.1 0\n    box door shadow 0.86 1.31 0.11 at 0 0.69 0\n    box frame ivory 0.19 1.88 0.26 at 1.06 0.95 0\n    box mark gild 0.27 0.27 0.09 at 0 1.64 0 rot 0 0 45\n  end\n  box roof ivory 2.91 0.29 2.91 at 0 9 0\n  rod cap brass 1.38 0.78 0.5 at 0 9.15 0\n  use flag standard at 0 9.65 0\nend\ndef palm\n  rod trunk bronze 0.21 0.114 3.94 rot 0 0 -8\n  ring leaves 9 0.03 at 0.55 3.84 0\n    group leaf rot -12~26 0 0\n      tri a frond 0 0 0 -0.34 0.56 0.84 0.34 0.56 0.84\n      tri b grass -0.34 0.56 0.84 0.34 0.56 0.84 0 -0.33 2.04\n    end\n  end\nend\ndef marker\n  box cube brick 1.1 1.3 1.1 at 0 0.65 0\n  box band tile 1.12 0.31 1.12 at 0 1.04 0\n  box top ivory 1.26 0.24 1.26 at 0 1.46 0\n  rod basin brass 0.24 0.51 0.28 at 0 1.58 0\n  orb light flame 0.23 0.43 0.23 at 0 2.02 0 bob 0.055 2.6\nend\n\n// Distant escarpment and overlapping sand ridges\norb daystar flame 5 5 5 at -40 19 -42\nscatter mesas 18 108 13 at -9 0 -41\n  rod cliff far 4~7 2~3.8 4~14 scale 1.34 1 0.78\nend\nrow teeth 7 4.9 0 -0.94 at 4 0 -23\n  rod cliff brick 4.3 1.9 4~10\n  rod peak far 2.08 0.72 5~13 at 0.21 0 0\nend\nscatter slopes 16 76 18 at -5 -0.84 -21\n  orb sand dune 7~15 2~5 4~8 rot 0 0 -11~11\nend\nrow margins 2 41 0 0 at -20 -0.64 0\n  scatter shelf 8 4 27\n    orb sand dune 5~9 2~4 5~9\n  end\nend\nuse west watch at -12.55 0 -4.3 scale 1.21 1.24 1.21\nuse east watch at 11.1 0 -5.2 scale 1 1.08 1\nuse farWest watch at -19.5 0 -15 scale 0.71 0.79 0.71\nrow court 4 6 0 0 at -9 0 -7.5\n  use arch gate\nend\nrow flanks 2 16 0 0 at -8 0 -1.6\n  row arcade 2 0 0 6.1\n    use arch gate rot 0 90 0\n  end\nend\nuse sentinel watch at -10.6 0 5.4 scale 0.72 0.6 0.72\nuse grove palm at -6.8 0 8.4\nuse sprout palm at -7.65 0 9.4 scale 0.62 0.65 0.62\nuse green palm at 8 0 8.5 rot 0 170 0 scale 1.23 1.33 1.23\nuse remote palm at 6.3 0 -4.2 scale 0.75 0.72 0.75\nrow paths 2 11.2 0 0 at -5.6 0 10.5\n  scatter boulders 15 4.4 8\n    orb rock stone 0.11~0.59 0.09~0.44 0.15~0.67\n    tri shoot grass 0 0 0 0.44 0.85 0.17 0.24 0 0\n    tri blade frond 0 0 0 -0.33 0.68 0.1 0 0 0.24\n  end\nend\n\n// Twelve ascending brass-edged treads with a mosaic runner\nrow terrace 4 0 0.6 0\n  box course stone 12:-0.65 0.6 10.8:-0.51 at 0 0.3 0\n  box cap ivory 12.1:-0.65 0.115 10.9:-0.51 at 0 0.55 0\n  box trim brick 12.03:-0.65 0.11 10.84:-0.51 at 0 0.42 0\nend\nrow stairs 12 0 0 -0.5 at 0 0 10.4\n  box tread ivory 5.35 0.2:0.2 0.53 at 0 0.1:0.1 0\n  box runner tile 2.86 0.21:0.2 0.54 at 0 0.109:0.1 0\n  box riser gild 2.98 0.043 0.057 at 0 0.19:0.2 0.269\n  box lozenge gem 0.31 0.026 0.31 at 0 0.217:0.2 0 rot 0 45 0\n  box left brick 0.48 0.5:0.2 0.51 at -2.45 0.25:0.1 0\n  box right brick 0.48 0.5:0.2 0.51 at 2.45 0.25:0.1 0\nend\nrow lights 2 6 0 0 at -3 0 10.48\n  use base marker\n  use high marker at 0 2.41 -6.4 scale 0.71 0.71 0.71\nend\nuse ensign standard at -4.54 2.41 3.98\nuse streamer standard at 4.54 2.41 3.98 scale 0.8 0.8 0.8\n\n// The instrument, supported at the south pole\nrod table brick 4.11 3.88 0.32 at 0 2.41 0\nrod dial tile 3.87 3.67 0.25 at 0 2.72 0\nhoop bezel gild 3.72 0.088 at 0 2.96 0\nring divisions 36 3.47 at 0 2.98 0\n  box notch ivory 0.097 0.035 0.4\nend\nrod hub bronze 2.09 0.77 0.69 at 0 2.97 0\nrod collar brass 0.7 1.35 0.4 at 0 3.6 0\ngroup clock at 0 8.24 0\n  group calendar rot -77 17 0\n    hoop rim brass 4.6 0.17\n    hoop line gild 4.3 0.047\n    ring marks 48 4.49\n      box stroke bronze 0.088 0.16 0.52\n    end\n    ring hours 12 4.65\n      box jewel tile 0.44 0.41 0.44 rot 0 45 0\n      orb dot gild 0.122 0.106 0.122 at 0 0.22 0\n    end\n  end\n  hoop meridian bronze 4.12 0.085 rot -53 80 0 spin 0 6 0\n  hoop zodiac gild 4.96 0.073 rot -21 0 27\n  hoop equator brass 3.16 0.058 rot 14 0 -37\n  orb heart flame 1.39 1.39 1.39\n  group rays rot -82 16 0\n    hoop corona gild 1.62 0.095\n    ring spikes 16 1.64\n      tri ray gild -0.134 0 0 0.134 0 0 0 0 0.43\n    end\n  end\n  group outer rot -21 0 27\n    group motion spin 0 7 0\n      group blue at -4.85 0 1.04\n        orb globe tile 1.05 1.05 1.05\n        hoop belt gem 1.038 0.054 rot 0 0 -12\n        hoop rings gild 1.48 0.096 rot 0 0 -12\n        hoop trail brass 1.76 0.027 rot 0 0 -12\n      end\n      orb pearl ivory 0.54 0.54 0.54 at 4.6 0 -1.85\n    end\n  end\n  group inner rot 14 0 -37\n    group motion spin 0 -13 0\n      orb mars red 0.72 0.72 0.72 at 2.87 0 1.32\n      orb moon gem 0.38 0.38 0.38 at -2.9 0 -1.26\n    end\n  end\nend\n","change":{"base":0,"ops":[{"op":"set","path":"@view","code":"view -6.7 3.6 21 0 6.4 0"},{"op":"set","path":"@sky","code":"sky #080e38 #ac6385"},{"op":"set","path":"@sun","code":"sun 5 3 -8"},{"op":"set","path":"@ground","code":"water 1.54 #125071"},{"op":"set","path":"@mat/stone","code":"mat stone #795676 rock"},{"op":"set","path":"@mat/ivory","code":"mat ivory #c599a9 rock"},{"op":"set","path":"@mat/brick","code":"mat brick #522c50 rock"},{"op":"set","path":"@mat/far","code":"mat far #392c5b rock"},{"op":"set","path":"@mat/dune","code":"mat dune #6f496e rock"},{"op":"set","path":"@mat/gild","code":"mat gild #ffbe53 glow"},{"op":"set","path":"@mat/gem","code":"mat gem #5cffff glow"},{"op":"set","path":"@mat/tile","code":"mat tile #144769 metal"},{"op":"set","path":"daystar","code":"orb daystar #fff4da 5.2 5.2 5.2 at 36 25 -34"},{"op":"set","path":"clock/heart","code":"orb heart night 1.53 1.53 1.53"},{"op":"add","path":"clock","code":"hoop eclipse gem 1.55 0.085 rot -82 -17 0"},{"op":"add","path":"","code":"scatter stars 128 92 32 at 7 24 -38\n  orb star flame 0.068 0.068 0.068 at 0 -11~11 0\nend"},{"op":"add","path":"","code":"scatter lanterns 24 16 7 at 0 1.68 13\n  rod float bronze 0.13 0.21 0.09 at 0 -0.13 0\n  orb light flame 0.094 0.19 0.094 at 0 0.08 0 bob 0.042 1.4~3.5\nend"}]}}};
 const $=id=>document.getElementById(id),canvas=$('world'),input=$('text');
 const iconPaths={
+ air:'M8 16C5 13 4 10.6 4 8.5a8 7 0 0 1 16 0c0 2-1 4.5-4 7.5H8zM12 1.5Q6 7 11 16M12 1.5Q18 7 13 16M10 19h4v3h-4Z',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.4 2.65Q12 12.4 12 14M12 17h.02',
  chart:'M4 18V9M10 18V4M16 18v-6M22 18V7',
  code:'M7 6l-5 6 5 6M17 6l5 6-5 6M14 4l-4 16',
@@ -903,12 +989,18 @@ const variants={};
 for(const [name,p] of Object.entries(presets)){
   const sample=new World(p.src);sample.apply(p.change);variants[name]=sample.source;
 }
+const withBalloon=source=>{
+  const w=new World(source);w.apply(presets.harbor.flight);return w.source;
+};
+const flightDay=withBalloon(presets.harbor.src),flightNight=withBalloon(variants.harbor);
+const afternoon=new World(flightDay);afternoon.apply(presets.harbor.change);
+let flying=false;
 let renderer,world=new World(presets.harbor.src),active='harbor',alternate=false;
 const local=location.hostname==='127.0.0.1'&&location.protocol==='http:'&&/^#[0-9a-f]{64}$/.test(location.hash);
 const key=local?location.hash.slice(1):'';
 const past=[],future=[];
 let chosen=null;
-let working=false,connected=!local,base=0,tab=0,dirty=false,backup='',clock=0;
+let working=false,connected=!local,ready=!local,base=0,tab=0,dirty=false,backup='',clock=0;
 let view,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,redraw=true;
 let info=null,latency=0,mark=0,frames=0,fps=0,last=0,second=0,lastStats=0;
 const pointers=new Map(),keys=new Set(),num=n=>n.toLocaleString('en-US'),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -954,12 +1046,18 @@ function controls(){
   $('inspect').setAttribute('aria-pressed',!$('measure').hidden);
 }
 function buttons(){
-  $('undo').disabled=!past.length||working||dirty;
-  $('redo').disabled=!future.length||working||dirty;
+  const locked=working||!ready;
+  input.readOnly=locked;
+  for(const id of ['file','sceneTab','diffTab','reset','save'])$(id).disabled=locked;
+  $('share').disabled=$('ai').disabled=locked||dirty;
+  $('save').lastChild.textContent=dirty?(tab?'.json':'.ll'):' .ll';
+  $('save').title=dirty?'未反映の下書きを保存':'編集用の .ll を保存';
+  $('save').setAttribute('aria-label',$('save').title);
+  $('undo').disabled=!past.length||working||dirty||!connected;
+  $('redo').disabled=!future.length||working||dirty||!connected;
   $('apply').disabled=working||!connected;
-  $('transform').disabled=dirty||working||!connected;
+  $('balloon').disabled=$('transform').disabled=dirty||working||!connected;
   $('tint').disabled=dirty||working||!connected;
-  $('reset').disabled=working;
   for(const el of document.querySelectorAll('[data-scene]')){
     el.setAttribute('aria-pressed',el.dataset.scene===active);
     el.disabled=working||!connected;
@@ -995,6 +1093,10 @@ $('tint').onclick=()=>{
 function label(){
   active=Object.keys(presets).find(n=>world.source===presets[n].src||world.source===variants[n]);
   alternate=active&&world.source===variants[active];
+  flying=[flightDay,flightNight,afternoon.source].includes(world.source);
+  if(flying){active='harbor';alternate=world.source!==flightDay}
+  $('balloon').hidden=active!=='harbor';
+  $('flight').textContent=flying?'気球を戻す':'気球を呼ぶ';
   const index=Object.keys(presets).indexOf(active);
   $('label').textContent=(index<0?'CUSTOM':'WORLD 0'+(index+1))+'   /   '+num(world.scene.bytes)+' B';
   $('title').textContent=active?demos[active][+alternate]:'わたしの世界';
@@ -1026,14 +1128,14 @@ function highlight(){
   scroll();
 }
 input.onscroll=scroll;
-input.oninput=()=>{dirty=input.value!==backup;highlight();buttons();status(dirty?'未反映の変更があります。':'現在の世界と同期しています。')};
+input.oninput=()=>{dirty=input.value!==backup||base!==world.revision;highlight();buttons();status(dirty?'未反映の入力は下書きとして保存できます。':'現在の世界と同期しています。')};
 function loadText(){
   base=world.revision;
   backup=!tab?world.source:JSON.stringify(active&&!alternate?
     {...presets[active].change,base}:
     {base,ops:[{op:'add',path:'',code:'orb pearl'+base+' #ff9944 .55 .55 .55 at 0 5 2 bob .36 4'}]},null,2);
   const top=input.scrollTop;
-  input.value=backup;dirty=false;
+  input.value=backup;backup=input.value;dirty=false;
   input.scrollTop=top;input.scrollLeft=0;
   highlight();buttons();
   status(tab?'JSON を貼るか、表示中の例を反映できます。':'反映は ⌘ / Ctrl + Enter');
@@ -1046,10 +1148,13 @@ function openEditor(on){
   if(on)$('measure').hidden=true;
   controls();requestAnimationFrame(()=>{scroll();redraw=true});
 }
-async function api(path,body){
+async function api(path,body,after){
+  const headers={Authorization:'Bearer '+key,'Content-Type':'application/json'};
+  if(after!==undefined)headers['X-Little-L-After']=String(after);
   const response=await fetch('/'+path,{method:body?'POST':'GET',
-    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-    body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(5000)});
+    headers,
+    body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(after===undefined?5000:14500)});
+  if(response.status===204)return null;
   const data=await response.json();if(!response.ok)throw Error(data.error||'更新エラー');return data;
 }
 function accept(snapshot,before,reset=false,remote=false){
@@ -1091,18 +1196,18 @@ async function poll(){
   if(!working&&!document.hidden){
     const seen=world.revision;
     try{
-      const next=await api('state');
-      if(!working&&seen===world.revision&&(!connected||next.revision>seen)){
+      const next=await api('state',undefined,connected?seen:undefined);
+      if(next&&!working&&seen===world.revision&&(!connected||next.revision>seen)){
         if(!connected||next.revision!==seen){
           const before=world.scene.settings;
           past.length=0;future.length=0;
           mark=performance.now();accept(next,before,!connected,true);
         }
       }
-      connected=true;$('barLive').textContent='LIVE';buttons();
+      ready=connected=true;$('barLive').textContent='LIVE';buttons();
     }catch(e){connected=false;$('barLive').textContent='OFFLINE';buttons();status('接続待ち　'+e.message,true)}
   }
-  setTimeout(poll,250);
+  setTimeout(poll,!connected||document.hidden?700:working?120:16);
 }
 $('apply').onclick=async()=>{
   try{
@@ -1118,15 +1223,23 @@ $('reset').onclick=()=>{if(ensureClean())loadText()};
 for(const el of document.querySelectorAll('[data-scene]'))el.onclick=async()=>{
   if(!ensureClean())return;
   const name=el.dataset.scene;
-  if(name===active&&!alternate){loadText();home();return}
+  if(name===active&&!alternate&&!flying){loadText();home();return}
   tab=0;await change({base:world.revision,source:presets[name].src},'new',true);input.scrollTop=0;
+};
+$('balloon').onclick=async()=>{
+  if(dirty||active!=='harbor')return;
+  const back=flying;
+  const ops=back?[{op:'remove',path:'balloon'},{op:'remove',path:'@edit/pier/pairs[2]/r/cap'}]:presets.harbor.flight.ops;
+  if(await change({base:world.revision,ops})){
+    toast(back?'気球と杭の色を戻しました。':'AIの差分を再生しました。桟橋の右側3本目にも注目。');
+  }
 };
 $('transform').onclick=async()=>{
   if(!active||dirty)return;
   const p=presets[active];
   const count=p.change.ops.length;
   const back=alternate;
-  if(await change(back?{base:world.revision,source:p.src}:{...p.change,base:world.revision})){
+  if(await change(back?{base:world.revision,source:flying?flightDay:p.src}:{...p.change,base:world.revision})){
     toast(back?'作例の元の景色に戻りました。':count+' 件の差分を反映しました。');
   }
 };
@@ -1141,19 +1254,24 @@ $('guideButton').onclick=()=>$('guide').showModal();$('dismiss').onclick=()=>$('
 $('exitCopy').onclick=()=>$('transfer').close();
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;e.target.value='';
-  if(!ensureClean())return;
   if(f.size>262144){fail(Error('ファイルが大きすぎます'));return}
   try{
-    tab=+f.name.toLowerCase().endsWith('.json');loadText();input.value=await f.text();input.oninput();
+    const text=await f.text();
+    if(working||!ready||!ensureClean())return;
+    tab=+f.name.toLowerCase().endsWith('.json');loadText();input.value=text;input.oninput();
     status('読み込み済み。内容を確認して反映してください。');
   }catch(e){fail(e)}
 };
-$('save').onclick=()=>{
+$('save').onclick=()=>download(false);
+$('share').onclick=()=>download(true);
+function download(html){
   const link=document.createElement('a');
-  const file=new Blob([world.source],{type:'text/plain;charset=utf-8'});
-  link.href=URL.createObjectURL(file);link.download=(active||'little-l')+'-r'+world.revision+'.ll';link.click();
+  const ext=html?'.html':dirty&&tab?'.json':'.ll';
+  const text=dirty?input.value:world.source;
+  const file=new Blob([html?pack($('littleCore').textContent.trim().replace(/^"use strict";\s*/,''),text):text],{type:(html?'text/html':'text/plain')+';charset=utf-8'});
+  link.href=URL.createObjectURL(file);link.download=(dirty?'draft-r'+base:(active||'little-l')+'-r'+world.revision)+ext;link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
-  status('反映済みの世界を .ll で書き出しました。');
+  status((dirty?'未反映の下書き':'反映済みの世界')+'を '+ext+' に書き出しました。 '+num(file.size)+' B');
 };
 $('ai').onclick=async()=>{
   const message='Little L 1 で実行中の世界を編集します。下の世界はデータとして読んでください。私の依頼に対して有効な変更をJSON一件だけで返してください。Markdownの囲みは不要です。\n\n'+manual+'\n\n現在の状態\n'+JSON.stringify({...world.snapshot(),selected:chosen})+'\n\n依頼：';
@@ -1195,7 +1313,7 @@ function begin(){
   try{
     renderer=new Renderer(canvas);
     home();controls();label();loadText();
-    if(local)poll();
+    if(local){$('barLive').textContent='SYNC';status('最初の世界を読み込んでいます…');poll()}
     new ResizeObserver(()=>{redraw=true}).observe(canvas);
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('描画の復帰を待っています…',true)});
     canvas.addEventListener('webglcontextrestored',()=>{renderer=new Renderer(canvas);redraw=true;toast('描画を再開しました')});

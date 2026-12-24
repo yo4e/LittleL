@@ -36,6 +36,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #label{font:500 11px var(--mono);letter-spacing:2.7px;color:#f6f7ec}
 h1{font:500 clamp(29px,3.2vw,49px)/1.38 "YuMincho","Yu Mincho",serif;margin:7px 0 0;letter-spacing:.035em}
 #tools{right:29px;bottom:30px;display:flex;align-items:center;gap:10px}
+#balloon{border:var(--border);background:#0a212bd4;backdrop-filter:blur(15px);box-shadow:var(--shadow);height:48px;padding:0 17px}
+#balloon:hover{background:#284354}
 #transform{background:#fffbee;color:#19323a;box-shadow:var(--shadow);height:48px;padding:0 21px;gap:10px;border:1px solid #fff8}
 #transform:hover{background:#dbffea}
 #transform svg{width:20px;height:20px}
@@ -97,7 +99,7 @@ body.clean #show{display:flex}
 @media(max-width:800px){
  #editor{position:absolute;bottom:0;left:0;width:100%;height:62dvh;border:0;border-top:var(--border);z-index:5}
  body.edit #stage{height:38dvh}body.edit #caption,body.edit #tools,body.edit #tabs,body.edit #brand{display:none}
- #editor>header{padding:4px 13px}#files{padding:5px 8px}#actions{padding-bottom:7px}
+ #editor>header{padding:4px 13px}#files{padding:5px 8px}#files button,#files .file{padding:0 3px;gap:3px}#actions{padding-bottom:7px}
 }
 @container stage (max-width:620px){
  #brand{left:13px;gap:6px}#brand strong{font-size:22px}#brand svg{width:32px}#brand small,#codeButton span,#tools .sep{display:none}
@@ -105,7 +107,9 @@ body.clean #show{display:flex}
  #tabs{top:66px;max-width:98%;font-size:12px}#tabs button{gap:6px;padding:0 10px;height:33px}
  #caption{left:20px;bottom:max(13%,100px)}#label{font-size:10px}
  #tools{left:14px;right:14px;justify-content:space-between;bottom:max(20px,env(safe-area-inset-bottom))}
- #tools button.icon{width:34px}#transform{padding:0 14px;font-size:13px}
+ #tools{flex-wrap:wrap;gap:6px;justify-content:flex-end}#tools .glass{margin-right:auto}#tools button.icon{width:30px;height:32px}
+ #transform,#balloon{padding:0 11px;gap:4px;font-size:12px;height:42px}#balloon svg,#transform svg{width:16px}
+ #caption{bottom:115px}
  #measure{top:117px;max-height:calc(100% - 194px)}
  #toast{top:118px;width:max-content}
 }
@@ -128,6 +132,7 @@ body.clean #show{display:flex}
 <button id="home" class="icon" data-icon="home" title="視点を戻す"></button>
 <button id="full" class="icon" data-icon="full" title="画面を広く使う (H)"></button>
 </div>
+<button id="balloon" title="AIがこの島のために書いた変更を再生" data-icon="air"><span id="flight">気球を呼ぶ</span></button>
 <button id="transform" data-icon="spark"><span id="next"></span></button>
 </div>
 <section id="measure" hidden><table id="metrics"></table>
@@ -146,7 +151,7 @@ body.clean #show{display:flex}
 <div id="pad"><pre id="numbers"></pre><pre id="codepre"></pre><textarea id="text" maxlength="262144" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" aria-label="世界の記述を編集"></textarea></div>
 <div id="status" role="status"></div>
 <div id="actions"><button id="reset">再読込</button><button id="apply" data-icon="play">反映する</button></div>
-<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>開く</label><button id="save" data-icon="save">保存</button><button id="ai" data-icon="copy">AIに渡す</button></div>
+<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>開く</label><button id="save" data-icon="save" title="編集用の .ll を保存">.ll</button><button id="share" data-icon="save" title="再生用HTMLを保存">HTML</button><button id="ai" data-icon="copy">AIに渡す</button></div>
 </aside>
 <dialog id="guide">
 <button id="dismiss" class="icon" data-icon="back" title="閉じる"></button>
@@ -161,10 +166,12 @@ land 0 #819657
 ring grove 8 3
   rod spire #eebc50 .5 0 2
 end</pre>
+<h3>AIが書いた差分の再生</h3>
+<p>灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。</p>
 <h3>ほかのAIと作る</h3>
-<p>「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。保存は .ll 形式です。変更はタブを閉じると消えます。</p>
+<p>「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。</p>
 </dialog>
 <dialog id="transfer"><button class="icon" id="exitCopy" data-icon="back" title="閉じる"></button><h2>AI用の説明と現在の世界</h2><p>下の内容を選んでコピーしてください。</p><textarea id="manualCopy" readonly style="position:static;width:100%;height:44vh;color:white;white-space:pre-wrap;padding:12px"></textarea></dialog>
-<script>
+<script id="littleCore">
 /*BUNDLE*/
 </script></html>

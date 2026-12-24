@@ -1,0 +1,120 @@
+{
+  "node": "v22.23.4",
+  "platform": "darwin",
+  "arch": "arm64",
+  "engine": {
+    "raw": 31081,
+    "gzip9": 12487
+  },
+  "studio": {
+    "raw": 97135,
+    "gzip9": 39279
+  },
+  "worlds": {
+    "harbor": {
+      "source": {
+        "raw": 4473,
+        "gzip9": 1987
+      },
+      "patch": {
+        "raw": 720,
+        "gzip9": 362
+      },
+      "nodes": 797,
+      "stats": {
+        "instances": 467,
+        "visible": 436,
+        "triangles": 50064,
+        "dropped": 0,
+        "used": 29888
+      },
+      "initial": {
+        "p50": 0.67,
+        "p95": 1.041
+      },
+      "frame": {
+        "p50": 0.124,
+        "p95": 0.394
+      },
+      "applyAndStage": {
+        "p50": 2.414,
+        "p95": 4.434
+      }
+    },
+    "garden": {
+      "source": {
+        "raw": 5533,
+        "gzip9": 2266
+      },
+      "patch": {
+        "raw": 1784,
+        "gzip9": 647
+      },
+      "nodes": 3538,
+      "stats": {
+        "instances": 2150,
+        "visible": 2113,
+        "triangles": 148568,
+        "dropped": 0,
+        "used": 137600
+      },
+      "initial": {
+        "p50": 2.107,
+        "p95": 4.508
+      },
+      "frame": {
+        "p50": 0.648,
+        "p95": 1.084
+      },
+      "applyAndStage": {
+        "p50": 5.9,
+        "p95": 7.187
+      }
+    },
+    "sands": {
+      "source": {
+        "raw": 6235,
+        "gzip9": 2517
+      },
+      "patch": {
+        "raw": 1395,
+        "gzip9": 517
+      },
+      "nodes": 1621,
+      "stats": {
+        "instances": 978,
+        "visible": 978,
+        "triangles": 82168,
+        "dropped": 0,
+        "used": 62592
+      },
+      "initial": {
+        "p50": 0.779,
+        "p95": 1.034
+      },
+      "frame": {
+        "p50": 0.248,
+        "p95": 0.315
+      },
+      "applyAndStage": {
+        "p50": 5.308,
+        "p95": 6.049
+      }
+    }
+  },
+  "row": {
+    "repeated": {
+      "raw": 58,
+      "gzip9": 75
+    },
+    "explicit": {
+      "raw": 38748,
+      "gzip9": 5023
+    },
+    "patch": {
+      "raw": 84,
+      "gzip9": 97
+    },
+    "transferBytes": 64
+  }
+}

@@ -105,3 +105,22 @@ test('CLI reads, applies, reports conflicts and refuses non-local destinations',
   assert.match(invalid.stderr, /LITTLE_L_URL/);
   assert.ok(!invalid.stderr.includes(new URL(url).hash.slice(1)));
 });
+
+test('a reader can wait for a new revision without retransmitting a scene',async t=>{
+  const {get,post,auth}=await open(t);
+  const pending=get('/state',{...auth,'X-Little-L-After':'0'});
+  assert.equal((await post(patch)).status,200);
+  const snapshot=await (await pending).json();
+  assert.equal(snapshot.revision,1);
+  assert.deepEqual(await (await get('/state',{...auth,'X-Little-L-After':'0'})).json(),snapshot);
+});
+
+test('CLI prompt carries grammar and snapshot, never the bearer token',async t=>{
+  const {url}=await open(t);
+  const {stdout,error}=await cli(url,'prompt');
+  assert.ifError(error);
+  assert.match(stdout,/Little L 1/);
+  assert.ok(stdout.includes('"revision":0'));
+  assert.ok(stdout.includes('"source":"little 1"'));
+  assert.ok(!stdout.includes(new URL(url).hash.slice(1)));
+});

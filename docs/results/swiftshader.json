@@ -1,0 +1,72 @@
+{
+  "browser": "Chrome/159.0.8154.113",
+  "backend": "SwiftShader",
+  "hit": "beacon/red",
+  "harbor": {
+    "instances": 467,
+    "visible": 432,
+    "triangles": 45636,
+    "dropped": 0,
+    "used": 29888,
+    "draws": 35,
+    "uploaded": 0,
+    "cpuArrays": 69005,
+    "gpuInstances": 29888,
+    "shadow": 1179648,
+    "reflection": 655360
+  },
+  "garden": {
+    "instances": 2150,
+    "visible": 2091,
+    "triangles": 156272,
+    "dropped": 0,
+    "used": 137600,
+    "draws": 41,
+    "uploaded": 137600,
+    "cpuArrays": 311026,
+    "gpuInstances": 137600,
+    "shadow": 1179648,
+    "reflection": 655360
+  },
+  "sands": {
+    "instances": 978,
+    "visible": 978,
+    "triangles": 85348,
+    "dropped": 0,
+    "used": 62592,
+    "draws": 25,
+    "uploaded": 62592,
+    "cpuArrays": 142085,
+    "gpuInstances": 62592,
+    "shadow": 1179648,
+    "reflection": 0
+  },
+  "readbackMs": {
+    "harbor": [
+      52.8,
+      53.9
+    ],
+    "harborLite": [
+      25.7,
+      26.9
+    ],
+    "garden": [
+      134.1,
+      138.1
+    ],
+    "gardenLite": [
+      63,
+      82.9
+    ],
+    "sands": [
+      126.7,
+      134.7
+    ],
+    "sandsLite": [
+      62.4,
+      64.2
+    ]
+  },
+  "playerBytes": 40099,
+  "bridgeMs": 516
+}
