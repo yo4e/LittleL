@@ -291,6 +291,66 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
   #stage #toast{top:107px}
  }
 }
+/* Island geometry is independent of the Classic / Real renderer. */
+#models{display:flex;align-items:center;gap:1px;left:188px;top:81px;width:157px;
+ padding:3px;border-radius:32px;background:#0a212bd9;border:var(--border);color:#f3fffa;
+ backdrop-filter:blur(15px);box-shadow:0 2px 16px #00292728}
+#models[hidden],body.clean #models{display:none}
+#models button{flex:1 0 auto;gap:5px;padding:0 6px;height:32px;font:600 12px/1 system-ui,sans-serif;letter-spacing:.01em}
+#models button:focus-visible{outline:2px solid #aaf5dc;outline-offset:3px}
+#models button[aria-pressed=true]{background:#fffbee;color:#142d33}
+#models button[data-model=detailed][aria-pressed=true]{background:#ffe0af;color:#382914}
+#models [data-model=detailed]::before{content:"";width:14px;height:14px;background:#ffd99c;
+ clip-path:polygon(0 27%,50% 3%,100% 27%,50% 52%,0 27%,0 47%,50% 71%,100% 47%,100% 36%,50% 60%,0 36%,0 68%,50% 93%,100% 68%,100% 57%,50% 81%,0 57%)}
+#models [data-model=detailed][aria-pressed=true]::before{background:currentColor}
+@container stage (width > 1020px) and (width < 1200px){
+ #stage:has(#models:not([hidden])) #toast{top:131px}
+}
+@container stage (max-width:1020px){
+ #models{left:16px;top:126px;width:149px}
+ #stage:has(#models:not([hidden])) #mode span:not(:empty){top:95px}
+}
+@container stage (max-width:760px){
+ #models{left:174px;top:129px;width:157px}
+ #stage:has(#models:not([hidden])) #mode span:not(:empty){top:47px}
+}
+@container stage (max-width:620px){
+ #models{left:171px;top:118px}
+}
+@media(max-width:430px){
+ #models{left:156px;width:149px}
+ #models button{height:29px}
+ #models [data-model=detailed]::before{width:13px;height:13px}
+}
+@media(max-width:800px){
+ body.edit #models{top:66px;left:168px}
+ @media(max-width:430px){body.edit #models{left:154px}}
+}
+@media(max-height:515px){
+ #stage>#models{left:172px;top:68px}
+ #stage:has(#models:not([hidden])) #toast{top:114px}
+ #stage:has(#models:not([hidden])) #mode span:not(:empty){top:47px}
+ @container stage (max-width:735px){
+  #stage>#models{left:149px;top:10px;width:149px}
+  #models button{height:30px}
+  #stage:has(#models:not([hidden])) #mode span:not(:empty){top:101px}
+ }
+ @container stage (max-width:530px){
+  #stage>#models{left:11px;top:111px}
+  #stage:has(#models:not([hidden])) #mode span:not(:empty){top:146px}
+  #stage:has(#models:not([hidden])) #toast{top:155px}
+  #stage:has(#models:not([hidden])) #measure{top:155px;max-height:calc(100% - 224px)}
+ }
+ @media(max-width:735px){
+  body.edit #stage:has(#models:not([hidden])) #toast{top:58px}
+  body.edit #stage:has(#models:not([hidden])) #measure{top:58px;max-height:calc(100% - 62px)}
+ }
+ @media(max-width:530px){
+  body.edit #stage>#models{top:60px}
+  body.edit #stage:has(#models:not([hidden])) #toast{top:103px;font-size:11px;padding:5px 10px}
+  body.edit #stage:has(#models:not([hidden])) #measure{top:103px;max-height:calc(100% - 105px);padding-block:5px}
+ }
+}
 </style>
 <noscript>Little L requires JavaScript and WebGL 2.</noscript>
 <main id="stage">
@@ -318,6 +378,10 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
 <button id="quality"></button></section>
 <div id="toast" role="status" hidden></div>
 <button id="show" class="icon glass" data-icon="back" title="Show controls (H)"></button>
+<div id="models" role="group" aria-label="Island model" hidden>
+<button data-model="original" type="button">Original</button>
+<button data-model="detailed" type="button">Detailed</button>
+</div>
 </main>
 <aside id="editor" hidden>
 <header><b>Little L <span id="ver">/ 1</span></b><span id="barLive">LOCAL</span>
@@ -338,6 +402,8 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
 <p>Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.</p>
 <h3>Compare renderers</h3>
 <p>Compare Classic and Real in the same world. Real loads when you first select it. Pause before switching to compare the same instant. Save HTML in Real to include both renderers.</p>
+<h3>Compare island models</h3>
+<p>On Lighthouse Island, switch between Original and Detailed to compare buildings and boats. The balloon, time of day and camera stay in place. Undo also restores your previous model. The switch is disabled while you have a draft and hidden for custom worlds.</p>
 <h3>Edit a world</h3>
 <p>Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.</p>
 <pre>little 1
@@ -468,9 +534,11 @@ function languagePreference(){
   }
   if(requested==='en'||requested==='ja')save(requested);
   else if(site)try{selected=localStorage.getItem(key)||selected}catch{}
-  function sync(scene){
+  function sync(scene,detailed=false,resetView=false){
     if(!site)return;
     const current=new URL(location.href);
+    if((resetView||scene&&scene!=='harbor')&&current.searchParams.get('view')==='pier')current.searchParams.delete('view');
+    if(scene)detailed?current.searchParams.set('model','detailed'):current.searchParams.delete('model');
     if(scene)scene==='harbor'?current.searchParams.delete('world'):current.searchParams.set('world',scene);
     if(selected==='ja'||current.searchParams.has('lang'))current.searchParams.set('lang',selected);
     if(location.href!==current.href)history.replaceState(history.state,'',current);
@@ -604,7 +672,7 @@ function siteLocale(messages) {
   update();
   return api;
 }
-const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","追加領域":"Other GPU","追加の GPU 領域":"Other GPU resources","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","描画を切り替える":"Compare renderers","Classic と Real で、同じ世界を見比べられます。Real は初めて選んだときに読み込みます。一時停止して切り替えると、同じ瞬間で比べられます。Real で HTML を保存すると両方が入ります。":"Compare Classic and Real in the same world. Real loads when you first select it. Pause before switching to compare the same instant. Save HTML in Real to include both renderers.","Real の読み込みが終わってから保存してください。":"Wait until Real has loaded before exporting.","操作できる3Dの世界":"Interactive 3D world","操作ガイド":"How to play","データ量と描画情報":"Rendering statistics","エディター":"Code editor","コード":"Code","一時停止":"Pause","再生":"Play","視点を戻す":"Reset view","画面を広く使う (H)":"Hide controls (H)","操作を戻す (H)":"Show controls (H)","AIがこの島のために書いた変更を再生":"Replay an AI edit to this island","気球を呼ぶ":"Add balloon","気球を戻す":"Remove balloon","主な配列とバッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。":"Nominal sizes of selected arrays and buffers. Excludes JS objects, the display and driver memory.","元に戻す":"Undo","やり直す":"Redo","閉じる":"Close","世界 .ll":"World .ll","差分 JSON":"JSON patch","この形の色":"Color of selected shape","色を反映":"Apply color","選択解除":"Deselect","世界の記述を編集":"Edit world source","再読込":"Reload","反映する":"Apply","開く":"Open","編集用の .ll を保存":"Save editable .ll file","未反映の下書きを保存":"Save draft","再生用HTMLを保存":"Save standalone HTML","AIに渡す":"Copy for AI","Little L · 操作ガイド":"Little L · Quick guide","世界を動き回る":"Explore the world","ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。":"Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.","作例を書き換える":"Edit a world","右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。":"Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.","AIが書いた差分の再生":"Replay an AI edit","灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。":"Choose Island and then Add balloon. An 833-byte patch written by an AI adds a red and cream balloon. Look for the other change on the pier. Only the third post on the right gets a blue cap.","ほかのAIと作る":"Work with an AI","「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。":"Copy for AI puts the language guide and the current world on your clipboard. Paste them into an AI chat and describe your change. Paste its reply into JSON patch and choose Apply. Nothing is sent automatically. Save the source with .ll or export a standalone player with HTML. The player opens at the starting viewpoint. You can save a draft as .ll or .json. Apply it before exporting HTML or copying for AI. Closing the tab discards unsaved changes.","AI用の説明と現在の世界":"Instructions and world for AI","下の内容を選んでコピーしてください。":"Select and copy the text below.","潮待ちの灯台":"Lighthouse Island","夕暮れの船団":"Fleet at Dusk","夕暮れにする":"Set dusk","朝に戻す":"Morning","月を汲む庭":"Sky Garden","目覚めのつぼみ":"Garden at Dawn","夜を明かす":"Daybreak","花を開く":"Open flowers","砂の天文時計":"Desert Clock","水没した星の都":"Sunken City","水の都にする":"Flood the city","砂漠に戻す":"Drain the city","わたしの世界":"My World","標準に戻す（影と水面反射）":"Standard · shadows and reflections","軽量化する（影・水面反射なし）":"Lite · no shadows or reflections","世界の記述":"World source","描画する形":"Shapes drawn","三角形 / 1パス":"Triangles per pass","描画命令 / フレーム":"Draw calls per frame","直近フレームの転送":"Last upload","影":"Shadow map","水面反射":"Water reflection","直近の更新から描画命令":"Edit to draw call","フレーム / 秒":"Frames per second","選択した一つだけの色を変えられます。":"Change the color of this shape alone.","形の内側をダブルクリックしてください。":"Double-click inside a shape to select it.","未反映の入力は下書きとして保存できます。":"You can save these changes as a draft.","現在の世界と同期しています。":"The editor matches the current world.","JSON を貼るか、表示中の例を反映できます。":"Paste JSON or apply this example.","反映は ⌘ / Ctrl + Enter":"Press ⌘/Ctrl + Enter to apply.","未反映の入力を破棄しますか？":"Discard unapplied changes?","保存していない編集は消えます。森の郵便局に移りますか？":"Visit the Post Office? Unsaved edits will be lost.","更新エラー":"Update failed.","別の編集が届きました。入力は保持中。必要部分をコピーして再読込してください。":"Another edit arrived. Your draft is safe. Copy what you need before reloading.","気球と杭の色を戻しました。":"Balloon removed and post color restored.","AIの差分を再生しました。桟橋の右側3本目にも注目。":"AI edit applied. Check the third post on the right of the pier.","作例の元の景色に戻りました。":"Original scene restored.","ファイルが大きすぎます":"This file is too large.","読み込み済み。内容を確認して反映してください。":"File loaded. Review the contents and choose Apply.","説明書と反映済みの世界をコピーしました。AIに貼り、依頼を追記してください。":"Guide and world copied. Paste into your AI chat and add a request.","最初の世界を読み込んでいます…":"Loading the first world…","描画の復帰を待っています…":"Waiting for graphics to recover…","描画を再開しました":"Rendering resumed."});
+const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","追加領域":"Other GPU","追加の GPU 領域":"Other GPU resources","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","島の造形":"Island model","通常":"Original","精密":"Detailed","島の造形を比べる":"Compare island models","灯台の島では「通常」と「精密」で建物や船の造形を切り替えられます。気球、昼と夕暮れ、視点はそのままです。モデルの変更は「元に戻す」で戻せます。編集中の下書きがあるときは切り替えを止め、独自の世界ではボタンを隠します。":"On Lighthouse Island, switch between Original and Detailed to compare buildings and boats. The balloon, time of day and camera stay in place. Undo also restores your previous model. The switch is disabled while you have a draft and hidden for custom worlds.","描画を切り替える":"Compare renderers","Classic と Real で、同じ世界を見比べられます。Real は初めて選んだときに読み込みます。一時停止して切り替えると、同じ瞬間で比べられます。Real で HTML を保存すると両方が入ります。":"Compare Classic and Real in the same world. Real loads when you first select it. Pause before switching to compare the same instant. Save HTML in Real to include both renderers.","Real の読み込みが終わってから保存してください。":"Wait until Real has loaded before exporting.","操作できる3Dの世界":"Interactive 3D world","操作ガイド":"How to play","データ量と描画情報":"Rendering statistics","エディター":"Code editor","コード":"Code","一時停止":"Pause","再生":"Play","視点を戻す":"Reset view","画面を広く使う (H)":"Hide controls (H)","操作を戻す (H)":"Show controls (H)","AIがこの島のために書いた変更を再生":"Replay an AI edit to this island","気球を呼ぶ":"Add balloon","気球を戻す":"Remove balloon","主な配列とバッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。":"Nominal sizes of selected arrays and buffers. Excludes JS objects, the display and driver memory.","元に戻す":"Undo","やり直す":"Redo","閉じる":"Close","世界 .ll":"World .ll","差分 JSON":"JSON patch","この形の色":"Color of selected shape","色を反映":"Apply color","選択解除":"Deselect","世界の記述を編集":"Edit world source","再読込":"Reload","反映する":"Apply","開く":"Open","編集用の .ll を保存":"Save editable .ll file","未反映の下書きを保存":"Save draft","再生用HTMLを保存":"Save standalone HTML","AIに渡す":"Copy for AI","Little L · 操作ガイド":"Little L · Quick guide","世界を動き回る":"Explore the world","ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。":"Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.","作例を書き換える":"Edit a world","右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。":"Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.","AIが書いた差分の再生":"Replay an AI edit","灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。":"Choose Island and then Add balloon. An 833-byte patch written by an AI adds a red and cream balloon. Look for the other change on the pier. Only the third post on the right gets a blue cap.","ほかのAIと作る":"Work with an AI","「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。":"Copy for AI puts the language guide and the current world on your clipboard. Paste them into an AI chat and describe your change. Paste its reply into JSON patch and choose Apply. Nothing is sent automatically. Save the source with .ll or export a standalone player with HTML. The player opens at the starting viewpoint. You can save a draft as .ll or .json. Apply it before exporting HTML or copying for AI. Closing the tab discards unsaved changes.","AI用の説明と現在の世界":"Instructions and world for AI","下の内容を選んでコピーしてください。":"Select and copy the text below.","潮待ちの灯台":"Lighthouse Island","夕暮れの船団":"Fleet at Dusk","夕暮れにする":"Set dusk","朝に戻す":"Morning","月を汲む庭":"Sky Garden","目覚めのつぼみ":"Garden at Dawn","夜を明かす":"Daybreak","花を開く":"Open flowers","砂の天文時計":"Desert Clock","水没した星の都":"Sunken City","水の都にする":"Flood the city","砂漠に戻す":"Drain the city","わたしの世界":"My World","標準に戻す（影と水面反射）":"Standard · shadows and reflections","軽量化する（影・水面反射なし）":"Lite · no shadows or reflections","世界の記述":"World source","描画する形":"Shapes drawn","三角形 / 1パス":"Triangles per pass","描画命令 / フレーム":"Draw calls per frame","直近フレームの転送":"Last upload","影":"Shadow map","水面反射":"Water reflection","直近の更新から描画命令":"Edit to draw call","フレーム / 秒":"Frames per second","選択した一つだけの色を変えられます。":"Change the color of this shape alone.","形の内側をダブルクリックしてください。":"Double-click inside a shape to select it.","未反映の入力は下書きとして保存できます。":"You can save these changes as a draft.","現在の世界と同期しています。":"The editor matches the current world.","JSON を貼るか、表示中の例を反映できます。":"Paste JSON or apply this example.","反映は ⌘ / Ctrl + Enter":"Press ⌘/Ctrl + Enter to apply.","未反映の入力を破棄しますか？":"Discard unapplied changes?","保存していない編集は消えます。森の郵便局に移りますか？":"Visit the Post Office? Unsaved edits will be lost.","更新エラー":"Update failed.","別の編集が届きました。入力は保持中。必要部分をコピーして再読込してください。":"Another edit arrived. Your draft is safe. Copy what you need before reloading.","気球と杭の色を戻しました。":"Balloon removed and post color restored.","AIの差分を再生しました。桟橋の右側3本目にも注目。":"AI edit applied. Check the third post on the right of the pier.","作例の元の景色に戻りました。":"Original scene restored.","ファイルが大きすぎます":"This file is too large.","読み込み済み。内容を確認して反映してください。":"File loaded. Review the contents and choose Apply.","説明書と反映済みの世界をコピーしました。AIに貼り、依頼を追記してください。":"Guide and world copied. Paste into your AI chat and add a request.","最初の世界を読み込んでいます…":"Loading the first world…","描画の復帰を待っています…":"Waiting for graphics to recover…","描画を再開しました":"Rendering resumed."});
 </script>
 <script id="littleCore">
 "use strict";
@@ -1344,9 +1412,11 @@ function languagePreference(){
   }
   if(requested==='en'||requested==='ja')save(requested);
   else if(site)try{selected=localStorage.getItem(key)||selected}catch{}
-  function sync(scene){
+  function sync(scene,detailed=false,resetView=false){
     if(!site)return;
     const current=new URL(location.href);
+    if((resetView||scene&&scene!=='harbor')&&current.searchParams.get('view')==='pier')current.searchParams.delete('view');
+    if(scene)detailed?current.searchParams.set('model','detailed'):current.searchParams.delete('model');
     if(scene)scene==='harbor'?current.searchParams.delete('world'):current.searchParams.set('world',scene);
     if(selected==='ja'||current.searchParams.has('lang'))current.searchParams.set('lang',selected);
     if(location.href!==current.href)history.replaceState(history.state,'',current);
@@ -1484,14 +1554,51 @@ const variants={};
 for(const [name,p] of Object.entries(presets)){
   const sample=new World(p.src);sample.apply(p.change);variants[name]=sample.source;
 }
-const withBalloon=source=>{
-  const w=new World(source);w.apply(presets.harbor.flight);return w.source;
+// The two sources are separate documents, both using the Little L 1 grammar.
+// Keep the order of the two optional patches: their textual results differ
+// even when they render the same thing. Undo restores the exact source.
+function islandCatalog(original,detailed,patches,WorldType){
+  const registry=new Map(),families={};
+  function apply(source,patch){
+    const copy=new WorldType(source);
+    copy.apply(patch);
+    return copy.source;
+  }
+  function family(model){
+    if(families[model])return families[model];
+    const day=model==='detailed'?detailed:original;
+    const night=apply(day,patches.change),balloon=apply(day,patches.flight);
+    const scenes={day,night,balloon,nightBalloon:apply(night,patches.flight),
+      balloonNight:apply(balloon,patches.change)};
+    for(const [key,text] of Object.entries(scenes)){
+      registry.set(text,{model,key,night:key!=='day'&&key!=='balloon',
+        flying:key!=='day'&&key!=='night'});
+    }
+    return families[model]=scenes;
+  }
+  function identify(source){
+    if(!registry.has(source)){
+      if(!families.original)family('original');
+      if(!registry.has(source)&&!families.detailed)family('detailed');
+    }
+    return registry.get(source);
+  }
+  return {family,identify};
+}
+
+const query=new URL(location.href).searchParams;
+const requested=query.get('world');
+const islands=islandCatalog(presets.harbor.src,"little 1\n// Lighthouse Island | Detailed\nseed 1321\nview 10 5.6 15 0 2.36 0\nsky #3697cc #ffefce\nsun -4 7 5\nwater 0 #137e90\n\nmat wall #fff1cc matte\nmat stripe #d74832 matte\nmat tile #aa3a23 wood\nmat trim #153946 metal\nmat glass #286776 metal\nmat brass #ffb344 metal\nmat lamp #ffe294 glow\nmat oak #a95930 wood\nmat cliff #736967 rock\nmat pale #baa58a rock\nmat sod #96aa43 leaf\nmat pine #195645 leaf\nmat moss #39824c leaf\nmat sail #fff7dc matte\n\ndef cypress\n rod trunk oak .12 .085 .57\n orb leaf pine .29 1.05 .29 at 0 1.22 0\n orb crown moss .246 .76 .24 at -.03 1.55 .02\nend\ndef casement\n box pane glass .47 .53 .04\n row shutters 2 .68 0 0 at -.34 0 0\n  box wing pine .18 .55 .06\n  row vents 5 0 .09 0 at 0 -.18 .04 near 19\n   box slat trim .15 .035 .035 rot 22 0 0\n  end\n end\n row bars 3 .235 0 0 at -.235 0 .03\n  box upright sail .032 .55 .04\n end\n row rails 3 0 .26 0 at 0 -.26 .03\n  box rail sail .52 .035 .04\n end\n box sill oak .6 .085 .18 at 0 -.32 .05\n row pot 7 .075 0 0 at -.23 -.22 .11\n  orb bush moss .06 .065~.088 .07\n  orb flower stripe .042 .04 .04 at 0 .06~.105 .028\n end\nend\ndef cottage\n box house wall 2 1.26 1.57 at 0 .63 0\n box stone cliff 2.05 .15 1.61 at 0 .07 0\n ring ends 2 .785\n  tri gable wall -1 1.26 0 1 1.26 0 0 2 0\n  orb eye glass .142 .142 .03 at 0 1.54 0\n  hoop rim trim .15 .027 at 0 1.54 .02 rot 90 0 0\n  box eave tile 1.49 .13 1.99 at .59 1.6 -.785 rot 0 0 -36\n  row roof 13 0 0 .159 at 0 2.11 -1.74\n   rod pan stripe .079 .079 1.48 rot 0 0 -126\n  end\n  row verge 2 1.2 0 0\n   box fascia trim 1.51 .094 .06 at -.6 1.57 .227 rot 0 0 36:-72\n  end\n  box post trim .06 1.25 .06 at .98 .64 0\n  use side casement at 1 .75 -.74 rot 0 90 0\n end\n rod ridge tile .104 .104 2.1 at 0 2.13 -1.05 rot 90 0 0\n box chimney wall .27 1 .26 at .58 1.79 -.37\n box cap tile .36 .1 .35 at .58 2.29 -.37\n rod flue trim .095 .08 .17 at .58 2.34 -.37\n box frame trim .56 .99 .08 at .39 .535 .8\n box door pine .45 .86 .06 at .39 .54 .84\n box light glass .28 .25 .03 at .39 .76 .88\n box bar sail .021 .25 .02 at .39 .76 .9\n box rail sail .28 .021 .02 at .39 .76 .9\n row panels 2 .18 0 0\n  box inlay trim .137 .31 .025 at .3 .35 .875\n end\n orb knob brass .04 .04 .04 at .55 .51 .89\n row canopy 7 .1 0 0 at .09 1.08 .95\n  box panel sail .1 .052 .48 rot 19 0 0\n end\n row accent 4 .2 0 0 at .09 1.09 .95\n  box panel stripe .099 .066 .49 rot 19 0 0\n end\n box step pale .73 .14 .39 at .39 .072 .94\n use window casement at -.47 .78 .8\nend\n\ndef post\n rod pile oak .091 .084 1.03\n rod band trim .088 .088 .09 at 0 .83 0\n rod cap wall .09 .089 .10 at 0 1 0\n row lash 3 0 .033 0 near 20\n  hoop coil pale .093 .019 at 0 .93 0\n end\nend\ndef skiff\n group keel scale .1 .1 .1\n  row side 2 0 0 0\n   tri a sail 0 3 -14 -4:8 1 -2 0 2 -14\n   tri b sail 0 2 -14 -4:8 1 -2 -4:8 0 -2\n   tri c sail -4:8 1 -2 -3:6 2 11 -3:6 1 11\n   tri d sail -4:8 1 -2 -4:8 0 -2 -3:6 1 11\n   tri e stripe 0 2 -14 -4:8 0 -2 0 -3 -11\n   tri f stripe 0 -3 -11 -4:8 0 -2 -3:6 -3 -2\n   tri g stripe -4:8 0 -2 -3:6 1 11 -2:4 -3 9\n   tri h stripe -4:8 0 -2 -3:6 -3 -2 -2:4 -3 9\n   rod guy trim .075 .075 18.44 at -4:8 1 -2 rot 3.18 0 -12.53:25.06\n  end\n  tri u tile 0 -3 -11 -3 -3 -2 3 -3 -2\n  tri v tile -3 -3 -2 3 -3 -2 2 -3 9\n  tri w tile -3 -3 -2 -2 -3 9 2 -3 9\n  tri fore oak 0 3 -14 -4 1 -2 4 1 -2\n  tri walk oak -4 1 -2 4 1 -2 3 2 11\n  tri aft oak -4 1 -2 -3 2 11 3 2 11\n  tri i stripe -3 1 11 3 1 11 2 -3 9\n  tri j stripe -3 1 11 -2 -3 9 2 -3 9\n  box stern sail 6 1 .2 at 0 1.5 11\n  box cabin sail 5 2.8 6 at 0 2.4 1\n  row ports 3 0 0 1.7\n   box pane glass 5.1 1.1 1.32 at 0 2.65 -.7\n  end\n  box roof oak 5.5 .4 6.5 at 0 4 1\n  hoop ring stripe 1 .34 at 0 1.92 7\n  box door trim 2 2 .15 at 0 2.48 4\n  box tiller oak .4 4 1 at 0 0 11.3\n  orb cap brass .31 .31 .31 at 0 24 -1\n  rod mast oak .4 .23 23 at 0 1 -1\n  rod boom oak .18 .18 10.4 at 0 5 -1 rot 90 0 0\n  rod stay trim .09 .09 24 at 0 3 -14 rot 33 0 0\n  rod back trim .08 .08 25 at 0 2 11 rot -29 0 0\n  tri main sail 0 23 -1 0 5 -1 1 5 1\n  tri m1 sail 0 23 -1 1 5 1 1.4 5 3.7\n  tri m2 sail 0 23 -1 1.4 5 3.7 1 5 6.6\n  tri m3 sail 0 23 -1 1 5 6.6 0 5 9.3\n  tri jib #ffb234 0 21 -2.3 0 4 -13.36 1.2 4 -10\n  tri j1 #ffb234 0 21 -2.3 1.2 4 -10 1.6 4 -7\n  tri j2 #ffb234 0 21 -2.3 1.6 4 -7 1 4.4 -4\n  tri j3 #ffb234 0 21 -2.3 1 4.4 -4 0 5 -2\n  tri pennant stripe 0 24 -1 0 22 -1 -.7 23 5\n end\nend\n\ndef gull\n tri a sail 0 0 0 -.51 .19 -.04 -.22 -.02 .19\n tri b sail 0 0 0 .51 .19 -.04 .22 -.02 .19\n orb body sail .062 .05 .18\nend\n\nring horizon 42 48\n orb isle #7ca7a9 3~10 1~6 3~7 at 0 -1 0\nend\nring middle 16 30\n rod ridge #568f92 1.3~4 .55~1.2 .8~3.8 at 0 -.4 0\nend\ngroup island\n rod base cliff 3.96 3.37 1.42 at 0 -.48 0\n rod meadow sod 3.42 3.23 .25 at 0 .88 0\n ring cliffs 33 3.32\n  rod basalt cliff .44~.78 .25~.52 .62~1.48 at 0 -.39 0 rot -12~6 0 0\n  orb boulder pale .22~.49 .31~.61 .26~.52 at 0 .01 .67\n  orb weed moss .26~.54 .12~.39 .22~.46 at 0 .9 -.06\n end\n ring ledge 21 4.4\n  orb pool cliff .27~.68 .13~.45 .29~.51 at 0 -.11 0\n end\n ring rocks 93 4.31 near 34\n  orb stone pale .06~.22 .08~.26 .12~.38 at 0 -.035 -.44~.55\n end\n use west cottage at -1.43 1.12 1.17 rot 0 19 0 scale .91 .91 .91\n use east cottage at 1.48 1.12 -.29 rot 0 56 0 scale .84 .84 .84\n use left cypress at -2.63 1.08 .49 scale 1 1.35 1\n use right cypress at 2.53 1.08 -.88\n row grove 5 .82 0 -.1 at -1.9 1.08 -1.64\n  use tree cypress scale 1 .78~1.45 1\n end\n row path 6 .3 0 .1 at -.47 1.13 2.23\n  box slab pale .275 .05 .53 rot 0 -18 0\n end\n scatter flowers 72 2 1.07 at .59 1.11 1.53 near 27\n  rod stem moss .009 .007 .115\n  orb bloom #ffbf25 .036 .036 .036 at 0 .125 0\n  ring corona 5 .045 at 0 .122 0 near 21\n   orb petal sail .028 .015 .038 rot -17 0 0\n  end\n end\nend\n\nedit island/cliffs[2]/weed hide\n\ngroup beacon at -.47 1.1 -.53\n rod base pale 1.16 1.03 .45\n rod low wall 1.02 .84 1.7 at 0 .44 0\n rod red stripe .844 .73 1.12 at 0 2.13 0\n rod high wall .734 .621 1.14 at 0 3.24 0\n hoop belt wall .85 .035 at 0 2.13 0\n group access rot 0 121 0 near 26\n  group ladder at 0 .38 1.11 rot -6 0 0\n   row rails 2 .245 0 0\n    rod side trim .02 .02 4.06 at -.122 0 0\n   end\n   row rungs 17 0 .232 0\n    box step trim .27 .026 .028 at 0 .14 0\n   end\n  end\n end\n rod gallery trim .67 1.04 .22 at 0 4.37 0\n ring braces 12 .64 at 0 4.02 0 near 35\n  rod knee trim .048 .039 .68 rot 32 0 0\n end\n rod walk wall 1.05 1.05 .112 at 0 4.583 0\n hoop rim trim .99 .026 at 0 5.074 0\n hoop bar trim .99 .014 at 0 4.87 0 near 27\n ring rail 22 .99 at 0 4.67 0\n  rod pillar trim .019 .019 .42\n end\n rod frame trim .61 .61 .14 at 0 4.69 0\n ring lantern 8 .54 at 0 4.68 0\n  rod stud trim .039 .039 .87\n end\n hoop band brass .55 .017 at 0 5.34 0\n orb light lamp .433 .407 .433 at 0 5.14 0\n group lens at 0 5.16 0 spin 0 45 0\n  orb flare lamp .19 .18 .102 at 0 0 .57\n  box plate brass .44 .48 .07 at 0 0 -.37\n end\n rod eave trim .772 .79 .119 at 0 5.53 0\n rod hat stripe .852 .128 .59 at 0 5.64 0\n ring ribs 12 .847 at 0 5.65 0 near 28\n  rod rib tile .018 .013 .92 rot -51 0 0\n end\n rod vent trim .15 .12 .13 at 0 6.21 0\n rod needle brass .053 .018 .53 at 0 6.21 0\n orb bead brass .078 .078 .078 at 0 6.74 0\n tri flag stripe 0 6.68 0 0 6.39 0 .8 6.64 0 rot 0 31 0\n box door trim .48 1.2 .185 at 0 .91 .96\n box hood tile .66 .095 .34 at 0 1.56 .97\n row steps 3 0 .1 -.13\n  box step pale .68 .16 .25 at 0 .1 1.32\n end\n orb knob brass .044 .044 .045 at .15 .92 1.06\n box hatch glass .275 .26 .02 at 0 1.216 1.058\n orb window glass .15 .15 .07 at 0 3.78 .69\n hoop frameA brass .17 .029 at 0 3.78 .7 rot 90 0 0\n box mullion trim .03 .32 .018 at 0 3.78 .754\n box cross trim .32 .03 .02 at 0 3.78 .755\n orb port glass .15 .15 .07 at .65 1.54 .63 rot 0 46 0\n hoop frameB brass .17 .029 at .65 1.54 .63 rot 90 46 0\nend\n\ngroup pier at 1 .04 2.4 rot 0 18 0\n row deck 21 0 0 .205\n  box slat oak 1.38~1.5 .124 .191 at 0 .51 0\n  row pins 2 .93 0 0 at -.465 .573 0 near 19\n   rod bolt trim .017 .013 .014\n  end\n end\n row pairs 5 0 0 1\n  use l post at -.62 0 0\n  use r post at .62 0 0\n  box cross oak 1.4 .17 .13 at 0 .39 0\n end\n row side 2 1.24 0 0 at -.62 0 0\n  box beam oak .13 .2 4.23 at 0 .32 2\n  row rails 4 0 0 1 at 0 .9 0\n   rod a pale .023 .023 .52 rot 106 0 0\n   rod b pale .023 .023 .52 at 0 -.143 .5 rot 74 0 0\n  end\n end\n row stair 6 0 0 .18\n  box tread pale 1.02 .16 .19 at 0 1.04:-.092 .56\n end\n row ladder 2 .43 0 0 at -.2 -.25 4.24\n  rod side trim .034 .034 .92\n  hoop lip trim .1 .03 at 0 .63 -.095 rot 0 0 90\n end\n row rungs 4 0 .22 0 at 0 -.13 4.24\n  box rung oak .49 .042 .09\n end\n rod peg brass .025 .025 .29 at .62 1 4 rot 90 0 0\n group buoy at .62 .79 4.23 rot 90 0 0\n  hoop ring stripe .214 .072\n  ring ties 4 .21\n   box tape sail .108 .15 .152\n  end\n end\nend\n\nuse moored skiff at 4.65 .092 3.2 rot 0 -39 -3 bob .062 3 sway 2 4\nuse afloat skiff at -5.65 .085 2.22 rot 0 -54 2 bob .071 4 scale 1.21 1.21 1.21\ngroup birds spin 0 -6 0\n scatter flight 7 3.1 2.5 at 3 6.1 -.85\n  use tern gull at 0 -.5~.7 0 scale .8 .8 .8 bob .18 4~7 sway 9 3~6\n end\nend\n",presets.harbor,World);
+let islandModel=query.get('model')==='detailed'?'detailed':'original';
+const sceneSource=name=>name==='harbor'?islands.family(islandModel).day:presets[name].src;
+const modelButtons=$('models').querySelectorAll('button');
+for(const button of modelButtons)button.onclick=()=>{
+  if(dirty||working||active!=='harbor'||button.dataset.model===islandModel)return;
+  const state=islands.identify(world.source);
+  if(state)change({base:world.revision,source:islands.family(button.dataset.model)[state.key]});
 };
-const flightDay=withBalloon(presets.harbor.src),flightNight=withBalloon(variants.harbor);
-const afternoon=new World(flightDay);afternoon.apply(presets.harbor.change);
-let flying=false;
-const requested=new URL(location.href).searchParams.get('world');
-let renderer,world=new World(presets[['garden','sands'].includes(requested)?requested:'harbor'].src),active='harbor',alternate=false;
+let renderer,world=new World(sceneSource(['garden','sands'].includes(requested)?requested:'harbor'));
+let active='harbor',alternate=false,flying=false;
 const local=location.hostname==='127.0.0.1'&&location.protocol==='http:'&&/^#[0-9a-f]{64}$/.test(location.hash);
 const key=local?location.hash.slice(1):'';
 const past=[],future=[];
@@ -1501,12 +1608,15 @@ let view,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,redraw=
 let info=null,latency=0,mark=0,frames=0,fps=0,last=0,second=0,lastStats=0;
 const pointers=new Map(),keys=new Set(),num=n=>n.toLocaleString('en-US'),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const add=(a,b,s=1)=>a.map((x,i)=>x+s*b[i]);
-function presetView(){
-  const v=world.scene.settings.view,ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+function presetView(v=world.scene.settings.view){
+  const ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
   const t=v.slice(3),d=sub(v.slice(0,3),t),k=clamp(.92/ratio,1,2.75);
   return [...add(t,d,k),...t];
 }
-function home(){view=presetView();redraw=true}
+function home(){
+  view=presetView();redraw=true;
+  if(info&&active==='harbor')ui.syncURL(active,islandModel==='detailed',true);
+}
 function translate(a,b,c){
   const t=view.slice(3),e=view.slice(0,3),cam=camera(e,t);
   const delta=add(add(add([0,0,0],cam.r,a),cam.u,b),cam.f,c);
@@ -1552,6 +1662,7 @@ function buttons(){
   $('undo').disabled=!past.length||working||dirty||!connected;
   $('redo').disabled=!future.length||working||dirty||!connected;
   $('apply').disabled=working||!connected;
+  for(const button of modelButtons)button.disabled=dirty||working||!connected;
   $('balloon').disabled=$('transform').disabled=dirty||working||!connected;
   $('tint').disabled=dirty||working||!connected;
   for(const el of document.querySelectorAll('[data-scene]')){
@@ -1589,9 +1700,12 @@ $('tint').onclick=()=>{
 function label(){
   active=Object.keys(presets).find(n=>world.source===presets[n].src||world.source===variants[n]);
   alternate=active&&world.source===variants[active];
-  flying=[flightDay,flightNight,afternoon.source].includes(world.source);
-  if(flying){active='harbor';alternate=world.source!==flightDay}
-  if(active)ui.syncURL(active);
+  const state=active&&active!=='harbor'?null:islands.identify(world.source);
+  flying=!!state?.flying;
+  if(state){active='harbor';alternate=state.night;islandModel=state.model}
+  $('models').hidden=!state;
+  for(const b of modelButtons)b.setAttribute('aria-pressed',b.dataset.model===islandModel);
+  if(active)ui.syncURL(active,active==='harbor'&&islandModel==='detailed');
   $('balloon').hidden=active!=='harbor';
   ui.write($('flight'),flying?'気球を戻す':'気球を呼ぶ');
   const index=Object.keys(presets).indexOf(active);
@@ -1722,7 +1836,7 @@ for(const el of document.querySelectorAll('[data-scene]'))el.onclick=async()=>{
   if(!ensureClean())return;
   const name=el.dataset.scene;
   if(name===active&&!alternate&&!flying){loadText();home();return}
-  tab=0;await change({base:world.revision,source:presets[name].src},'new',true);input.scrollTop=0;
+  tab=0;await change({base:world.revision,source:sceneSource(name)},'new',true);input.scrollTop=0;
 };
 $('balloon').onclick=async()=>{
   if(dirty||active!=='harbor')return;
@@ -1737,7 +1851,7 @@ $('transform').onclick=async()=>{
   const p=presets[active];
   const count=p.change.ops.length;
   const back=alternate;
-  if(await change(back?{base:world.revision,source:flying?flightDay:p.src}:{...p.change,base:world.revision})){
+  if(await change(back?{base:world.revision,source:active==='harbor'?islands.family(islandModel)[flying?'balloon':'day']:p.src}:{...p.change,base:world.revision})){
     toast(back?'作例の元の景色に戻りました。':count+' 件の差分を反映しました。');
   }
 };
@@ -1818,6 +1932,7 @@ function begin(){
   try{
     renderer=new Renderer(canvas);
     home();controls();label();loadText();
+    if(active==='harbor'&&query.get('view')==='pier')view=presetView([3.7,1.63,8.5,1.38,1.15,3.16]);
     if(local){$('barLive').textContent='SYNC';status('最初の世界を読み込んでいます…');poll()}
     new ResizeObserver(()=>{redraw=true}).observe(canvas);
     modes=renderModes(canvas,()=>renderer,next=>{renderer=next;redraw=true;controls()});
