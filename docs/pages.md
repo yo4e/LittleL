@@ -1,0 +1,45 @@
+# Little L の体験サイト
+
+[体験サイト](https://yo4e.github.io/LittleL/) は GitHub Pages で公開しています。`main` がソース、`gh-pages` のルートが配信対象です。どちらも公開されています。リポジトリ全体を配信用ブランチにコピーする必要はありません。
+
+- [森の郵便局](https://yo4e.github.io/LittleL/) は距離による破棄と再生成の実験です。右上の容量表示は計測対象の一部です。[測定条件](distance.md)
+- 編集用スタジオからは [灯台の島](https://yo4e.github.io/LittleL/studio.html)、[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden)、[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands) を直接開けます。編集内容は URL に入りません。残すときはページを移動する前にファイルに保存します。
+- [気球の島](https://yo4e.github.io/LittleL/flight.html) は操作画面の少ない単体プレイヤーです。
+
+すべてのページは静的です。AI モデルやサーバー側の保存機能は含みません。`AIに渡す` は説明書と世界をコピーする操作です。ローカルで外部プログラムから更新する場合は [ライブ編集](live.md) を参照してください。
+
+## 生成と確認
+
+Node.js 22 を使います。
+
+```sh
+node tools/pages.mjs
+node --test tests/*.test.mjs
+node tools/browser-test.mjs --native --pages
+```
+
+最初のコマンドは通常の `dist/` を再生成し、共通ナビゲーションとソースへのリンクを含む公開用ファイルを `.tmp/pages/` に作ります。測定記録に載せたオフライン版と公開版はファイルサイズが異なります。ブラウザ試験には Chrome を使います。`--native` を外すとソフトウェア描画を指定できます。
+
+## 更新手順
+
+公開権限を持つメンテナー向けです。`main` への push だけで公開中の体験サイトが変わることはありません。まず上の生成と試験を行い、公開用ブランチを独立した作業場所に取得します。以下は初回の作業用ディレクトリを作る例です。既にある場合は、そのディレクトリで差分を確認してから `git pull --ff-only` を使います。
+
+```sh
+git clone --single-branch --branch gh-pages https://github.com/yo4e/LittleL.git .tmp/publish
+```
+
+```sh
+cp .tmp/pages/index.html .tmp/pages/studio.html .tmp/pages/flight.html .tmp/pages/mark.svg .tmp/pages/.nojekyll .tmp/publish/
+git -C .tmp/publish status --short
+git -C .tmp/publish diff --stat
+```
+
+対象を確認して更新します。
+
+```sh
+git -C .tmp/publish add index.html studio.html flight.html mark.svg .nojekyll
+git -C .tmp/publish commit -m "Update the Little L demo"
+git -C .tmp/publish push origin gh-pages
+```
+
+反映後に配信中の HTML と手元のファイルを比較します。4つの世界を開き、ポストの復元、気球の追加、各作例の変化、コード編集を確かめます。

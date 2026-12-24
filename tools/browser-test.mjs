@@ -77,6 +77,48 @@ try{
   await call('Page.enable');await call('Runtime.enable');
   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await dims(1350,854);
+  if(process.argv.includes('--pages')){
+    await go(pathToFileURL(resolve('.tmp/pages/index.html')).href);
+    const links=await run("Array.from(document.querySelectorAll('#tabs>a'),a=>a.href)");
+    assert.equal(links.length,4);
+    assert.equal(await run("document.querySelector('.source').href"),"https://github.com/yo4e/LittleL");
+    const nearGPU=await run('info.gpuInstances');
+    for(const id of ['travel','paint','travel']){
+      await run("document.getElementById('"+id+"').click()");
+      await after();
+      if(id==='paint')assert.ok(await run("info.gpuInstances")<nearGPU);
+    }
+    assert.ok(await run("world.scene.nodes.some(n=>n.id==='mail/post/body'&&n.mat[0]==='#297cff')"));
+    assert.equal(await run('info.gpuInstances'),nearGPU);
+    async function checkNav(){
+      for(const width of [320,390,768,1024]){
+        await dims(width,844);await after();
+        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*')).every(t=>{
+          const r=t.getBoundingClientRect();
+          return r.left>=0&&r.right<=innerWidth&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a,button')===t;
+        })`),'Pages navigation at '+width);
+      }
+      await dims(1350,854);
+    }
+    await checkNav();
+    for(const [i,name] of [[1,'harbor'],[2,'garden'],[3,'sands']]){
+      await call('Page.navigate',{url:links[i]});
+      await wait('typeof active!=="undefined"&&active==="'+name+'"&&!!info');
+      if(i===1){
+        await checkNav();
+        await click('balloon');await after();assert.ok(await run('flying'));
+      }
+      await click('transform');await after();assert.ok(await run('alternate'));
+      await click('codeButton');
+      await run("input.value+='\\n// preview';input.oninput()");
+      await click('apply');await after();
+      assert.ok(await run("world.source.endsWith('// preview')"));
+      assert.equal(await run('renderer.gl.getError()'),0);
+    }
+    await call('Page.navigate',{url:'about:blank'});
+    await wait('location.href==="about:blank"');
+    console.log('Pages preview, navigation and edits OK');
+  }
   await go(pathToFileURL(resolve('dist/index.html')).href);
   report.backend=await run(`(()=>{
     const g=renderer.gl,a=g.getExtension('WEBGL_debug_renderer_info');

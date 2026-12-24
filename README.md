@@ -4,11 +4,17 @@
 
 Word に小さな l を一文字足すと World になる。小さな規則から世界を組み立て、見ている間に、その世界の一部を書き換える実験です。
 
+**[ブラウザで体験する](https://yo4e.github.io/LittleL/)**　·　[灯台の島](https://yo4e.github.io/LittleL/studio.html)　·　[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden)　·　[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands)
+
+最初は[白樺の森の郵便局](https://yo4e.github.io/LittleL/)で、「遠ざかる」→「ポストを青く」→「近くに戻る」を試してみてください。ほかの3つの世界では「コード」を開くと、その場で景色を書き換えられます。WebGL 2 対応ブラウザで動きます。
+
 ![灯台の左上に AI が追加した気球。右手の桟橋の杭は一本だけ水色](docs/images/flight.jpg)
 
 ## 触ってみる
 
-[スタジオ](dist/index.html) をダウンロードし、デスクトップの WebGL 2 対応ブラウザで開いてください。一枚の HTML だけで動きます。外部サイトへの通信、API キー、パッケージのインストールは不要です。
+[オンラインのスタジオ](https://yo4e.github.io/LittleL/studio.html) はインストール不要です。編集は手元のブラウザだけに反映されます。作例のボタンは保存済みの変更を再生します。サイトから AI サービスへ自動送信することはありません。
+
+オフラインで使う場合は [スタジオの HTML](dist/index.html) をダウンロードしてください。単体で動きます。
 
 - **灯台の島**で「気球を呼ぶ」を押してみてください。AI が書いた [833 B の変更](worlds/balloon.json) を再生します。気球のかご、縦縞、ロープ、それから桟橋の右側で3本目だけ水色になった杭を探してみてください。続けて「夕暮れにする」を押すと、沖に船団が現れます。
 - **空中庭園**で「夜を明かす」を押すと、花が閉じて空を鳥が渡ります。
@@ -62,6 +68,7 @@ node tools/live.mjs worlds/harbor.ll
 
 | 入口 | 内容 |
 |---|---|
+| [体験サイト](docs/pages.md) | GitHub Pages 版の生成、動作確認、更新方法 |
 | [言語仕様](docs/language.md) | 形、座標、材質、反復、時間、個別の例外、版付き差分 |
 | [組み込みと構成](docs/architecture.md) | 最小の使用例、処理の流れと計測対象 |
 | [ライブ編集](docs/live.md) | ローカルの描画中に外部プログラムから変更する手順 |
