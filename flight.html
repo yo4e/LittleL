@@ -4,6 +4,29 @@
 <style>body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}</style>
 <canvas></canvas><p></p><nav><button></button><button>視点を戻す</button><button>軽量</button></nav>
 <script>"use strict";
+/*!
+MIT License
+
+Copyright (c) 2026 Yoshie Yamada
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
 // Little L 1. The input is data, never executable JavaScript.
 const limits = Object.freeze({bytes:65536, lines:2048, depth:20, copies:1024, nodes:8192, ops:32});
 const form=new Map(Object.entries({orb:3,box:3,rod:3,hoop:2,tri:9}));
