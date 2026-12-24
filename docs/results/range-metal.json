@@ -1,0 +1,62 @@
+{
+  "browser": "Chrome/159.0.8154.113",
+  "backend": "Metal",
+  "hit": "beacon/red",
+  "harbor": {
+    "instances": 467,
+    "visible": 432,
+    "triangles": 45636,
+    "dropped": 0,
+    "used": 29888,
+    "draws": 35,
+    "uploaded": 0,
+    "cpuArrays": 69005,
+    "gpuInstances": 29888,
+    "shadow": 1179648,
+    "reflection": 655360
+  },
+  "garden": {
+    "instances": 2150,
+    "visible": 2091,
+    "triangles": 156272,
+    "dropped": 0,
+    "used": 137600,
+    "draws": 41,
+    "uploaded": 137600,
+    "cpuArrays": 311026,
+    "gpuInstances": 137600,
+    "shadow": 1179648,
+    "reflection": 655360
+  },
+  "sands": {
+    "instances": 978,
+    "visible": 978,
+    "triangles": 85348,
+    "dropped": 0,
+    "used": 62592,
+    "draws": 25,
+    "uploaded": 62592,
+    "cpuArrays": 142085,
+    "gpuInstances": 62592,
+    "shadow": 1179648,
+    "reflection": 0
+  },
+  "playerBytes": 40099,
+  "range": {
+    "near": {
+      "n": 5054,
+      "shapes": 3081,
+      "cpu": 444894,
+      "gpu": 197184,
+      "seconds": 0
+    },
+    "far": {
+      "n": 1890,
+      "shapes": 1199,
+      "cpu": 169410,
+      "gpu": 76736,
+      "seconds": 0
+    }
+  },
+  "bridgeMs": 75
+}

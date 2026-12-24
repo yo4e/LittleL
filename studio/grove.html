@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little L · 白樺の森の郵便局</title>
+<style>
+*{box-sizing:border-box}
+body{position:fixed;inset:0;background:#183436;color:#fffef5;font:14px/1.55 system-ui,sans-serif;margin:0;user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+body:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#10273260,transparent 22%,transparent 63%,#0a181ebb)}
+header,aside,section,footer,output{position:absolute;z-index:1}
+header{top:23px;left:28px;display:flex;align-items:center;gap:12px;text-shadow:0 2px 8px #143b4070}
+strong{font:bold 28px/1 Georgia;letter-spacing:-1px}
+small{display:block;font:600 9px/1.6 system-ui;letter-spacing:2.65px}
+aside,section,output{padding:14px 18px;background:#10272bdc;backdrop-filter:blur(13px);border:1px solid #ffffff30;border-radius:19px}
+aside{right:25px;top:22px;width:227px;font-size:12px}
+b{font:13px Menlo,monospace;color:#aaf1d2;float:right}
+em{display:block;height:3px;background:#ffffff34;border-radius:5px;margin:5px 0 9px}
+i{display:block;height:100%;background:#aaf1d2;border-radius:5px}
+aside div+div{margin-top:3px}
+footer{left:32px;bottom:30px;text-shadow:0 2px 16px #042326}
+h1{font:500 clamp(26px,3.1vw,46px)/1.4 "YuMincho","Yu Mincho",serif;margin:5px 0 0}
+section{right:25px;bottom:28px;width:322px}
+label{display:flex;align-items:center;gap:10px;font-size:12px}
+input{flex:auto;width:0;accent-color:#aaf1d2;cursor:pointer}
+#distance{font:13px Menlo,monospace;text-align:right;width:60px}
+nav{display:flex;gap:9px;margin-top:12px}
+button{cursor:pointer;background:transparent;border:1px solid #ffffff38;border-radius:22px;color:inherit;font:600 13px system-ui;padding:10px 12px;flex:auto}
+button:last-child{background:#fffcef;color:#183436}
+button:hover{background:#365f59;color:white}
+output{left:50%;top:18%;transform:translateX(-50%);font-size:13px;min-width:min(350px,94%);text-align:center}
+@media(max-width:760px){
+header{left:13px;top:17px;gap:7px}strong{font-size:22px}small{font-size:8px;letter-spacing:1.9px}svg{width:30px}
+aside{right:10px;top:10px;width:184px;padding:10px 12px;font-size:11px}b{font-size:11px}
+footer{left:18px;bottom:145px}section{left:50%;transform:translateX(-50%);width:min(94%,370px);bottom:16px}
+}
+@media(max-height:520px){footer{display:none}section{bottom:4px;padding:7px 13px}aside{top:4px}}
+</style>
+<canvas aria-label="森をドラッグで回転、スクロールで前後移動"></canvas>
+<header><svg viewBox="0 0 44 44" width="42"><path fill="#fdfaea" d="M5 4h10v26l23-6v10L5 42z"/><path fill="#96efcf" d="M29 0c-.9 9.5-2.5 12.5-10 14 7.5 1.9 9.4 5.3 10 14 1.1-9 3.3-12.3 11-14-7.5-1.6-9.8-5.6-11-14"/></svg><div><strong>Little L</strong><small>FIELD STUDY</small></div></header>
+<aside><div>展開ノード <b id="nodes"></b></div><em><i></i></em><div>CPU 配列 <b id="cpu"></b></div><div>GPU 配置 <b id="gpu"></b></div></aside>
+<footer><small>01　 /　 DISTANCE &amp; MEMORY</small><h1>白樺の森の郵便局</h1></footer>
+<section><label>近<input type="range" min="8" max="85" step=".1" aria-label="視点の距離">遠<span id="distance"></span></label>
+<nav><button id="travel">遠ざかる</button><button id="paint">ポストを青く</button></nav></section>
+<output hidden></output>
+<script>
+"use strict";
+/*BUNDLE*/
+</script></html>

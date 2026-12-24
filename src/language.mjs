@@ -33,7 +33,7 @@ function randomUnit(text){
   x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
   return ((x^(x>>>16))>>>0)/4294967296;
 }
-function parse(source){
+export function parse(source){
   if(typeof source!=='string'||source.length>limits.bytes||sizeOf(source)>limits.bytes)bad('入力は64 KiB以内です');
   if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(source))bad('制御文字は使えません');
   const lines=source.replace(/\r\n?/g,'\n').split('\n');

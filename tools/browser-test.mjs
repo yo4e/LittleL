@@ -59,7 +59,7 @@ async function snap(name){
   await after();
   const {data}=await call('Page.captureScreenshot',{format:'png'});
   writeFileSync(join(dest,name+'.png'),Buffer.from(data,'base64'));
-  if(['garden','sands','flight','studio','garden-after','sands-after'].includes(name)){
+  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue'].includes(name)){
     const shot=await call('Page.captureScreenshot',{format:'jpeg',quality:89});
     writeFileSync(join(dest,name+'.jpg'),Buffer.from(shot.data,'base64'));
   }
@@ -169,6 +169,47 @@ try{
   assert.equal(await run('document.querySelector("canvas").getContext("webgl2").getError()'),0);
   const player=await call('Page.captureScreenshot',{format:'png'});
   writeFileSync(join(dest,'player.png'),Buffer.from(player.data,'base64'));
+  await dims(1350,854);
+  await go(pathToFileURL(resolve('dist/grove.html')).href);
+  await wait('typeof recipe!=="undefined"&&!!world.scene');
+  const readRange=()=>run(`(()=>{
+    const g=renderer.gl;
+    g.bindBuffer(g.ARRAY_BUFFER,renderer.buffer);
+    const gpu=g.getBufferParameter(g.ARRAY_BUFFER,g.BUFFER_SIZE);
+    return {n:world.scene.nodes.length,shapes:info.instances,cpu:info.cpuArrays,gpu,seconds};
+  })()`);
+  const travel=async()=>{
+    await run("el('travel').click()");await after();
+  };
+  const bytes=name=>readFileSync(join(dest,name+'.png'));
+  await snap('grove');
+  const near=await readRange();
+  await travel();await snap('grove-far');
+  const far=await readRange();
+  assert.ok(far.n<near.n&&far.cpu<near.cpu&&far.gpu<near.gpu);
+  await travel();await snap('grove-return');
+  assert.deepEqual(await readRange(),near);
+  assert.ok(bytes('grove').equals(bytes('grove-return')));
+  await travel();await run('paint();msg.hidden=true');await after();
+  assert.deepEqual(await readRange(),far);
+  await travel();await snap('grove-blue');
+  assert.ok(!bytes('grove').equals(bytes('grove-blue')));
+  assert.ok(await run("world.scene.nodes.some(n=>n.id==='mail/post/body'&&n.mat[0]==='#297cff')"));
+  await run('paint()');await snap('grove-revert');
+  assert.ok(bytes('grove').equals(bytes('grove-revert')));
+  report.range={near,far};
+  await dims(390,844);
+  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  await call('Page.reload');
+  await wait('typeof recipe!=="undefined"&&typeof reduce!=="undefined"&&!reduce&&!!info');
+  await wait('seconds>0');await snap('grove-mobile');
+  await travel();await wait('!move&&distance===68');
+  assert.equal((await readRange()).gpu,far.gpu);
+  await travel();await wait('!move&&Math.abs(distance-homeLength)<.001');
+  assert.equal((await readRange()).gpu,near.gpu);
+  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  console.log('Grove unload, restore, remote tint and revert OK',report.range);
+  await dims(800,540);
   server=await startLive({source:readFileSync('worlds/harbor.ll','utf8'),html:readFileSync('dist/index.html')});
   // Delay only the first state read and this tab's first write, like a slow connection.
   await call('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
@@ -179,6 +220,7 @@ try{
     };
   })()`});
   await go(server.url);
+  await wait("typeof local!=='undefined'&&local&&typeof window.resumeFetch==='function'");
   assert.ok(await run("!ready&&input.readOnly&&$('file').disabled&&$('save').disabled&&$('apply').disabled"));
   await run('window.resumeFetch()');
   await wait("typeof local!=='undefined'&&local&&connected&&world.revision===0");

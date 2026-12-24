@@ -1,0 +1,30 @@
+{
+  "node": "v22.23.4",
+  "sourceBytes": 11235,
+  "near": {
+    "instances": 3081,
+    "visible": 2729,
+    "triangles": 506288,
+    "dropped": 0,
+    "used": 197184
+  },
+  "far": {
+    "instances": 1199,
+    "visible": 1165,
+    "triangles": 133036,
+    "dropped": 0,
+    "used": 76736
+  },
+  "farMaskMs": {
+    "p50": 0.318,
+    "p95": 0.399
+  },
+  "farRangeMs": {
+    "p50": 0.281,
+    "p95": 0.346
+  },
+  "transitionsMs": {
+    "p50": 6.484,
+    "p95": 7.68
+  }
+}

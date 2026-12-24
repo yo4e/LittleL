@@ -21,8 +21,12 @@ flight.apply(sample.harbor.flight);
 const encode=v=>JSON.stringify(v).replaceAll('<','\\u003c');
 const js='"use strict";\n'+code+'</script><script>\n"use strict";\n'+get('src/pack.mjs').replace(/^export /gm,'')+'\nconst manual='+encode(get('docs/language.md'))+';\nconst presets='+encode(sample)+';\n'+get('studio/app.js');
 const page=get('studio/page.html').replace('/*BUNDLE*/',()=>js)+'\n';
+const recipe=read('worlds/grove.ll','utf8');
+new World(recipe);
+const adapter=get('src/range.mjs').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
+const grove=get('studio/grove.html').replace('/*BUNDLE*/',()=>code+adapter+'\nconst recipe='+encode(recipe)+';\n'+get('studio/grove.js'))+'\n';
 mkdirSync('dist',{recursive:true});
-for(const [path,file] of [['little-l.mjs',engine],['index.html',page],['flight.html',pack(code.trim(),flight.source)]]){
+for(const [path,file] of [['little-l.mjs',engine],['index.html',page],['flight.html',pack(code.trim(),flight.source)],['grove.html',grove]]){
   writeFileSync('dist/'+path,file);
   console.log(path,Buffer.byteLength(file),'B / gzip -9',gzipSync(file,{level:9}).length,'B');
 }
