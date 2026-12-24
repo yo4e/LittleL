@@ -73,12 +73,33 @@ body:after{background:linear-gradient(#10273260,transparent 22%,transparent 59%,
  #tabs a::before,#tabs i{width:6px;height:6px}
 }
 @media(max-width:330px){#tabs a,#tabs button{padding:0 6px;gap:3px}}
+#mode{position:absolute;left:28px;top:81px;z-index:2;display:flex;align-items:center;gap:1px;
+ padding:3px;border-radius:32px;background:#0a212bd9;border:1px solid #ffffff33;color:#f3fffa;
+ backdrop-filter:blur(15px);box-shadow:0 2px 16px #00292728;line-height:1}
+#mode button{background:transparent;border-radius:24px;border:0;padding:0 13px;height:32px;
+ display:inline-flex;justify-content:center;align-items:center;gap:4px;outline-offset:3px;white-space:nowrap;
+ color:inherit;cursor:pointer;font:600 12px/1 system-ui,sans-serif;letter-spacing:.01em}
+#mode button:hover{background:#ffffff20}
+#mode button:focus-visible{outline:2px solid #aaf5dc}
+#mode button[aria-pressed=true]{background:#fffbee;color:#142d33}
+#mode button[data-render=real][aria-pressed=true]{background:#b5f8dc;color:#12332e}
+#mode svg{display:block;width:15px;height:15px;stroke:none;fill:#97efcd}
+#mode [aria-pressed=true] svg{fill:currentColor}
+#mode [aria-busy=true]{cursor:progress}
+#mode span{display:none}
+#mode span:not(:empty){display:block;pointer-events:none;position:absolute;top:calc(100% + 7px);left:0;
+ width:max-content;max-width:185px;font:500 12px/1.45 system-ui;background:#0a212bed;padding:8px 12px;border-radius:13px}
+@media(max-width:430px){
+ #mode button{height:29px;padding:0 10px}
+ #mode svg{width:13px;height:13px}
+}
+@media(max-height:515px){#mode{top:10px;left:12px}}
 /* Language controls shared by the two interactive pages. */
 #lang{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;cursor:pointer;border:0;border-radius:22px;
   color:#f7fffc;background:transparent;font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;letter-spacing:.015em;
   height:36px;min-width:80px;padding:0 10px;z-index:4}
 #lang svg{fill:none;stroke:currentColor;stroke-width:1.7;width:16px;height:16px}
-body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px solid #ffffff30;
+body>#lang{position:absolute;top:81px;left:192px;height:40px;background:#0a212bd4;border:1px solid #ffffff30;
   box-shadow:0 2px 16px #00292722;backdrop-filter:blur(14px);padding:0 13px}
 #lang:hover{background:#345c5b}
 #lang:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
@@ -88,27 +109,66 @@ body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px 
 :lang(en) #tabs button,:lang(en) #tabs a{font-weight:600}
 html[lang=en] footer p{font-weight:500;font-size:14px}
 @media(min-width:621px) and (max-width:1100px){#tabs button,#tabs a{padding:0 11px}}
+
+/* Distance study. */
+#targetsRow b{font-variant-numeric:tabular-nums}
 @media(max-width:1100px){
-  body>#lang{left:22px;top:78px}
+ body>#mode{left:18px;top:78px}
+ body>#lang{left:181px;top:78px}
+}
+@media(max-width:970px) and (min-height:541px){
+ body>#tabs{top:151px}
+ body>output{top:209px}
 }
 @media(max-width:760px){
-  body>#lang{left:13px;top:64px;height:34px}
-  html[lang=en] footer p{max-width:93vw;font-size:12px}
-  html[lang=en] aside:not(#editor){width:179px}
-  html[lang=en] footer{right:12px}
+ body>#mode{left:13px;top:59px}
+ body>#lang{left:13px;top:104px;height:34px}
+ body>#mode button{padding:0 9px;height:29px}
+ html body>aside:not(#editor){width:190px}
+ body>aside b{font-size:11px}
+ body>#mode span:not(:empty){top:144px;left:0}
+ html[lang=en] footer p{max-width:93vw;font-size:12px}
+ html[lang=en] footer{right:12px}
 }
-@media(max-height:540px){body>#lang{left:auto;top:9px;right:13px}aside:not(#editor){top:64px}}
+@media(max-width:390px){
+ html body>aside:not(#editor){width:179px;padding:9px}
+ body>#mode button{padding:0 7px;font-size:11px}
+}
+@media(max-width:350px){
+ body>#mode svg{display:none}
+ body>#mode button{padding:0 6px}
+ body>#mode,body>#lang{left:9px}
+}
+@media(max-height:540px){
+ body>#mode{top:64px;left:11px}
+ body>#lang{left:auto;top:9px;right:13px}
+ body>output{top:130px}
+ body>aside:not(#editor){top:64px}
+ body>#mode span:not(:empty){top:46px}
+}
 @media(max-width:550px) and (max-height:540px){
- body>#lang{top:65px;left:10px;right:auto}
+ body>#lang{top:109px;left:10px;right:auto}
+ body>output{top:145px}
  body>#tabs{left:50%;transform:translateX(-50%)}
+ body>#mode span:not(:empty){top:88px}
 }
+
+/* Studio, including the narrow stage beside the editor. */
+#stage #measure,#stage #toast{z-index:3}
 @container stage (max-width:1020px){
  #menu{right:14px;top:18px}
  #brand{left:15px;top:17px}
  #brand small{display:none}
  #tabs{top:76px}
+ #mode{left:16px;top:78px}
+ #toast{top:134px}
  #measure{top:131px;max-height:calc(100% - 225px)}
  #caption{bottom:91px}
+}
+@container stage (max-width:760px){
+ #mode{left:15px;top:129px}
+ #toast{top:177px}
+ #measure{top:175px;max-height:calc(100% - 255px)}
 }
 @container stage (max-width:620px){
  #menu{top:12px;right:9px;gap:0}
@@ -118,7 +178,9 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
  #menu #lang svg{width:14px;height:14px}
  #tabs{top:65px}
  #caption{bottom:104px}
- #measure{right:9px;top:116px}
+ #measure{right:9px;top:164px}
+ #mode{left:12px;top:118px}
+ #toast{top:163px}
  html[lang=en] #transform,html[lang=en] #balloon{padding:0 10px;font-size:12px}
 }
 @container stage (max-width:406px){
@@ -141,14 +203,23 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
  #files button,#files .file{padding:0 3px}
  #files svg{width:13px}
 }
+@media(max-width:800px){
+ body.edit #mode{top:66px;left:10px}
+ body.edit #toast{top:115px}
+ body.edit #measure{top:110px;max-height:calc(100% - 115px)}
+}
 @media(max-height:515px){
  #menu{top:9px}
  #stage #tabs{top:9px}
- #measure{top:63px;max-height:calc(100% - 135px)}
-}
-@media(max-height:515px) and (max-width:735px){
- #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
- #measure{top:110px;max-height:calc(100% - 180px)}
+ #stage>#mode{top:68px;left:13px}
+ #stage #measure{top:64px;max-height:calc(100% - 134px)}
+ @container stage (max-width:735px){
+  #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
+  #stage>#mode{top:10px;left:11px}
+  #stage>#mode button{padding:0 8px;height:30px}
+  #stage #measure{top:105px;max-height:calc(100% - 173px)}
+  #stage #toast{top:107px}
+ }
 }
 </style>
 <noscript>Little L requires JavaScript and WebGL 2.</noscript>
@@ -160,13 +231,116 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
 <a style="--dot:#cb82cb" href="studio.html?world=garden">Garden</a>
 <a style="--dot:#d69c4d" href="studio.html?world=sands">Clock</a>
 </nav>
-<aside title="Selected CPU arrays and the GPU instance buffer. Excludes shadows, the display and other memory."><div>Nodes <b id="nodes"></b></div><em><i></i></em><div>CPU arrays <b id="cpu"></b></div><div>GPU buffer <b id="gpu"></b></div></aside>
+<aside title="Selected arrays and instance buffer. Other GPU covers additional Real resources. Excludes shadows, reflections, the display and other memory."><div>Nodes <b id="nodes"></b></div><em><i></i></em><div>CPU arrays <b id="cpu"></b></div><div>GPU buffer <b id="gpu"></b></div><div id="targetsRow" hidden>Other GPU <b id="targets"></b></div></aside>
 <footer><small>01　 /　 DISTANCE &amp; MEMORY</small><h1>Birchwood Post Office</h1><p>Move away, paint the mailbox blue, then come back.</p></footer>
 <section><label>Near<input type="range" min="8" max="85" step=".1" aria-label="Camera distance">Far<span id="distance"></span></label>
 <nav aria-label="Change distance and color"><button id="travel">Move away</button><button id="paint">Paint it blue</button></nav></section>
 <output hidden></output>
 <script>
 "use strict";
+// The site and Real exports use the same switch. No scene or camera state lives here.
+// WebGL resources belong to just one active renderer, even after repeated switches.
+function renderModes(canvas,current,install){
+  const root=document.documentElement,embedded=!!window.LittleLReal;
+  const group=document.createElement('div');
+  group.id='mode';
+  group.setAttribute('role','group');
+  group.innerHTML='<button type="button" data-render="classic">Classic</button>'+
+    '<button type="button" data-render="real"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8.5 1Q9 8 16 8.5Q9 9 8.5 16Q8 9 1 8.5Q8 8 8.5 1Z M14 0Q14 3 17 3Q14 3 14 6Q14 3 11 3Q14 3 14 0Z"/></svg>Real</button>'+
+    '<span role="status"></span>';
+  const [classic,real,note]=group.children;
+  canvas.parentElement.append(group);
+  let selected=false,loading=false,lost=false,failed=false,task,serial=0,timer;
+  function labels(){
+    const ja=root.lang==='ja';
+    group.setAttribute('aria-label',ja?'描画エンジン':'Renderer');
+    classic.title=ja?'Classic · 標準描画':'Classic · Original rendering';
+    real.title=ja?'Real · 高精細描画':'Real · Detailed rendering';
+    const msg=lost?['Restoring graphics…','描画の復帰を待っています…']:
+      loading?['Loading Real…','Real を読み込み中…']:
+      failed?['Real unavailable. Using Classic.','Real を使えないため Classic で表示しています。']:null;
+    note.textContent=msg?msg[+ja]:'';
+  }
+  function update(){
+    root.dataset.render=selected?'real':'classic';
+    classic.setAttribute('aria-pressed',!selected);
+    real.setAttribute('aria-pressed',selected);
+    real.setAttribute('aria-busy',loading);
+    classic.disabled=lost;real.disabled=lost||loading;
+    labels();
+    if(embedded||lost)return;
+    function link(href){
+      const u=new URL(href);
+      if(selected||loading)u.searchParams.set('render','real');
+      else u.searchParams.delete('render');
+      return u.href;
+    }
+    for(const a of document.querySelectorAll('#tabs a'))a.href=link(a.href);
+    const url=link(location.href);
+    if(url!==location.href&&/^https?:$/.test(location.protocol))history.replaceState(history.state,'',url);
+  }
+  function load(){
+    if(window.LittleLReal)return Promise.resolve();
+    if(embedded)return Promise.reject(Error('Missing embedded Real renderer'));
+    return task??=new Promise((ok,fail)=>{
+      const s=document.createElement('script');
+      const timeout=setTimeout(()=>done(false),20000);
+      function done(success){
+        s.onload=s.onerror=null;clearTimeout(timeout);s.remove();
+        if(success&&window.LittleLReal)ok();
+        else fail(Error('Failed to load Real renderer'));
+      }
+      s.src='real.js';s.onload=()=>done(true);s.onerror=()=>done(false);
+      document.head.append(s);
+    }).finally(()=>{task=null});
+  }
+  function swap(useReal,restoring=false){
+    const prev=current(),next=new (useReal?window.LittleLReal:Renderer)(canvas);
+    next.lite=prev.lite;
+    if(!restoring)prev.dispose();
+    selected=useReal;install(next);
+  }
+  function fallback(error){
+    console.warn('Little L · Real',error);
+    if(selected)swap(false);
+    loading=false;failed=true;update();
+    clearTimeout(timer);timer=setTimeout(()=>{failed=false;labels()},4500);
+  }
+  async function choose(useReal){
+    const request=++serial;
+    failed=false;loading=useReal&&!selected;update();
+    if(selected===useReal)return;
+    if(useReal){
+      try{await load()}
+      catch(error){if(serial===request)fallback(error);return}
+    }
+    if(request!==serial||lost)return;
+    try{swap(useReal);loading=false;update()}
+    catch(error){fallback(error)}
+  }
+  classic.onclick=()=>choose(false);real.onclick=()=>choose(true);
+  new MutationObserver(labels).observe(root,{attributes:true,attributeFilter:['lang']});
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();lost=true;serial++;update();
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    const resume=selected||loading;
+    lost=false;swap(false,true);choose(resume);
+  });
+  choose(embedded||new URL(location.href).searchParams.get('render')==='real');
+  return {
+    get lost(){return lost},
+    get real(){return selected},
+    get loading(){return loading},
+    render(...args){
+      try{return current().render(...args)}
+      catch(error){
+        if(!selected)throw error;
+        fallback(error);return current().render(...args);
+      }
+    }
+  };
+}
 function languagePreference(){
   const key='little-l.language',url=new URL(location.href);
   const requested=url.searchParams.get('lang');
@@ -250,7 +424,7 @@ function siteLocale(messages) {
   update();
   return api;
 }
-const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","Little L · 白樺の森の郵便局":"Little L · Birchwood Post Office","森をドラッグで回転、スクロールで前後移動":"Drag to orbit the forest. Scroll to zoom.","描画に使う配列と配置バッファの容量。影や画面、端末の総メモリは含みません。":"Selected CPU arrays and the GPU instance buffer. Excludes shadows, the display and other memory.","展開ノード":"Nodes","白樺の森の郵便局":"Birchwood Post Office","遠ざかってから、ポストを青くして戻ってみよう。":"Move away, paint the mailbox blue, then come back.","視点の距離":"Camera distance","近":"Near","遠":"Far","距離と色を変える":"Change distance and color","遠ざかる":"Move away","近くに戻る":"Come closer","ポストを青く":"Paint it blue","ポストを赤く":"Paint it red","色の変更を記録しました。近くに戻ってみてください。":"Color saved. Come closer to see the mailbox."});
+const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","追加領域":"Other GPU","追加の GPU 領域":"Other GPU resources","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","Little L · 白樺の森の郵便局":"Little L · Birchwood Post Office","森をドラッグで回転、スクロールで前後移動":"Drag to orbit the forest. Scroll to zoom.","対象の配列と GPU バッファの公称値です。追加領域は Real の描画用データで、影・反射・画面や端末の総メモリは含みません。":"Selected arrays and instance buffer. Other GPU covers additional Real resources. Excludes shadows, reflections, the display and other memory.","展開ノード":"Nodes","白樺の森の郵便局":"Birchwood Post Office","遠ざかってから、ポストを青くして戻ってみよう。":"Move away, paint the mailbox blue, then come back.","視点の距離":"Camera distance","近":"Near","遠":"Far","距離と色を変える":"Change distance and color","遠ざかる":"Move away","近くに戻る":"Come closer","ポストを青く":"Paint it blue","ポストを赤く":"Paint it red","色の変更を記録しました。近くに戻ってみてください。":"Color saved. Come closer to see the mailbox."});
 </script>
 <script>
 "use strict";
@@ -1053,16 +1227,19 @@ function display(){
   const r=Math.cos(alt)*distance;
   eye=[target[0]+r*Math.sin(yaw),target[1]+Math.sin(alt)*distance,target[2]+r*Math.cos(yaw)];
   const scene=world.at(eye);
-  info=renderer.render(scene,seconds,[...eye,...target]);
+  info=modes.render(scene,seconds,[...eye,...target]);
   const n=scene.nodes.length,num=x=>x.toLocaleString('en-US');
   el('nodes').textContent=num(n)+' / '+num(world.fullCount);
   document.querySelector('i').style.width=100*n/world.fullCount+'%';
+  el('targetsRow').hidden=!info.targets;
+  if(info.targets)el('targets').textContent=num(info.targets)+' B';
   el('cpu').textContent=num(info.cpuArrays)+' B';el('gpu').textContent=num(info.gpuInstances)+' B';
   ui.write(el('travel'),distance>30?'近くに戻る':'遠ざかる');
   el('distance').textContent=distance.toFixed(1)+' m';slider.value=distance;
   dirty=false;
 }
 function frame(ms){
+  if(modes.lost){requestAnimationFrame(frame);return}
   if(move){
     const p=Math.max(0,Math.min(1,(ms-move.t)/1900)),smooth=p*p*(3-2*p);
     position(move.from+(move.to-move.from)*smooth);
@@ -1091,6 +1268,10 @@ canvas.onpointermove=e=>{
   drag=[e.clientX,e.clientY];dirty=true;
 };
 addEventListener('resize',()=>dirty=true);
-try{renderer=new Renderer(canvas);display();requestAnimationFrame(frame)}
+let modes;
+try{
+  renderer=new Renderer(canvas);
+  modes=renderModes(canvas,()=>renderer,next=>{renderer=next;dirty=true});
+  display();requestAnimationFrame(frame)}
 catch(e){ui.write(msg,e.message);msg.hidden=false;throw e}
 </script></html>

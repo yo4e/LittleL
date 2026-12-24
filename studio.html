@@ -143,12 +143,33 @@ body.clean #show{display:flex}
  #tabs a::before,#tabs i{width:6px;height:6px}
 }
 @media(max-width:330px){#tabs a,#tabs button{padding:0 6px;gap:3px}}
+#mode{position:absolute;left:28px;top:81px;z-index:2;display:flex;align-items:center;gap:1px;
+ padding:3px;border-radius:32px;background:#0a212bd9;border:1px solid #ffffff33;color:#f3fffa;
+ backdrop-filter:blur(15px);box-shadow:0 2px 16px #00292728;line-height:1}
+#mode button{background:transparent;border-radius:24px;border:0;padding:0 13px;height:32px;
+ display:inline-flex;justify-content:center;align-items:center;gap:4px;outline-offset:3px;white-space:nowrap;
+ color:inherit;cursor:pointer;font:600 12px/1 system-ui,sans-serif;letter-spacing:.01em}
+#mode button:hover{background:#ffffff20}
+#mode button:focus-visible{outline:2px solid #aaf5dc}
+#mode button[aria-pressed=true]{background:#fffbee;color:#142d33}
+#mode button[data-render=real][aria-pressed=true]{background:#b5f8dc;color:#12332e}
+#mode svg{display:block;width:15px;height:15px;stroke:none;fill:#97efcd}
+#mode [aria-pressed=true] svg{fill:currentColor}
+#mode [aria-busy=true]{cursor:progress}
+#mode span{display:none}
+#mode span:not(:empty){display:block;pointer-events:none;position:absolute;top:calc(100% + 7px);left:0;
+ width:max-content;max-width:185px;font:500 12px/1.45 system-ui;background:#0a212bed;padding:8px 12px;border-radius:13px}
+@media(max-width:430px){
+ #mode button{height:29px;padding:0 10px}
+ #mode svg{width:13px;height:13px}
+}
+@media(max-height:515px){#mode{top:10px;left:12px}}
 /* Language controls shared by the two interactive pages. */
 #lang{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;cursor:pointer;border:0;border-radius:22px;
   color:#f7fffc;background:transparent;font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;letter-spacing:.015em;
   height:36px;min-width:80px;padding:0 10px;z-index:4}
 #lang svg{fill:none;stroke:currentColor;stroke-width:1.7;width:16px;height:16px}
-body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px solid #ffffff30;
+body>#lang{position:absolute;top:81px;left:192px;height:40px;background:#0a212bd4;border:1px solid #ffffff30;
   box-shadow:0 2px 16px #00292722;backdrop-filter:blur(14px);padding:0 13px}
 #lang:hover{background:#345c5b}
 #lang:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
@@ -158,27 +179,66 @@ body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px 
 :lang(en) #tabs button,:lang(en) #tabs a{font-weight:600}
 html[lang=en] footer p{font-weight:500;font-size:14px}
 @media(min-width:621px) and (max-width:1100px){#tabs button,#tabs a{padding:0 11px}}
+
+/* Distance study. */
+#targetsRow b{font-variant-numeric:tabular-nums}
 @media(max-width:1100px){
-  body>#lang{left:22px;top:78px}
+ body>#mode{left:18px;top:78px}
+ body>#lang{left:181px;top:78px}
+}
+@media(max-width:970px) and (min-height:541px){
+ body>#tabs{top:151px}
+ body>output{top:209px}
 }
 @media(max-width:760px){
-  body>#lang{left:13px;top:64px;height:34px}
-  html[lang=en] footer p{max-width:93vw;font-size:12px}
-  html[lang=en] aside:not(#editor){width:179px}
-  html[lang=en] footer{right:12px}
+ body>#mode{left:13px;top:59px}
+ body>#lang{left:13px;top:104px;height:34px}
+ body>#mode button{padding:0 9px;height:29px}
+ html body>aside:not(#editor){width:190px}
+ body>aside b{font-size:11px}
+ body>#mode span:not(:empty){top:144px;left:0}
+ html[lang=en] footer p{max-width:93vw;font-size:12px}
+ html[lang=en] footer{right:12px}
 }
-@media(max-height:540px){body>#lang{left:auto;top:9px;right:13px}aside:not(#editor){top:64px}}
+@media(max-width:390px){
+ html body>aside:not(#editor){width:179px;padding:9px}
+ body>#mode button{padding:0 7px;font-size:11px}
+}
+@media(max-width:350px){
+ body>#mode svg{display:none}
+ body>#mode button{padding:0 6px}
+ body>#mode,body>#lang{left:9px}
+}
+@media(max-height:540px){
+ body>#mode{top:64px;left:11px}
+ body>#lang{left:auto;top:9px;right:13px}
+ body>output{top:130px}
+ body>aside:not(#editor){top:64px}
+ body>#mode span:not(:empty){top:46px}
+}
 @media(max-width:550px) and (max-height:540px){
- body>#lang{top:65px;left:10px;right:auto}
+ body>#lang{top:109px;left:10px;right:auto}
+ body>output{top:145px}
  body>#tabs{left:50%;transform:translateX(-50%)}
+ body>#mode span:not(:empty){top:88px}
 }
+
+/* Studio, including the narrow stage beside the editor. */
+#stage #measure,#stage #toast{z-index:3}
 @container stage (max-width:1020px){
  #menu{right:14px;top:18px}
  #brand{left:15px;top:17px}
  #brand small{display:none}
  #tabs{top:76px}
+ #mode{left:16px;top:78px}
+ #toast{top:134px}
  #measure{top:131px;max-height:calc(100% - 225px)}
  #caption{bottom:91px}
+}
+@container stage (max-width:760px){
+ #mode{left:15px;top:129px}
+ #toast{top:177px}
+ #measure{top:175px;max-height:calc(100% - 255px)}
 }
 @container stage (max-width:620px){
  #menu{top:12px;right:9px;gap:0}
@@ -188,7 +248,9 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
  #menu #lang svg{width:14px;height:14px}
  #tabs{top:65px}
  #caption{bottom:104px}
- #measure{right:9px;top:116px}
+ #measure{right:9px;top:164px}
+ #mode{left:12px;top:118px}
+ #toast{top:163px}
  html[lang=en] #transform,html[lang=en] #balloon{padding:0 10px;font-size:12px}
 }
 @container stage (max-width:406px){
@@ -211,14 +273,23 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
  #files button,#files .file{padding:0 3px}
  #files svg{width:13px}
 }
+@media(max-width:800px){
+ body.edit #mode{top:66px;left:10px}
+ body.edit #toast{top:115px}
+ body.edit #measure{top:110px;max-height:calc(100% - 115px)}
+}
 @media(max-height:515px){
  #menu{top:9px}
  #stage #tabs{top:9px}
- #measure{top:63px;max-height:calc(100% - 135px)}
-}
-@media(max-height:515px) and (max-width:735px){
- #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
- #measure{top:110px;max-height:calc(100% - 180px)}
+ #stage>#mode{top:68px;left:13px}
+ #stage #measure{top:64px;max-height:calc(100% - 134px)}
+ @container stage (max-width:735px){
+  #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
+  #stage>#mode{top:10px;left:11px}
+  #stage>#mode button{padding:0 8px;height:30px}
+  #stage #measure{top:105px;max-height:calc(100% - 173px)}
+  #stage #toast{top:107px}
+ }
 }
 </style>
 <noscript>Little L requires JavaScript and WebGL 2.</noscript>
@@ -243,7 +314,7 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
 <button id="transform" data-icon="spark"><span id="next"></span></button>
 </div>
 <section id="measure" hidden><table id="metrics"></table>
-<p>Sizes cover selected arrays and buffers for objects, shadows and water. They exclude JS objects, the display and driver memory.</p>
+<p>Nominal sizes of selected arrays and buffers. Excludes JS objects, the display and driver memory.</p>
 <button id="quality"></button></section>
 <div id="toast" role="status" hidden></div>
 <button id="show" class="icon glass" data-icon="back" title="Show controls (H)"></button>
@@ -265,6 +336,8 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
 <h2>Little L · Quick guide</h2>
 <h3>Explore the world</h3>
 <p>Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.</p>
+<h3>Compare renderers</h3>
+<p>Compare Classic and Real in the same world. Real loads when you first select it. Pause before switching to compare the same instant. Save HTML in Real to include both renderers.</p>
 <h3>Edit a world</h3>
 <p>Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.</p>
 <pre>little 1
@@ -281,6 +354,109 @@ end</pre>
 <dialog id="transfer"><button class="icon" id="exitCopy" data-icon="back" title="Close"></button><h2>Instructions and world for AI</h2><p>Select and copy the text below.</p><textarea id="manualCopy" readonly style="position:static;width:100%;height:44vh;color:white;white-space:pre-wrap;padding:12px"></textarea></dialog>
 <script>
 "use strict";
+// The site and Real exports use the same switch. No scene or camera state lives here.
+// WebGL resources belong to just one active renderer, even after repeated switches.
+function renderModes(canvas,current,install){
+  const root=document.documentElement,embedded=!!window.LittleLReal;
+  const group=document.createElement('div');
+  group.id='mode';
+  group.setAttribute('role','group');
+  group.innerHTML='<button type="button" data-render="classic">Classic</button>'+
+    '<button type="button" data-render="real"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8.5 1Q9 8 16 8.5Q9 9 8.5 16Q8 9 1 8.5Q8 8 8.5 1Z M14 0Q14 3 17 3Q14 3 14 6Q14 3 11 3Q14 3 14 0Z"/></svg>Real</button>'+
+    '<span role="status"></span>';
+  const [classic,real,note]=group.children;
+  canvas.parentElement.append(group);
+  let selected=false,loading=false,lost=false,failed=false,task,serial=0,timer;
+  function labels(){
+    const ja=root.lang==='ja';
+    group.setAttribute('aria-label',ja?'描画エンジン':'Renderer');
+    classic.title=ja?'Classic · 標準描画':'Classic · Original rendering';
+    real.title=ja?'Real · 高精細描画':'Real · Detailed rendering';
+    const msg=lost?['Restoring graphics…','描画の復帰を待っています…']:
+      loading?['Loading Real…','Real を読み込み中…']:
+      failed?['Real unavailable. Using Classic.','Real を使えないため Classic で表示しています。']:null;
+    note.textContent=msg?msg[+ja]:'';
+  }
+  function update(){
+    root.dataset.render=selected?'real':'classic';
+    classic.setAttribute('aria-pressed',!selected);
+    real.setAttribute('aria-pressed',selected);
+    real.setAttribute('aria-busy',loading);
+    classic.disabled=lost;real.disabled=lost||loading;
+    labels();
+    if(embedded||lost)return;
+    function link(href){
+      const u=new URL(href);
+      if(selected||loading)u.searchParams.set('render','real');
+      else u.searchParams.delete('render');
+      return u.href;
+    }
+    for(const a of document.querySelectorAll('#tabs a'))a.href=link(a.href);
+    const url=link(location.href);
+    if(url!==location.href&&/^https?:$/.test(location.protocol))history.replaceState(history.state,'',url);
+  }
+  function load(){
+    if(window.LittleLReal)return Promise.resolve();
+    if(embedded)return Promise.reject(Error('Missing embedded Real renderer'));
+    return task??=new Promise((ok,fail)=>{
+      const s=document.createElement('script');
+      const timeout=setTimeout(()=>done(false),20000);
+      function done(success){
+        s.onload=s.onerror=null;clearTimeout(timeout);s.remove();
+        if(success&&window.LittleLReal)ok();
+        else fail(Error('Failed to load Real renderer'));
+      }
+      s.src='real.js';s.onload=()=>done(true);s.onerror=()=>done(false);
+      document.head.append(s);
+    }).finally(()=>{task=null});
+  }
+  function swap(useReal,restoring=false){
+    const prev=current(),next=new (useReal?window.LittleLReal:Renderer)(canvas);
+    next.lite=prev.lite;
+    if(!restoring)prev.dispose();
+    selected=useReal;install(next);
+  }
+  function fallback(error){
+    console.warn('Little L · Real',error);
+    if(selected)swap(false);
+    loading=false;failed=true;update();
+    clearTimeout(timer);timer=setTimeout(()=>{failed=false;labels()},4500);
+  }
+  async function choose(useReal){
+    const request=++serial;
+    failed=false;loading=useReal&&!selected;update();
+    if(selected===useReal)return;
+    if(useReal){
+      try{await load()}
+      catch(error){if(serial===request)fallback(error);return}
+    }
+    if(request!==serial||lost)return;
+    try{swap(useReal);loading=false;update()}
+    catch(error){fallback(error)}
+  }
+  classic.onclick=()=>choose(false);real.onclick=()=>choose(true);
+  new MutationObserver(labels).observe(root,{attributes:true,attributeFilter:['lang']});
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();lost=true;serial++;update();
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    const resume=selected||loading;
+    lost=false;swap(false,true);choose(resume);
+  });
+  choose(embedded||new URL(location.href).searchParams.get('render')==='real');
+  return {
+    get lost(){return lost},
+    get real(){return selected},
+    get loading(){return loading},
+    render(...args){
+      try{return current().render(...args)}
+      catch(error){
+        if(!selected)throw error;
+        fallback(error);return current().render(...args);
+      }
+    }
+  };
+}
 function languagePreference(){
   const key='little-l.language',url=new URL(location.href);
   const requested=url.searchParams.get('lang');
@@ -428,7 +604,7 @@ function siteLocale(messages) {
   update();
   return api;
 }
-const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","操作できる3Dの世界":"Interactive 3D world","操作ガイド":"How to play","データ量と描画情報":"Rendering statistics","エディター":"Code editor","コード":"Code","一時停止":"Pause","再生":"Play","視点を戻す":"Reset view","画面を広く使う (H)":"Hide controls (H)","操作を戻す (H)":"Show controls (H)","AIがこの島のために書いた変更を再生":"Replay an AI edit to this island","気球を呼ぶ":"Add balloon","気球を戻す":"Remove balloon","形状と影、水面用の配列・バッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。":"Sizes cover selected arrays and buffers for objects, shadows and water. They exclude JS objects, the display and driver memory.","元に戻す":"Undo","やり直す":"Redo","閉じる":"Close","世界 .ll":"World .ll","差分 JSON":"JSON patch","この形の色":"Color of selected shape","色を反映":"Apply color","選択解除":"Deselect","世界の記述を編集":"Edit world source","再読込":"Reload","反映する":"Apply","開く":"Open","編集用の .ll を保存":"Save editable .ll file","未反映の下書きを保存":"Save draft","再生用HTMLを保存":"Save standalone HTML","AIに渡す":"Copy for AI","Little L · 操作ガイド":"Little L · Quick guide","世界を動き回る":"Explore the world","ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。":"Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.","作例を書き換える":"Edit a world","右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。":"Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.","AIが書いた差分の再生":"Replay an AI edit","灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。":"Choose Island and then Add balloon. An 833-byte patch written by an AI adds a red and cream balloon. Look for the other change on the pier. Only the third post on the right gets a blue cap.","ほかのAIと作る":"Work with an AI","「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。":"Copy for AI puts the language guide and the current world on your clipboard. Paste them into an AI chat and describe your change. Paste its reply into JSON patch and choose Apply. Nothing is sent automatically. Save the source with .ll or export a standalone player with HTML. The player opens at the starting viewpoint. You can save a draft as .ll or .json. Apply it before exporting HTML or copying for AI. Closing the tab discards unsaved changes.","AI用の説明と現在の世界":"Instructions and world for AI","下の内容を選んでコピーしてください。":"Select and copy the text below.","潮待ちの灯台":"Lighthouse Island","夕暮れの船団":"Fleet at Dusk","夕暮れにする":"Set dusk","朝に戻す":"Morning","月を汲む庭":"Sky Garden","目覚めのつぼみ":"Garden at Dawn","夜を明かす":"Daybreak","花を開く":"Open flowers","砂の天文時計":"Desert Clock","水没した星の都":"Sunken City","水の都にする":"Flood the city","砂漠に戻す":"Drain the city","わたしの世界":"My World","標準に戻す（影と水面反射）":"Standard · shadows and reflections","軽量化する（影・水面反射なし）":"Lite · no shadows or reflections","世界の記述":"World source","描画する形":"Shapes drawn","三角形 / 1パス":"Triangles per pass","描画命令 / フレーム":"Draw calls per frame","直近フレームの転送":"Last upload","影":"Shadow map","水面反射":"Water reflection","直近の更新から描画命令":"Edit to draw call","フレーム / 秒":"Frames per second","選択した一つだけの色を変えられます。":"Change the color of this shape alone.","形の内側をダブルクリックしてください。":"Double-click inside a shape to select it.","未反映の入力は下書きとして保存できます。":"You can save these changes as a draft.","現在の世界と同期しています。":"The editor matches the current world.","JSON を貼るか、表示中の例を反映できます。":"Paste JSON or apply this example.","反映は ⌘ / Ctrl + Enter":"Press ⌘/Ctrl + Enter to apply.","未反映の入力を破棄しますか？":"Discard unapplied changes?","保存していない編集は消えます。森の郵便局に移りますか？":"Visit the Post Office? Unsaved edits will be lost.","更新エラー":"Update failed.","別の編集が届きました。入力は保持中。必要部分をコピーして再読込してください。":"Another edit arrived. Your draft is safe. Copy what you need before reloading.","気球と杭の色を戻しました。":"Balloon removed and post color restored.","AIの差分を再生しました。桟橋の右側3本目にも注目。":"AI edit applied. Check the third post on the right of the pier.","作例の元の景色に戻りました。":"Original scene restored.","ファイルが大きすぎます":"This file is too large.","読み込み済み。内容を確認して反映してください。":"File loaded. Review the contents and choose Apply.","説明書と反映済みの世界をコピーしました。AIに貼り、依頼を追記してください。":"Guide and world copied. Paste into your AI chat and add a request.","最初の世界を読み込んでいます…":"Loading the first world…","描画の復帰を待っています…":"Waiting for graphics to recover…","描画を再開しました":"Rendering resumed."});
+const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","追加領域":"Other GPU","追加の GPU 領域":"Other GPU resources","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","描画を切り替える":"Compare renderers","Classic と Real で、同じ世界を見比べられます。Real は初めて選んだときに読み込みます。一時停止して切り替えると、同じ瞬間で比べられます。Real で HTML を保存すると両方が入ります。":"Compare Classic and Real in the same world. Real loads when you first select it. Pause before switching to compare the same instant. Save HTML in Real to include both renderers.","Real の読み込みが終わってから保存してください。":"Wait until Real has loaded before exporting.","操作できる3Dの世界":"Interactive 3D world","操作ガイド":"How to play","データ量と描画情報":"Rendering statistics","エディター":"Code editor","コード":"Code","一時停止":"Pause","再生":"Play","視点を戻す":"Reset view","画面を広く使う (H)":"Hide controls (H)","操作を戻す (H)":"Show controls (H)","AIがこの島のために書いた変更を再生":"Replay an AI edit to this island","気球を呼ぶ":"Add balloon","気球を戻す":"Remove balloon","主な配列とバッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。":"Nominal sizes of selected arrays and buffers. Excludes JS objects, the display and driver memory.","元に戻す":"Undo","やり直す":"Redo","閉じる":"Close","世界 .ll":"World .ll","差分 JSON":"JSON patch","この形の色":"Color of selected shape","色を反映":"Apply color","選択解除":"Deselect","世界の記述を編集":"Edit world source","再読込":"Reload","反映する":"Apply","開く":"Open","編集用の .ll を保存":"Save editable .ll file","未反映の下書きを保存":"Save draft","再生用HTMLを保存":"Save standalone HTML","AIに渡す":"Copy for AI","Little L · 操作ガイド":"Little L · Quick guide","世界を動き回る":"Explore the world","ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。":"Drag to orbit. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Move with WASD and go up or down with E or Q. Press H to hide the controls. Double-click a shape to change its color.","作例を書き換える":"Edit a world","右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。":"Try the buttons at the bottom right to replay a saved edit. Or open Code, change a color or a number, and choose Apply. You can also press ⌘/Ctrl + Enter. Here is a complete world you can paste into the editor.","AIが書いた差分の再生":"Replay an AI edit","灯台の島の「気球を呼ぶ」では、AIが実際に書いた833 Bのファイルを使います。赤とクリーム色の気球が浮かび、桟橋の右側3本目の杭の先だけが水色になります。ほかの杭の色も見比べてください。":"Choose Island and then Add balloon. An 833-byte patch written by an AI adds a red and cream balloon. Look for the other change on the pier. Only the third post on the right gets a blue cap.","ほかのAIと作る":"Work with an AI","「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。「.ll」で編集用の記述を、「HTML」で現在の一場面を再生できる単体ファイルを保存します。未反映の入力がある間は、下書きを .ll または .json で保存できます。反映すると HTML の保存や AI へのコピーが使えます。HTMLは初期視点から始まります。変更はタブを閉じると消えます。":"Copy for AI puts the language guide and the current world on your clipboard. Paste them into an AI chat and describe your change. Paste its reply into JSON patch and choose Apply. Nothing is sent automatically. Save the source with .ll or export a standalone player with HTML. The player opens at the starting viewpoint. You can save a draft as .ll or .json. Apply it before exporting HTML or copying for AI. Closing the tab discards unsaved changes.","AI用の説明と現在の世界":"Instructions and world for AI","下の内容を選んでコピーしてください。":"Select and copy the text below.","潮待ちの灯台":"Lighthouse Island","夕暮れの船団":"Fleet at Dusk","夕暮れにする":"Set dusk","朝に戻す":"Morning","月を汲む庭":"Sky Garden","目覚めのつぼみ":"Garden at Dawn","夜を明かす":"Daybreak","花を開く":"Open flowers","砂の天文時計":"Desert Clock","水没した星の都":"Sunken City","水の都にする":"Flood the city","砂漠に戻す":"Drain the city","わたしの世界":"My World","標準に戻す（影と水面反射）":"Standard · shadows and reflections","軽量化する（影・水面反射なし）":"Lite · no shadows or reflections","世界の記述":"World source","描画する形":"Shapes drawn","三角形 / 1パス":"Triangles per pass","描画命令 / フレーム":"Draw calls per frame","直近フレームの転送":"Last upload","影":"Shadow map","水面反射":"Water reflection","直近の更新から描画命令":"Edit to draw call","フレーム / 秒":"Frames per second","選択した一つだけの色を変えられます。":"Change the color of this shape alone.","形の内側をダブルクリックしてください。":"Double-click inside a shape to select it.","未反映の入力は下書きとして保存できます。":"You can save these changes as a draft.","現在の世界と同期しています。":"The editor matches the current world.","JSON を貼るか、表示中の例を反映できます。":"Paste JSON or apply this example.","反映は ⌘ / Ctrl + Enter":"Press ⌘/Ctrl + Enter to apply.","未反映の入力を破棄しますか？":"Discard unapplied changes?","保存していない編集は消えます。森の郵便局に移りますか？":"Visit the Post Office? Unsaved edits will be lost.","更新エラー":"Update failed.","別の編集が届きました。入力は保持中。必要部分をコピーして再読込してください。":"Another edit arrived. Your draft is safe. Copy what you need before reloading.","気球と杭の色を戻しました。":"Balloon removed and post color restored.","AIの差分を再生しました。桟橋の右側3本目にも注目。":"AI edit applied. Check the third post on the right of the pier.","作例の元の景色に戻りました。":"Original scene restored.","ファイルが大きすぎます":"This file is too large.","読み込み済み。内容を確認して反映してください。":"File loaded. Review the contents and choose Apply.","説明書と反映済みの世界をコピーしました。AIに貼り、依頼を追記してください。":"Guide and world copied. Paste into your AI chat and add a request.","最初の世界を読み込んでいます…":"Loading the first world…","描画の復帰を待っています…":"Waiting for graphics to recover…","描画を再開しました":"Rendering resumed."});
 </script>
 <script id="littleCore">
 "use strict";
@@ -1231,20 +1407,26 @@ function languagePreference(){
     buttons[1].onclick=home;
     buttons[2].onclick=()=>{renderer.lite=!renderer.lite;play();dirty=true};
     function resize(){
-      const s=Math.min(devicePixelRatio,2,Math.sqrt(2100000/(innerWidth*innerHeight)));
+      const s=Math.min(devicePixelRatio,2,Math.sqrt((modes?.real?1800000:2100000)/(innerWidth*innerHeight)));
       canvas.width=Math.round(innerWidth*s);canvas.height=Math.round(innerHeight*s);
       dirty=true;
     }
     function frame(now){
+      if(modes?.lost){requestAnimationFrame(frame);return}
       if(dirty||running&&scene.animated&&now-last>=31){
         if(last&&running)time+=Math.min(.1,(now-last)*.001);
-        renderer.render(scene,time,view);dirty=false;last=now;
+        (modes||renderer).render(scene,time,view);dirty=false;last=now;
       }
       requestAnimationFrame(frame);
     }
     addEventListener('resize',resize);
-    canvas.onwebglcontextlost=e=>e.preventDefault();
-    canvas.onwebglcontextrestored=()=>{renderer=new Renderer(canvas);dirty=true};
+    const modes=typeof renderModes==='function'
+      ?renderModes(canvas,()=>renderer,next=>{renderer=next;resize();play()})
+      :null;
+    if(!modes){
+      canvas.onwebglcontextlost=e=>e.preventDefault();
+      canvas.onwebglcontextrestored=()=>{renderer=new Renderer(canvas);dirty=true;play()};
+    }
     resize();home();play();requestAnimationFrame(frame);
   }catch(e){note.textContent=english&&e.message.includes('WebGL 2 対応')?'Open this page in a browser that supports WebGL 2.':e.message}
 }
@@ -1254,10 +1436,11 @@ function pack(core,source){
   const html=`<!doctype html><html lang="${ui.english?"en":"ja"}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little L · World</title>
-<style>nav{display:flex;flex-wrap:wrap;max-width:calc(100% - 48px)}#lang{color:#aaf1d2}@media(max-width:430px){nav button{padding:10px 8px;font-size:12px}}body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}</style>
+<style>nav{display:flex;flex-wrap:wrap;max-width:calc(100% - 48px)}#lang{color:#aaf1d2}@media(max-width:430px){nav button{padding:10px 8px;font-size:12px}}body{margin:0;background:#11252d;color:white;overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}nav,p{position:fixed;bottom:18px;right:18px}p{bottom:64px}nav{padding:5px;background:#102e3aca;border-radius:32px}button{font:13px system-ui;color:white;border:0;background:none;padding:10px 14px;cursor:pointer}button:hover{background:#fff2;border-radius:32px}${modes.real ? "#mode{position:absolute;left:28px;top:81px;z-index:2;display:flex;align-items:center;gap:1px;\n padding:3px;border-radius:32px;background:#0a212bd9;border:1px solid #ffffff33;color:#f3fffa;\n backdrop-filter:blur(15px);box-shadow:0 2px 16px #00292728;line-height:1}\n#mode button{background:transparent;border-radius:24px;border:0;padding:0 13px;height:32px;\n display:inline-flex;justify-content:center;align-items:center;gap:4px;outline-offset:3px;white-space:nowrap;\n color:inherit;cursor:pointer;font:600 12px/1 system-ui,sans-serif;letter-spacing:.01em}\n#mode button:hover{background:#ffffff20}\n#mode button:focus-visible{outline:2px solid #aaf5dc}\n#mode button[aria-pressed=true]{background:#fffbee;color:#142d33}\n#mode button[data-render=real][aria-pressed=true]{background:#b5f8dc;color:#12332e}\n#mode svg{display:block;width:15px;height:15px;stroke:none;fill:#97efcd}\n#mode [aria-pressed=true] svg{fill:currentColor}\n#mode [aria-busy=true]{cursor:progress}\n#mode span{display:none}\n#mode span:not(:empty){display:block;pointer-events:none;position:absolute;top:calc(100% + 7px);left:0;\n width:max-content;max-width:185px;font:500 12px/1.45 system-ui;background:#0a212bed;padding:8px 12px;border-radius:13px}\n@media(max-width:430px){\n #mode button{height:29px;padding:0 10px}\n #mode svg{width:13px;height:13px}\n}\n@media(max-height:515px){#mode{top:10px;left:12px}}\nbody>#mode{top:18px;left:18px}" : ""}</style>
 <canvas></canvas><p></p><nav><button></button><button>Reset view</button><button>Lite</button><button id="lang" lang="ja">日本語</button></nav>
 <script>"use strict";
 ${core}
+${modes.real ? renderModes.toString()+"\n"+window.LittleLRealSource : ""}
 (${player.toString()})(${data});
 `;
   return html+'<'+'/script></html>\n';
@@ -1388,7 +1571,7 @@ function selectPart(id){
 canvas.ondblclick=e=>{
   const rect=canvas.getBoundingClientRect();
   const x=Math.floor((e.clientX-rect.left)*canvas.width/rect.width),y=canvas.height-1-Math.floor((e.clientY-rect.top)*canvas.height/rect.height);
-  selectPart(renderer.render(world.scene,clock,view,[x,y]));redraw=true;
+  selectPart(modes.render(world.scene,clock,view,[x,y]));redraw=true;
   if(chosen){
     document.body.classList.remove('clean');openEditor(true);
     status('選択した一つだけの色を変えられます。');
@@ -1427,6 +1610,7 @@ function metric(){
     ['描画命令 / フレーム',info.draws],['CPU 配列',num(info.cpuArrays)+' B'],['GPU 配置',num(info.gpuInstances)+' B'],['直近フレームの転送',num(info.uploaded)+' B'],
     ['影',num(info.shadow)+' B'],['水面反射',num(info.reflection)+' B'],['直近の更新から描画命令',latency.toFixed(1)+' ms'],
     ['フレーム / 秒',playing&&world.scene.animated?fps.toFixed(1):'—']];
+  if(info.targets)rows.splice(9,0,['追加の GPU 領域',num(info.targets)+' B']);
   $('metrics').innerHTML=rows.map(([a,b])=>'<tr><td>'+ui.text(a)+'</td><td>'+b+'</td></tr>').join('');
 }
 function scroll(){
@@ -1579,6 +1763,7 @@ $('file').onchange=async e=>{
 $('save').onclick=()=>download(false);
 $('share').onclick=()=>download(true);
 function download(html){
+  if(html&&modes.loading)return status('Real の読み込みが終わってから保存してください。');
   const link=document.createElement('a');
   const ext=html?'.html':dirty&&tab?'.json':'.ll';
   const text=dirty?input.value:world.source;
@@ -1603,7 +1788,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
+let modes;
 function tick(now){
+  if(modes.lost){requestAnimationFrame(tick);return}
   const dt=last?clamp((now-last)*.001,0,.1):0;
   const motion=playing&&world.scene.animated;
   if(!redraw&&!keys.size&&(!motion||now-last<31)){requestAnimationFrame(tick);return}
@@ -1614,10 +1801,10 @@ function tick(now){
   }
   if(playing)clock+=dt;
   const W=canvas.clientWidth,H=canvas.clientHeight;
-  const d=Math.min(devicePixelRatio||1,2,Math.sqrt((renderer.lite?620000:2100000)/(W*H)));
+  const d=Math.min(devicePixelRatio||1,2,Math.sqrt((renderer.lite?620000:modes.real?1800000:2100000)/(W*H)));
   const w=Math.round(W*d),h=Math.round(H*d);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  info=renderer.render(world.scene,clock,view);
+  info=modes.render(world.scene,clock,view);
   if(mark){latency=performance.now()-mark;mark=0}
   frames++;if(now-second>750){fps=1000*frames/(now-second);frames=0;second=now}
   if(redraw||now-lastStats>520){metric();lastStats=now}
@@ -1633,8 +1820,7 @@ function begin(){
     home();controls();label();loadText();
     if(local){$('barLive').textContent='SYNC';status('最初の世界を読み込んでいます…');poll()}
     new ResizeObserver(()=>{redraw=true}).observe(canvas);
-    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('描画の復帰を待っています…',true)});
-    canvas.addEventListener('webglcontextrestored',()=>{renderer=new Renderer(canvas);redraw=true;toast('描画を再開しました')});
+    modes=renderModes(canvas,()=>renderer,next=>{renderer=next;redraw=true;controls()});
     requestAnimationFrame(tick);
   }catch(e){toast(e.message,true);console.error(e)}
 }
