@@ -59,7 +59,7 @@ async function snap(name){
   await after();
   const {data}=await call('Page.captureScreenshot',{format:'png'});
   writeFileSync(join(dest,name+'.png'),Buffer.from(data,'base64'));
-  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue'].includes(name)){
+  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue','grove-en','flight-en','grove-ja','flight-ja'].includes(name)){
     const shot=await call('Page.captureScreenshot',{format:'jpeg',quality:89});
     writeFileSync(join(dest,name+'.jpg'),Buffer.from(shot.data,'base64'));
   }
@@ -84,6 +84,20 @@ try{
       assert.ok(readFileSync('.tmp/pages/'+file,'utf8').includes(license));
     }
     await go(pathToFileURL(resolve('.tmp/pages/index.html')).href);
+    const switchLanguage=async lang=>{
+      await run("document.getElementById('lang').click()");
+      await after();
+      assert.equal(await run('document.documentElement.lang'),lang);
+    };
+    assert.equal(await run('document.documentElement.lang'),'en');
+    assert.equal(await run("el('paint').textContent"),'Paint it blue');
+    await snap('grove-en');
+    await switchLanguage('ja');
+    assert.equal(await run("document.querySelector('h1').textContent"),'白樺の森の郵便局');
+    assert.ok(await run("Array.from(document.querySelectorAll('#tabs>a')).every(a=>a.href.includes('lang=ja'))"));
+    await snap('grove-ja');await checkNav();
+    const jpIsland=await run("document.querySelector('#tabs>a:nth-child(2)').href");
+    await switchLanguage('en');
     const links=await run("Array.from(document.querySelectorAll('#tabs>a'),a=>a.href)");
     assert.equal(links.length,4);
     assert.equal(await run("document.querySelector('.source').href"),"https://github.com/yo4e/LittleL");
@@ -91,38 +105,82 @@ try{
     for(const id of ['travel','paint','travel']){
       await run("document.getElementById('"+id+"').click()");
       await after();
-      if(id==='paint')assert.ok(await run("info.gpuInstances")<nearGPU);
+      if(id==='paint'){
+        assert.ok(await run("info.gpuInstances")<nearGPU);
+        await switchLanguage('ja');
+        assert.ok(await run("blue&&distance>60&&el('paint').textContent==='ポストを赤く'"));
+        await switchLanguage('en');
+      }
     }
     assert.ok(await run("world.scene.nodes.some(n=>n.id==='mail/post/body'&&n.mat[0]==='#297cff')"));
     assert.equal(await run('info.gpuInstances'),nearGPU);
     async function checkNav(){
-      for(const width of [320,390,768,1024]){
-        await dims(width,844);await after();
-        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*')).every(t=>{
+      for(const [width,height] of [[320,640],[390,844],[667,375],[768,1024],[844,390],[1024,768],[1350,854]]){
+        await dims(width,height);await after();
+        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*,#lang')).every(t=>{
           const r=t.getBoundingClientRect();
           return r.left>=0&&r.right<=innerWidth&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a,button')===t;
-        })`),'Pages navigation at '+width);
+        })`),'Pages navigation at '+width+'×'+height);
       }
       await dims(1350,854);
     }
     await checkNav();
+    await call('Page.navigate',{url:jpIsland});
+    await wait('typeof active!=="undefined"&&active==="harbor"&&!!info');
+    assert.equal(await run("$('flight').textContent"),'気球を呼ぶ');
+    await checkNav();
+    await switchLanguage('en');
+    await click('codeButton');
+    await run("Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})");
+    await click('ai');
+    assert.ok(await run("window.copied.includes('Little L 1 language reference')&&window.copied.includes('Current state')"));
+    await switchLanguage('ja');await click('ai');
+    assert.ok(await run("window.copied.includes('言語リファレンス')&&window.copied.includes('現在の状態')"));
+    await switchLanguage('en');
+    await run("input.value+='\\norb broken #ff8822 1 0 1';input.oninput()");
+    await click('apply');
+    assert.ok(await run("$('status').textContent.includes('Invalid dimensions.')&&dirty"));
+    await switchLanguage('ja');
+    assert.ok(await run("$('status').textContent.includes('寸法が不正です')&&dirty"));
+    await switchLanguage('en');
+    await run("input.value=backup;input.oninput()");
+    await click('close');
+    await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
     for(const [i,name] of [[1,'harbor'],[2,'garden'],[3,'sands']]){
       await call('Page.navigate',{url:links[i]});
       await wait('typeof active!=="undefined"&&active==="'+name+'"&&!!info');
       if(i===1){
         await checkNav();
         await click('balloon');await after();assert.ok(await run('flying'));
+        await run("$('toast').hidden=true");await snap('flight-en');
+        assert.equal(await run("world.scene.bytes"),5125);
+        await switchLanguage('ja');
+        assert.ok(await run("flying&&$('flight').textContent==='気球を戻す'"));
+        await snap('flight-ja');
+        await switchLanguage('en');
+        assert.ok(await run("flying&&$('flight').textContent==='Remove balloon'"));
       }
       await click('transform');await after();assert.ok(await run('alternate'));
       await click('codeButton');
       await run("input.value+='\\n// preview';input.oninput()");
+      const state=()=>run("JSON.stringify([world.snapshot(),input.value,view,tab,chosen,dirty,past,future])");
+      const before=await state();
+      await switchLanguage('ja');assert.equal(await state(),before);
+      await switchLanguage('en');assert.equal(await state(),before);
       await click('apply');await after();
       assert.ok(await run("world.source.endsWith('// preview')"));
       assert.equal(await run('renderer.gl.getError()'),0);
     }
     await call('Page.navigate',{url:'about:blank'});
     await wait('location.href==="about:blank"');
-    console.log('Pages preview, navigation and edits OK');
+    await call('Page.navigate',{url:pathToFileURL(resolve('.tmp/pages/flight.html')).href});
+    await wait("document.title==='Little L · World'&&document.querySelector('button').textContent==='Play'");
+    await run("document.getElementById('lang').click()");
+    assert.equal(await run("document.querySelector('button').textContent"),'再生');
+    await run("document.getElementById('lang').click()");
+    assert.equal(await run("document.querySelector('button').textContent"),'Play');
+    await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
+    console.log('Pages preview, bilingual controls, drafts, AI text, playback and edits OK');
   }
   await go(pathToFileURL(resolve('dist/index.html')).href);
   report.backend=await run(`(()=>{

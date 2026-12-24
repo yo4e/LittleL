@@ -1,38 +1,34 @@
 # Little L
 
-**AI がリアルタイムで世界を創造するための、極小の汎用描画エンジンと記述言語を作れるか。**
+[Open the demo](https://yo4e.github.io/LittleL/?lang=en) · [日本語で読む](#日本語)
 
-Word に小さな l を一文字足すと World になる。小さな規則から世界を組み立て、見ている間に、その世界の一部を書き換える実験です。
+Little L is a language for describing animated 3D worlds and a renderer that brings them to life. Together they fit in a [32,158-byte JavaScript module](dist/little-l.mjs).
 
-**[ブラウザで体験する](https://yo4e.github.io/LittleL/)**　·　[灯台の島](https://yo4e.github.io/LittleL/studio.html)　·　[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden)　·　[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands)
+**This island fits in [4,473 bytes of text](worlds/harbor.ll).**
 
-最初は[白樺の森の郵便局](https://yo4e.github.io/LittleL/)で、「遠ざかる」→「ポストを青く」→「近くに戻る」を試してみてください。ほかの3つの世界では「コード」を開くと、その場で景色を書き換えられます。WebGL 2 対応ブラウザで動きます。
+We asked an AI to make two changes while the scene was running. Its [833-byte JSON patch](worlds/balloon.json) added a striped hot air balloon and painted the cap of one post on the pier light blue. The scene below takes **5,125 bytes** to describe.
 
-![灯台の左上に AI が追加した気球。右手の桟橋の杭は一本だけ水色](docs/images/flight.jpg)
+**[Try it on Lighthouse Island](https://yo4e.github.io/LittleL/studio.html?lang=en)** · [Birchwood Post Office](https://yo4e.github.io/LittleL/?lang=en) · [Sky Garden](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=en) · [Desert Clock](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=en)
 
-## 触ってみる
+![A striped balloon floats to the left of the lighthouse. One post on the right side of the pier has a light blue cap.](docs/images/flight-en.jpg)
 
-[オンラインのスタジオ](https://yo4e.github.io/LittleL/studio.html) はインストール不要です。編集は手元のブラウザだけに反映されます。作例のボタンは保存済みの変更を再生します。サイトから AI サービスへ自動送信することはありません。
+**Word + l = World.** Can an AI use a few simple rules to build a place, then change one detail while you’re looking around?
 
-オフラインで使う場合は [スタジオの HTML](dist/index.html) をダウンロードしてください。単体で動きます。
+## Try the studio
 
-- **灯台の島**で「気球を呼ぶ」を押してみてください。AI が書いた [833 B の変更](worlds/balloon.json) を再生します。気球のかご、縦縞、ロープ、それから桟橋の右側で3本目だけ水色になった杭を探してみてください。続けて「夕暮れにする」を押すと、沖に船団が現れます。
-- **空中庭園**で「夜を明かす」を押すと、花が閉じて空を鳥が渡ります。
-- **砂漠の時計**で「水の都にする」を押すと、水が満ち、天文時計が食を迎えます。
-- ドラッグで周回、ホイールで前後、Shift＋ドラッグで平行移動。WASD と Q・E でも移動できます。ダブルクリックで形を一つ選び、色を変えてください。
-- 「コード」で記述や差分を確認し、変更後に「反映する」。「.ll」で編集用の記述を、「HTML」で一つの世界を持ち運べる再生ファイルを保存します。未反映の入力は下書きとして .ll または .json に保存できます。タブを閉じると変更は消えます。
+Open the [studio](https://yo4e.github.io/LittleL/studio.html?lang=en) in a browser with WebGL 2. The buttons replay saved edits. Everything runs in your tab, and the site never sends your work to an AI service.
 
-気球つきの島だけを持ち出すには [flight.html](dist/flight.html) を保存してください。開くとすぐに動き出します。
+The site opens in English on your first visit. Select **日本語** or **English** to switch languages without losing your edits. The browser remembers your choice when local storage is available.
 
-## 離れている間に、ポストの色を変える
+- **Lighthouse Island** — Select **Add balloon**. Look for the ropes and basket, then count three posts along the right side of the pier. Select **Set dusk** to see a fleet appear offshore.
+- **[Sky Garden](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=en)** — Choose **Daybreak**. The flowers close and birds cross the sky.
+- **[Desert Clock](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=en)** — Choose **Flood the city**. Water fills the desert and an eclipse appears on the astronomical clock.
 
-別の実験 [白樺の森の郵便局](dist/grove.html) を開いて、「遠ざかる」→「ポストを青く」→「近くに戻る」と押してみてください。ポストが描画データから消えている間にも、色の変更を記録できます。右上の数字は距離で変わります。[測定結果と仕組み](docs/distance.md) に、残した情報と解放した領域をまとめました。
+Drag to orbit, scroll or pinch to zoom, and Shift-drag to pan. Use WASD to move around and Q/E to move down and up. Double-click a shape to change its color.
 
-![白樺の森と小さな郵便局](docs/images/grove.jpg)
+## Write a world in eight lines
 
-## AI と一緒に作る
-
-「コード」→「AIに渡す」で言語仕様と現在の世界をコピーできます。希望する変更を添えて手元の AI に渡し、返ってきた JSON を「差分 JSON」へ貼り付けて反映します。ローカルで使える AI やプログラムから自動更新するには [ライブ編集](docs/live.md) を参照してください。どのモデルを使うかは外部で選べます。エンジン内には自然言語を解釈するモデルを含みません。
+Open **Code**, replace the text in the `.ll` tab with this example, and select **Apply**.
 
 ```text
 little 1
@@ -45,17 +41,44 @@ end
 edit towers[2]/star tint #00d9ff
 ```
 
-上の例は、水面に柱を12本立て、上で光の粒を上下させ、3本目だけを青くする世界です。動きの周期は固定IDとseedで決まります。
+Twelve columns rise from the water. Each ball bobs at its own pace, with a period of two to five seconds determined by the seed and its ID. The last line turns the third ball blue. Change `[2]` to `[5]` and watch the color jump to the sixth. [Language reference](docs/language.en.md)
 
-## 何ができたか
+Save your work before closing the tab. **.ll** saves the editable world and **HTML** exports a single file you can open in a browser. You can also save unapplied drafts as `.ll` or `.json`.
 
-描画エンジンと言語を合わせたモジュールは **32,158 B**（gzip 13,212 B）。気球の島を再生する単体 HTML は **41,176 B**、編集画面と三つの世界を含むスタジオは **98,212 B** です。いずれも MIT のライセンス表示を含みます。ブラウザと WebGL 2 は端末側に必要です。実行時には、たとえば標準の影と水面反射のバッファだけで計 1,835,008 B を使います。
+## Invite an AI to edit
 
-別々の AI セッションが空中庭園と砂漠の時計を作り、もう一つのセッションが動作中の灯台の島へ気球を追加しました。1回の試験で、気球の指示を用意してから応答を受け取るまで約47秒、応答を送って画面側の反映を確認するまで199 msでした。待ち時間には起動やファイルの受け渡しも含みます。[実験記録と画像](docs/evaluation.md) に、変更した部品の照合、速度、再現性と限界をまとめました。
+1. On the island, open **Code** and choose **Copy for AI** to copy the language reference and the current world.
+2. Paste them into an AI of your choice and add a request. Try “Paint the cap of the second post on the left side of the pier yellow. Leave everything else as it is.”
+3. Review the reply, paste it into **JSON patch**, and select **Apply**. A patch for an outdated revision is rejected. Copy the latest world and try again.
 
-## 開発用
+Little L has no built-in AI model. For automated edits from a local program or model, see [live editing](docs/live.md).
 
-Node.js 22 を使用。依存パッケージはありません。
+## Repaint a mailbox after it disappears
+
+At the **[Birchwood Post Office](https://yo4e.github.io/LittleL/?lang=en)**, choose **Move away**. Once the view settles, select **Paint it blue**, then **Come closer**. The mailbox reappears in the same spot with just its body painted blue.
+
+![A red mailbox and a delivery bicycle outside a small post office among birch trees](docs/images/grove-en.jpg)
+
+Watch the counters in the upper right. This demo drops distant details from the expanded scene but keeps their descriptions and edits. On your return, it rebuilds the mailbox and applies the new color to `mail/post/body`. The studio’s regular `near` rule skips drawing distant parts and retains the allocated arrays. [How the demo works and what the counters measure](docs/distance.md)
+
+## How small is Little L?
+
+Each offline file includes the MIT license. Download any HTML file and open it on its own. The offline studio and post office have Japanese controls. The online demos also include site navigation and a language switcher.
+
+| Offline file | Bytes | Contents |
+|---|---:|---|
+| [little-l.mjs](dist/little-l.mjs) | 32,158 | Language and renderer, 13,212 B with gzip |
+| [flight.html](dist/flight.html) | 41,176 | Lighthouse Island with the balloon |
+| [grove.html](dist/grove.html) | 52,633 | Post office and distance controls |
+| [index.html](dist/index.html) | 98,212 | Studio with three editable worlds |
+
+The renderer builds surfaces from five basic shapes. The language allows 65,536 bytes of UTF-8 text and 8,192 expanded nodes per world. Each edit revalidates the whole world. The default shadow and water reflection buffers alone need **1,835,008 B** when both are active. Total memory use and peak usage during edits remain unmeasured.
+
+Separate AI sessions wrote Sky Garden and Desert Clock. A third edited the running island. In one trial, the balloon request took about **47 seconds** to get a reply. Sending that reply and detecting the update in the browser took another **199 ms**. The timings include startup and file handoffs. [Experiment notes, screenshots and limitations](docs/evaluation.md)
+
+## Development
+
+Use Node.js 22. No packages to install.
 
 ```sh
 node tools/build.mjs
@@ -64,29 +87,139 @@ node tools/bench.mjs
 node tools/live.mjs worlds/harbor.ll
 ```
 
-単独で配れる HTML を生成するには `node tools/export.mjs worlds/harbor.ll my-world.html` を実行します。既存ファイルは上書きしません。任意のブラウザ試験は Chrome を用意し、`node tools/browser-test.mjs --timing --native` で実行できます。`--native` を外すとソフトウェア描画を指定します。実行ファイルのパスは `CHROME_BIN` で指定できます。
+Export one world with `node tools/export.mjs worlds/harbor.ll my-world.html`. The exporter refuses to overwrite existing files. To run the optional Chrome tests, use `node tools/browser-test.mjs --timing --native`. Omit `--native` for software rendering. Set `CHROME_BIN` to specify a Chrome executable.
 
-| 入口 | 内容 |
+The offline build reads `src/`, `studio/`, `docs/language.md`, `worlds/` and `LICENSE`. The language is experimental. Run the examples and regression tests after grammar changes.
+
+| Resources | What you’ll find |
 |---|---|
+| [Language reference](docs/language.en.md) | Shapes, transforms, materials, repetition, motion, individual edits and versioned patches |
+| [Examples](worlds/) | Editable `.ll` worlds and `.json` patches |
+| [Source](src/) · [Module](dist/little-l.mjs) | Parsing, expansion, transforms, WebGL 2 and GLSL. The module exports `World`, `compile`, `limits` and `Renderer`. |
+| [Architecture](docs/architecture.md) · [Live editing](docs/live.md) | Embedding the renderer and sending updates from another program |
+| [Distance](docs/distance.md) · [Evaluation](docs/evaluation.md) | Rebuilding distant objects, AI trials, timings and memory accounting |
+| [Demo site](docs/pages.md) | Build, test and update GitHub Pages |
+| [Research questions](docs/context.md) | Connections to 4der and Petite Tomatoes and how the projects measure size |
+| [Literature](docs/literature.md) · [Related systems](docs/systems.md) | Earlier work, comparisons with other engines and languages, and small experiments |
+
+The research notes and developer guides are in Japanese.
+
+## License
+
+[MIT License](LICENSE) · Copyright (c) 2026 Yoshie Yamada
+
+Keep the copyright and license notice when redistributing Little L or its bundled examples. The module, bundled HTML files and HTML exported by the studio or CLI include the full license. You choose the terms for your own original worlds. An editable `.ll` file contains only the world description.
+
+---
+
+## 日本語
+
+[体験サイトを開く](https://yo4e.github.io/LittleL/?lang=ja) · [English](#little-l)
+
+Little L は、動く 3D 世界を記述する言語と、その世界を描くエンジンです。両方を合わせて [32,158 バイトの JavaScript モジュール](dist/little-l.mjs)に収まります。
+
+**この島は、[4,473バイトの文章](worlds/harbor.ll)でできています。**
+
+そこに、AI が書いた [833 B の差分](worlds/balloon.json)を反映しました。空には縦縞の気球が浮かび、桟橋の杭は一本だけ、てっぺんが水色に。下の景色を描くための文章は、これで **5,125 B** です。
+
+**[灯台の島で試す](https://yo4e.github.io/LittleL/studio.html?lang=ja)**　·　[白樺の森の郵便局](https://yo4e.github.io/LittleL/?lang=ja)　·　[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=ja)　·　[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=ja)
+
+![灯台の左上に浮かぶ縦縞の気球。桟橋の右側に並ぶ杭は一本だけ先が水色](docs/images/flight-ja.jpg)
+
+**Word に小さな l を一文字足すと World になる。** AI は、わずかな規則から世界を組み立て、私たちがそこを歩き回っている間に、狙ったところだけを書き換えられるでしょうか。
+
+### スタジオで遊ぶ
+
+WebGL 2 対応のブラウザで[スタジオ](https://yo4e.github.io/LittleL/studio.html?lang=ja)を開けば、すぐに試せます。作例のボタンは保存済みの変更を再生します。編集は手元のブラウザにだけ反映され、サイトから AI サービスに自動で送信されることはありません。
+
+体験サイトの初期表示は英語です。この日本語版のリンクからは日本語で開きます。画面上の「日本語」または「English」で、編集途中でも表示を切り替えられます。ブラウザのローカルストレージが使えるときは、次回も選んだ言語で開きます。
+
+- **灯台の島**で「気球を呼ぶ」を押して、気球のかごとロープ、それから桟橋の右側で3本目の杭を探してみてください。「夕暮れにする」を押すと、沖に船団が現れます。
+- **[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=ja)**で「夜を明かす」と、花が閉じて鳥が空を渡ります。
+- **[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=ja)**で「水の都にする」を押すと、砂漠に水が満ち、天文時計が食を迎えます。
+
+ドラッグで周回、ホイールかピンチでズーム、Shift＋ドラッグで平行移動。WASD で前後左右に、Q・E で上下に移動できます。形をダブルクリックすると、その一つだけ色を変えられます。
+
+### 8行で世界を書く
+
+「コード」を開き、「世界 .ll」の中身を次の8行に置き換えて「反映する」を押してください。
+
+```text
+little 1
+view 4 3 8 0 1 0
+water 0 #267588
+ring towers 12 2
+  rod column #eed9a3 .2 .12 2
+  orb star #ffbe42 .28 .28 .28 at 0 2 0 bob .15 2~5
+end
+edit towers[2]/star tint #00d9ff
+```
+
+水面に12本の柱が輪になって立ち、てっぺんの玉がそれぞれの速さで上下します。周期は2〜5秒の範囲で、乱数の種と個々の ID から決まります。最後の行は3本目の玉だけを青くする指示です。`[2]` を `[5]` に変えると、青が6本目に移ります。[言語仕様を読む](docs/language.md)
+
+タブを閉じると編集内容は消えます。「.ll」で編集用の文章を、「HTML」で一つの世界をそのまま再生できるファイルを保存できます。反映前の入力も `.ll` や `.json` の下書きとして残せます。
+
+### AI と一緒に作る
+
+1. 灯台の島で「コード」→「AIに渡す」を押すと、言語仕様と現在の世界をコピーできます。
+2. 好きな AI に貼り付けて、たとえば「桟橋の左側、2本目の杭の先だけを黄色にして。ほかはそのままで」と頼んでみてください。
+3. 返ってきた JSON を確認し、「差分 JSON」に貼り付けて「反映する」を押します。古い版への変更は受け付けないので、途中で世界が変わったときは新しい状態をコピーし直してください。
+
+Little L に自然言語を解釈するモデルは入っていません。ローカルの AI やプログラムから自動で書き換える手順は[ライブ編集](docs/live.md)にまとめました。
+
+### 見えなくなったポストを青くする
+
+**[白樺の森の郵便局](https://yo4e.github.io/LittleL/?lang=ja)**で「遠ざかる」を押し、景色が落ち着いたら「ポストを青く」→「近くに戻る」と進んでください。同じ場所に、胴体だけが青くなったポストが現れます。
+
+![白樺に囲まれた郵便局の前に、赤いポストと配達用の自転車](docs/images/grove-ja.jpg)
+
+右上の数字にも注目してください。森の実験では、遠くの部品を描画用のデータから外しても、元の文章と変更の指示を残します。近づくとポストを組み立て直し、同じ `mail/post/body` に新しい色を塗ります。スタジオの通常の `near` は遠くの部品の描画を省き、確保した配列は保持します。[遠近の仕組みと測定結果](docs/distance.md)
+
+### どこまで小さくできたか
+
+各ファイルのサイズは MIT ライセンスの全文を含むオフライン版の値です。HTML は一つずつダウンロードして、そのままブラウザで開けます。オフライン版のスタジオと郵便局の操作画面は日本語です。体験サイトにはページ間の移動と言語切り替えの機能が加わります。
+
+| オフライン版 | バイト数 | 内容 |
+|---|---:|---|
+| [little-l.mjs](dist/little-l.mjs) | 32,158 | 記述言語と描画エンジン。gzip で 13,212 B |
+| [flight.html](dist/flight.html) | 41,176 | 気球が浮かぶ灯台の島 |
+| [grove.html](dist/grove.html) | 52,633 | 森の郵便局と遠近の操作画面 |
+| [index.html](dist/index.html) | 98,212 | 三つの世界を編集できるスタジオ |
+
+描画には5種類の基本形を使います。一つの世界は UTF-8 で 65,536 B、展開後は 8,192 ノードが上限です。小さな変更でも世界全体を検証します。実行時には、標準設定で影と水面反射の両方を使うと、そのバッファだけで **1,835,008 B** が必要です。端末の総メモリ消費や更新時のピークは未計測です。
+
+空中庭園と砂漠の時計は別々の AI セッションが書きました。もう一つのセッションで、動いている灯台の島に気球を追加しました。試験1回の記録では、依頼を用意してから応答を受け取るまで**約47秒**、その応答を送ってブラウザで反映を確認するまで **199 ms**。起動やファイルの受け渡しを含む値です。[実験記録と画像、検証の限界](docs/evaluation.md)
+
+### 開発する
+
+Node.js 22 を使用します。依存パッケージはありません。
+
+```sh
+node tools/build.mjs
+node --test tests/*.test.mjs
+node tools/bench.mjs
+node tools/live.mjs worlds/harbor.ll
+```
+
+単体で配れる HTML を作るには `node tools/export.mjs worlds/harbor.ll my-world.html` を実行します。既存ファイルは上書きしません。任意のブラウザ試験には Chrome を用意し、`node tools/browser-test.mjs --timing --native` を実行します。`--native` を外すとソフトウェア描画になります。実行ファイルのパスは `CHROME_BIN` で指定できます。
+
+オフライン版は `src/`、`studio/`、`docs/language.md`、`worlds/`、`LICENSE` から生成します。試作段階のため、文法の変更時は作例と回帰試験を実行してください。
+
+| 資料 | 内容 |
+|---|---|
+| [言語仕様](docs/language.md) | 形、座標、材質、反復、動き、個別の変更、版付き差分 |
+| [作例](worlds/) | 編集用の `.ll` と変更用の `.json` |
+| [ソース](src/)・[配布モジュール](dist/little-l.mjs) | 解析・展開、姿勢計算、WebGL 2、GLSL。公開する機能は `World`、`compile`、`limits`、`Renderer` |
+| [組み込みと構成](docs/architecture.md)・[ライブ編集](docs/live.md) | 最小の使用例、処理の流れ、外部プログラムから変更する手順 |
+| [遠近と再生成](docs/distance.md)・[実験記録](docs/evaluation.md) | 遠方の部品の破棄と復元、AI の応答、速度とメモリの測定 |
 | [体験サイト](docs/pages.md) | GitHub Pages 版の生成、動作確認、更新方法 |
-| [言語仕様](docs/language.md) | 形、座標、材質、反復、時間、個別の例外、版付き差分 |
-| [組み込みと構成](docs/architecture.md) | 最小の使用例、処理の流れと計測対象 |
-| [ライブ編集](docs/live.md) | ローカルの描画中に外部プログラムから変更する手順 |
-| [遠近と再生成](docs/distance.md) | 追加モジュールで遠方の部品を破棄して復元する試験 |
-| [実験記録](docs/evaluation.md) | 3場面の比較、AI の応答、計測値と限界 |
-| [作例](worlds/) | 同じ描画器で動く .ll と変更用 .json |
-| [描画器](src/) | 解析・展開、姿勢計算、WebGL 2、GLSL |
-| [配布用モジュール](dist/little-l.mjs) | World、compile、limits、Renderer を export |
-| [研究課題](docs/context.md) | 4der の世界観、Petite Tomatoes と共通する部分、別々に測る項目 |
-| [論文調査](docs/literature.md) | 生成言語・対話編集・描画の先行研究 |
-| [既存システム](docs/systems.md) | 既存のエンジンや言語との比較と小実験 |
+| [研究課題](docs/context.md) | 4der の構想、Petite Tomatoes と共通する部分、別々に測る項目 |
+| [論文調査](docs/literature.md)・[既存システム](docs/systems.md) | 先行研究、ほかのエンジンや言語との比較と小実験 |
 
-配布物は `src/`、`studio/`、`docs/language.md`、`worlds/`、`LICENSE` から生成します。試作段階のため、文法の変更時は必ず作例と回帰試験を実行してください。
+### ライセンス
 
-## ライセンス
-
-Little L は [MIT License](LICENSE) で公開しています。Copyright (c) 2026 Yoshie Yamada
+[MIT License](LICENSE) · Copyright (c) 2026 Yoshie Yamada
 
 Little L のコードや同梱の作例を再配布するときは、著作権表示とライセンス文を残してください。配布モジュールと各 HTML、スタジオや CLI で書き出した単体 HTML には、エンジンのライセンス全文が入ります。
 
-自分で書いた世界の利用条件は自分で決められます。編集用の `.ll` ファイルにはエンジンもライセンス文も自動で追加しません。
+自分で書いた世界の利用条件は自分で決められます。編集用の `.ll` ファイルには世界の記述だけが入ります。

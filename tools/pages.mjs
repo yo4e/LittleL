@@ -1,5 +1,6 @@
 // Static Pages edition. Keep the measured offline files and the live CLI separate.
 import './build.mjs';
+import {bilingual,bilingualPlayer} from './translate.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -90,15 +91,15 @@ const opening='<nav id="tabs" class="glass" aria-label="作例">';
 studio=inject(studio,opening,opening+forest);
 studio=inject(studio,'let renderer,world=new World(presets.harbor.src)',`const requested=new URL(location.href).searchParams.get('world');
 let renderer,world=new World(presets[['garden','sands'].includes(requested)?requested:'harbor'].src)`);
-studio=inject(studio,"  $('balloon').hidden=active!=='harbor';",`  if(active&&location.protocol==='https:')history.replaceState(null,'',active==='harbor'?'studio.html':'studio.html?world='+active);
+studio=inject(studio,"  $('balloon').hidden=active!=='harbor';",`  if(active)ui.syncURL(active);
   $('balloon').hidden=active!=='harbor';`);
 studio=inject(studio,"function begin(){",`document.querySelector('#tabs a').onclick=e=>{
   if((dirty||!active)&&!confirm('保存していない編集は消えます。森の郵便局に移りますか？'))e.preventDefault();
 };
 function begin(){`);
-write('index.html',grove);
-write('studio.html',studio);
-write('flight.html',readFileSync('dist/flight.html','utf8'));
+write('index.html',bilingual(grove,'grove'));
+write('studio.html',bilingualPlayer(bilingual(studio,'studio'),true));
+write('flight.html',bilingualPlayer(readFileSync('dist/flight.html','utf8'),false));
 write('mark.svg',logo);
 write('LICENSE',readFileSync('LICENSE','utf8'));
 write('.nojekyll','');

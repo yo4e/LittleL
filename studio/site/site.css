@@ -1,0 +1,77 @@
+/* Language controls shared by the two interactive pages. */
+#lang{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;cursor:pointer;border:0;border-radius:22px;
+  color:#f7fffc;background:transparent;font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;letter-spacing:.015em;
+  height:36px;min-width:80px;padding:0 10px;z-index:4}
+#lang svg{fill:none;stroke:currentColor;stroke-width:1.7;width:16px;height:16px}
+body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px solid #ffffff30;
+  box-shadow:0 2px 16px #00292722;backdrop-filter:blur(14px);padding:0 13px}
+#lang:hover{background:#345c5b}
+#lang:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
+:lang(en)>h1,html[lang=en] h1{font:normal clamp(30px,3.7vw,54px)/1.22 Georgia,serif;letter-spacing:-.031em}
+:lang(en) #measure{width:min(309px,94%)}
+:lang(en) #files button,:lang(en) #files .file{gap:5px;white-space:nowrap}
+:lang(en) #tabs button,:lang(en) #tabs a{font-weight:600}
+html[lang=en] footer p{font-weight:500;font-size:14px}
+@media(min-width:621px) and (max-width:1100px){#tabs button,#tabs a{padding:0 11px}}
+@media(max-width:1100px){
+  body>#lang{left:22px;top:78px}
+}
+@media(max-width:760px){
+  body>#lang{left:13px;top:64px;height:34px}
+  html[lang=en] footer p{max-width:93vw;font-size:12px}
+  html[lang=en] aside:not(#editor){width:179px}
+  html[lang=en] footer{right:12px}
+}
+@media(max-height:540px){body>#lang{left:auto;top:9px;right:13px}aside:not(#editor){top:64px}}
+@media(max-width:550px) and (max-height:540px){
+ body>#lang{top:65px;left:10px;right:auto}
+ body>#tabs{left:50%;transform:translateX(-50%)}
+}
+@container stage (max-width:1020px){
+ #menu{right:14px;top:18px}
+ #brand{left:15px;top:17px}
+ #brand small{display:none}
+ #tabs{top:76px}
+ #measure{top:131px;max-height:calc(100% - 225px)}
+ #caption{bottom:91px}
+}
+@container stage (max-width:620px){
+ #menu{top:12px;right:9px;gap:0}
+ #brand{top:17px;left:12px}
+ #menu .sep{margin:0 1px}
+ #menu #lang{padding:0 7px;min-width:0;height:34px}
+ #menu #lang svg{width:14px;height:14px}
+ #tabs{top:65px}
+ #caption{bottom:104px}
+ #measure{right:9px;top:116px}
+ html[lang=en] #transform,html[lang=en] #balloon{padding:0 10px;font-size:12px}
+}
+@container stage (max-width:406px){
+ #menu #lang svg{display:none}
+ #tabs button,#tabs a{font-size:11px;padding:0 8px;gap:4px}
+ #tabs a::before,#tabs i{width:6px;height:6px}
+ #tools{left:9px;right:9px}
+ html[lang=en] #transform svg,html[lang=en] #balloon svg{display:none}
+}
+@container stage (max-width:350px){
+ #brand svg{display:none}
+ #menu #lang{font-size:11px}
+ #menu .icon,#codeButton{width:30px}
+ #tabs a,#tabs button{padding:0 5px;font-size:11px}
+ #tools{gap:4px}
+ #tools button.icon{width:27px}
+ #caption{bottom:118px}
+}
+@media(max-width:370px){
+ #files button,#files .file{padding:0 3px}
+ #files svg{width:13px}
+}
+@media(max-height:515px){
+ #menu{top:9px}
+ #stage #tabs{top:9px}
+ #measure{top:63px;max-height:calc(100% - 135px)}
+}
+@media(max-height:515px) and (max-width:735px){
+ #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
+ #measure{top:110px;max-height:calc(100% - 180px)}
+}

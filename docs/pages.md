@@ -8,6 +8,14 @@
 
 各 HTML に [MIT ライセンス](../LICENSE) の全文を含め、配信ルートにも [LICENSE](https://yo4e.github.io/LittleL/LICENSE) を置きます。すべてのページは静的です。AI モデルやサーバー側の保存機能は含みません。`AIに渡す` は説明書と世界をコピーする操作です。ローカルで外部プログラムから更新する場合は [ライブ編集](live.md) を参照してください。
 
+## 表示言語
+
+初回は英語で開きます。画面上の「日本語」または「English」で切り替えると、編集中の下書きや視点、元に戻す履歴を保ったまま、操作ガイドや「AIに渡す」の説明も切り替わります。`.ll` の内容は変わりません。表示言語はブラウザのローカルストレージが使える場合に保存します。
+
+[日本語で開く](https://yo4e.github.io/LittleL/?lang=ja)には `?lang=ja`、[英語で開く](https://yo4e.github.io/LittleL/?lang=en)には `?lang=en` を付けます。URL の指定は保存済みの選択より優先され、次回の設定にもなります。[空中庭園の日本語版](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=ja)のように、世界の指定とも併用できます。
+
+公開用 HTML の生成時に [表示言語の処理](../tools/translate.mjs)を組み込みます。[画面の翻訳とスタイル](../studio/site/)、[英語のエラーメッセージ](../studio/errors-en.js)、[英語の言語リファレンス](language.en.md) はこのときに読み込みます。計測用の `dist/` には追加しません。
+
 ## 生成と確認
 
 Node.js 22 を使います。
