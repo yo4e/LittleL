@@ -19,6 +19,9 @@ export const grove={
   '色の変更を記録しました。近くに戻ってみてください。':'Color saved. Come closer to see the mailbox.'
 };
 export const studio={
+  '島の造形':'Island model','通常':'Original','精密':'Detailed',
+  '島の造形を比べる':'Compare island models',
+  '灯台の島では「通常」と「精密」で建物や船の造形を切り替えられます。気球、昼と夕暮れ、視点はそのままです。モデルの変更は「元に戻す」で戻せます。編集中の下書きがあるときは切り替えを止め、独自の世界ではボタンを隠します。':'On Lighthouse Island, switch between Original and Detailed to compare buildings and boats. The balloon, time of day and camera stay in place. Undo also restores your previous model. The switch is disabled while you have a draft and hidden for custom worlds.',
   '描画を切り替える':'Compare renderers',
   'Classic と Real で、同じ世界を見比べられます。Real は初めて選んだときに読み込みます。一時停止して切り替えると、同じ瞬間で比べられます。Real で HTML を保存すると両方が入ります。':'Compare Classic and Real in the same world. Real loads when you first select it. Pause before switching to compare the same instant. Save HTML in Real to include both renderers.',
   'Real の読み込みが終わってから保存してください。':'Wait until Real has loaded before exporting.',

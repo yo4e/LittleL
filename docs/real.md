@@ -43,10 +43,14 @@ One local run of `node tools/browser-test.mjs --native --pages --timing` in head
 
 | Scene | Mode | Median ms | Instance buffers | Shadow | Reflection | Other GPU targets and noise |
 |---|---|---:|---:|---:|---:|---:|
-| Island | Classic | 2.6 | 29,888 | 1,179,648 | 655,360 | 0 |
-| Island | Real | 7.0 | 35,212 | 7,077,888 | 4,419,576 | 13,396,212 |
-| Forest | Classic | 8.1 | 197,184 | 1,179,648 | 0 | 0 |
-| Forest | Real | 12.6 | 248,748 | 7,077,888 | 0 | 8,976,636 |
+| Island · Original | Classic | 2.7 | 29,888 | 1,179,648 | 655,360 | 0 |
+| Island · Detailed | Classic | 2.7 | 97,984 | 1,179,648 | 655,360 | 0 |
+| Island · Original | Real | 7.4 | 35,212 | 7,077,888 | 4,419,576 | 13,396,212 |
+| Island · Detailed | Real | 9.0 | 107,564 | 7,077,888 | 4,419,576 | 13,396,212 |
+| Forest | Classic | 8.0 | 197,184 | 1,179,648 | 0 | 0 |
+| Forest | Real | 12.2 | 248,748 | 7,077,888 | 0 | 8,976,636 |
+
+[Original](../worlds/harbor.ll) and [Detailed](../worlds/harbor-detailed.ll) use the same daytime camera, seed and lighting. Source text grows from 4,473 B to 8,935 B. At the starting view, the renderer reports 467 and 1,525 instances respectively. The sum of both JS files plus the detailed source is 100,754 B before compression. The public studio also includes the UI and other worlds.
 
 Depth uses the nominal component size (three bytes for D24). Drivers may pad these values. The table excludes driver and browser allocations, the canvas framebuffer, JS objects and other process memory. The studio caps pixel count at 1.8 million for Real and 2.1 million for Classic. The test resolution fits under both caps. Do not infer a frame rate for other devices from this run.
 
@@ -76,5 +80,7 @@ Real は写真の再現を目指す試作です。間接光は近似で、周囲
 ### 測定条件
 
 上の表は `node tools/pages.mjs` の後、`node tools/browser-test.mjs --native --pages --timing` を実行した1回分です。Chrome 159 のヘッドレス描画、Metal、1,350 × 854 ピクセルで、描画と1ピクセルの同期読み戻しを計測しました。最初の3回を除いた15回の中央値です。シェーダーの初期化、表示までの遅延、切り替え時のピーク、他端末の速度は分かりません。
+
+同じ昼の視点で、通常版から精密版へ切り替えると、世界の記述は 4,473 B から 8,935 B に、描画器が報告するインスタンス数は 467 から 1,525 に増えました。言語と両方の描画器に精密版の記述だけを足すと非圧縮で 100,754 B です。公開スタジオにはさらに操作画面や他の作例が入ります。
 
 容量の上限は配布する JavaScript 2本の非圧縮合計 **320,000 B** です。現状は **91,819 B** です。HTML、操作画面、作例、実行時メモリは別枠です。表の GPU 容量は最後のフレームの公称値で、D24 は1画素3 Bとして数えます。ドライバーのパディング、画面用のバッファ、JavaScript オブジェクトなどは含みません。

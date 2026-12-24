@@ -1,6 +1,6 @@
 # Little L
 
-[Open the demo](https://yo4e.github.io/LittleL/?lang=en) · [日本語で読む](#日本語)
+[Open the demo](https://yo4e.github.io/LittleL/?lang=en) · [Compare the island models](https://yo4e.github.io/LittleL/studio.html?lang=en&model=detailed&render=real&view=pier) · [日本語で読む](#日本語)
 
 Little L is a language for describing animated 3D worlds. The language and its Classic renderer fit in a [32,158-byte JavaScript module](dist/little-l.mjs). An optional second renderer, **Real**, adds surface relief, foliage, underwater views and light scattering effects.
 
@@ -14,11 +14,15 @@ We asked an AI to make two changes while the scene was running. Its [833-byte JS
 
 **Word + l = World.** Can an AI use a few simple rules to build a place, then change one detail while you’re looking around?
 
-## One world, two renderers
+## Two models, two renderers
 
-[Open the island in Real](https://yo4e.github.io/LittleL/studio.html?lang=en&render=real), pause, then switch between **Classic** and **Real**. Zoom in on the planks and look through the water beside the rocks. The camera, edits and animation time stay in place. This is the original **4,473 B** island before the balloon arrived.
+[Stand on the pier](https://yo4e.github.io/LittleL/studio.html?lang=en&model=detailed&render=real&view=pier) and pause. Switch between **Original** and **Detailed** to see how another 4,462 bytes change the island. Look for the curved sails, rows of roof tiles and a lifebuoy hanging from the last post. Then switch between **Classic** and **Real** to compare the wood grain and the water around the rocks. Both switches keep the camera and animation time.
 
-![Lighthouse Island in Real with wood grain, sea foam, translucent shallows and procedural foliage](docs/images/harbor-real-en.jpg)
+| [Original · 4,473 B](https://yo4e.github.io/LittleL/studio.html?lang=en&render=real) | [Detailed · 8,935 B](https://yo4e.github.io/LittleL/studio.html?lang=en&model=detailed&render=real) |
+|---|---|
+| ![Original island in Real with two simple cottages and sailboats](docs/images/harbor-real-en.jpg) | ![Detailed island in Real with shutters, a lighthouse gallery, sailboat cabins and a stone stairway up from the pier](docs/images/harbor-detailed-en.jpg) |
+
+Both views use Real. The [detailed model](worlds/harbor-detailed.ll) uses the same language and accepts the same balloon and dusk edits as the [original](worlds/harbor.ll). Open **Code** to edit either one. Switching models replaces the source and supports **Undo**. The switch locks while you have a draft and disappears for custom worlds.
 
 The studio loads [real.js](dist/real.js) only when requested. Both renderers and the language together take **91,819 B** uncompressed. The editor, examples and runtime memory are separate. Save **HTML** in Real to get both renderers in one offline file. Save in Classic for a smaller Classic player. [Rendering and measurement notes](docs/real.md)
 
@@ -137,11 +141,15 @@ Little L は、動く 3D 世界を記述する言語です。言語と標準の�
 
 **Word に小さな l を一文字足すと World になる。** AI は、わずかな規則から世界を組み立て、私たちがそこを歩き回っている間に、狙ったところだけを書き換えられるでしょうか。
 
-### 一つの世界を二通りに描く
+### 造形も描画も、二通りずつ
 
-[灯台の島を Real で開き](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real)、一時停止してから **Classic** と **Real** を切り替えてみてください。視点、編集内容、アニメーションの時刻がそのままなので、桟橋の板の木目や、岩の周りの水の透明感を見比べられます。下は気球を呼ぶ前の **4,473 B** の島です。
+[桟橋の前で一時停止して](https://yo4e.github.io/LittleL/studio.html?lang=ja&model=detailed&render=real&view=pier)、**通常** と **精密** を切り替えてみてください。世界の記述を 4,462 B 増やすと、ヨットの帆がふくらみ、屋根に瓦が並び、手前の杭に浮き輪が掛かります。次に **Classic** と **Real** を切り替えると、桟橋の板の木目や、岩の周りの水の透明感を見比べられます。どちらを切り替えても視点とアニメーションの時刻を保ちます。
 
-![Real で描いた灯台の島。木目のある桟橋に波が寄せ、岩の周りには泡と浅瀬が見える](docs/images/harbor-real-ja.jpg)
+| [通常 · 4,473 B](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real) | [精密 · 8,935 B](https://yo4e.github.io/LittleL/studio.html?lang=ja&model=detailed&render=real) |
+|---|---|
+| ![通常の島。二軒の家とヨットが見える](docs/images/harbor-real-ja.jpg) | ![精密な島。窓の鎧戸、灯台の回廊、船室、桟橋から続く石段が見える](docs/images/harbor-detailed-ja.jpg) |
+
+両方とも Real で描いた島です。[精密版](worlds/harbor-detailed.ll)は[通常版](worlds/harbor.ll)と同じ文法で書かれ、気球と夕暮れの差分も共通です。「コード」でどちらも編集できます。造形の切り替えは世界の文章を書き換える操作で、「元に戻す」が使えます。下書きがある間は切り替えが無効になり、独自の世界にはボタンが出ません。
 
 [real.js](dist/real.js) は Real を選んだときに読み込みます。言語と両方の描画エンジンを合わせて非圧縮 **91,819 B**。エディター、作例、実行時のメモリは別です。「HTML」で保存すると、Real では両方の描画エンジンが入った単体ファイル、Classic では小さな Classic 専用プレイヤーができます。[描画の仕組みと測定条件](docs/real.md#日本語)
 

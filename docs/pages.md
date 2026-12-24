@@ -8,6 +8,14 @@
 
 各 HTML に [MIT ライセンス](../LICENSE) の全文を含め、配信ルートにも [LICENSE](https://yo4e.github.io/LittleL/LICENSE) を置きます。すべてのページは静的です。AI モデルやサーバー側の保存機能は含みません。`AIに渡す` は説明書と世界をコピーする操作です。ローカルで外部プログラムから更新する場合は [ライブ編集](live.md) を参照してください。
 
+## 島の造形
+
+[精密版を桟橋から見る](https://yo4e.github.io/LittleL/studio.html?lang=ja&model=detailed&render=real&view=pier)ときは `model=detailed` と `view=pier` を使います。家のボタンで島全体を見渡せます。どちらの指定も省くと通常版の全景から始まります。`render=real` は描画の指定で、造形とは独立しています。
+
+[通常版](../worlds/harbor.ll)は 4,473 B、[精密版](../worlds/harbor-detailed.ll)は 8,935 B です。どちらも昼と夕暮れ、気球の有無を保ったまま切り替えられます。造形を変えると編集履歴に一件追加されます。下書きのある間は切り替えを無効にし、独自の変更を反映した世界では切り替えを隠します。
+
+比較機能は公開スタジオのみに含めます。保存する `.ll` や HTML には、そのとき選んだ島だけが入ります。`dist/index.html` でも精密版の `.ll` を個別に開けます。
+
 ## 描画エンジン
 
 初回は Classic で開きます。Real を押すか、[灯台の島の比較用リンク](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real)のように `render=real` を指定したときだけ `real.js` を読み込みます。一時停止中は同じ瞬間を比較できます。[描画の仕組みと測定条件](real.md#日本語)も参照してください。

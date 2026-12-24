@@ -1,0 +1,60 @@
+/* Island geometry is independent of the Classic / Real renderer. */
+#models{display:flex;align-items:center;gap:1px;left:188px;top:81px;width:157px;
+ padding:3px;border-radius:32px;background:#0a212bd9;border:var(--border);color:#f3fffa;
+ backdrop-filter:blur(15px);box-shadow:0 2px 16px #00292728}
+#models[hidden],body.clean #models{display:none}
+#models button{flex:1 0 auto;gap:5px;padding:0 6px;height:32px;font:600 12px/1 system-ui,sans-serif;letter-spacing:.01em}
+#models button:focus-visible{outline:2px solid #aaf5dc;outline-offset:3px}
+#models button[aria-pressed=true]{background:#fffbee;color:#142d33}
+#models button[data-model=detailed][aria-pressed=true]{background:#ffe0af;color:#382914}
+#models [data-model=detailed]::before{content:"";width:14px;height:14px;background:#ffd99c;
+ clip-path:polygon(0 27%,50% 3%,100% 27%,50% 52%,0 27%,0 47%,50% 71%,100% 47%,100% 36%,50% 60%,0 36%,0 68%,50% 93%,100% 68%,100% 57%,50% 81%,0 57%)}
+#models [data-model=detailed][aria-pressed=true]::before{background:currentColor}
+@container stage (width > 1020px) and (width < 1200px){
+ #stage:has(#models:not([hidden])) #toast{top:131px}
+}
+@container stage (max-width:1020px){
+ #models{left:16px;top:126px;width:149px}
+ #stage:has(#models:not([hidden])) #mode span:not(:empty){top:95px}
+}
+@container stage (max-width:760px){
+ #models{left:174px;top:129px;width:157px}
+ #stage:has(#models:not([hidden])) #mode span:not(:empty){top:47px}
+}
+@container stage (max-width:620px){
+ #models{left:171px;top:118px}
+}
+@media(max-width:430px){
+ #models{left:156px;width:149px}
+ #models button{height:29px}
+ #models [data-model=detailed]::before{width:13px;height:13px}
+}
+@media(max-width:800px){
+ body.edit #models{top:66px;left:168px}
+ @media(max-width:430px){body.edit #models{left:154px}}
+}
+@media(max-height:515px){
+ #stage>#models{left:172px;top:68px}
+ #stage:has(#models:not([hidden])) #toast{top:114px}
+ #stage:has(#models:not([hidden])) #mode span:not(:empty){top:47px}
+ @container stage (max-width:735px){
+  #stage>#models{left:149px;top:10px;width:149px}
+  #models button{height:30px}
+  #stage:has(#models:not([hidden])) #mode span:not(:empty){top:101px}
+ }
+ @container stage (max-width:530px){
+  #stage>#models{left:11px;top:111px}
+  #stage:has(#models:not([hidden])) #mode span:not(:empty){top:146px}
+  #stage:has(#models:not([hidden])) #toast{top:155px}
+  #stage:has(#models:not([hidden])) #measure{top:155px;max-height:calc(100% - 224px)}
+ }
+ @media(max-width:735px){
+  body.edit #stage:has(#models:not([hidden])) #toast{top:58px}
+  body.edit #stage:has(#models:not([hidden])) #measure{top:58px;max-height:calc(100% - 62px)}
+ }
+ @media(max-width:530px){
+  body.edit #stage>#models{top:60px}
+  body.edit #stage:has(#models:not([hidden])) #toast{top:103px;font-size:11px;padding:5px 10px}
+  body.edit #stage:has(#models:not([hidden])) #measure{top:103px;max-height:calc(100% - 105px);padding-block:5px}
+ }
+}

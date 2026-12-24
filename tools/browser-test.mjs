@@ -59,7 +59,7 @@ async function snap(name){
   await after();
   const {data}=await call('Page.captureScreenshot',{format:'png'});
   writeFileSync(join(dest,name+'.png'),Buffer.from(data,'base64'));
-  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue','grove-en','flight-en','grove-ja','flight-ja','harbor-real-en','harbor-real-ja','grove-real-en','grove-real-ja'].includes(name)){
+  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue','grove-en','flight-en','grove-ja','flight-ja','harbor-real-en','harbor-real-ja','harbor-detailed-en','harbor-detailed-ja','pier-detail','grove-real-en','grove-real-ja'].includes(name)){
     const shot=await call('Page.captureScreenshot',{format:'jpeg',quality:89});
     writeFileSync(join(dest,name+'.jpg'),Buffer.from(shot.data,'base64'));
   }
@@ -148,7 +148,7 @@ try{
     async function checkNav(){
       for(const [width,height] of [[320,640],[390,844],[667,375],[768,1024],[844,390],[1024,768],[1350,854]]){
         await dims(width,height);await after();
-        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*,#lang,#mode button')).every(t=>{
+        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*,#lang,#mode button,#models:not([hidden]) button')).every(t=>{
           const r=t.getBoundingClientRect();
           return r.left>=0&&r.right<=innerWidth&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a,button')===t;
         })`),'Pages navigation at '+width+'×'+height);
@@ -166,6 +166,36 @@ try{
     assert.equal(await run('renderer.render(world.scene,clock,view,[662,499])'),'beacon/red');
     await run('redraw=true');await after();
     await snap('harbor-real-en');await switchLanguage('ja');await snap('harbor-real-ja');await switchLanguage('en');
+    const model=async name=>{
+      const before=await run('JSON.stringify([view,clock,playing,flying,alternate,modes.real])');
+      await run(`document.querySelector('#models [data-model=${name}]').click()`);
+      await after();
+      assert.equal(await run('islandModel'),name);
+      assert.equal(await run("document.querySelector('#models [aria-pressed=true]').dataset.model"),name);
+      assert.equal(await run('JSON.stringify([view,clock,playing,flying,alternate,modes.real])'),before);
+      assert.equal(await run('renderer.gl.getError()'),0);
+    };
+    const fine=readFileSync('worlds/harbor-detailed.ll','utf8');
+    await model('detailed');
+    assert.equal(await run('world.source'),fine);
+    await snap('harbor-detailed-en');await switchLanguage('ja');await snap('harbor-detailed-ja');
+    await switchLanguage('en');await measure('detailedReal');
+    await mode('classic');await measure('detailedClassic');
+    await checkNav();
+    await run('orbit(45,22,.7);clock=8;redraw=true');
+    await click('balloon');await click('transform');await after();
+    assert.ok(await run('flying&&alternate'));
+    const flight=await run('world.source');
+    await model('original');await click('undo');await after();
+    assert.equal(await run('world.source'),flight);
+    await click('redo');await after();assert.equal(await run('islandModel'),'original');
+    await model('detailed');await click('balloon');await click('transform');await after();
+    assert.equal(await run('world.source'),fine);
+    await run("input.value+=' // draft';input.oninput()");
+    assert.ok(await run("Array.from(modelButtons).every(button=>button.disabled)"));
+    await run("input.value=backup;input.oninput()");
+    await model('original');await mode('real');await click('home');
+    assert.equal(await run('world.source'),readFileSync('worlds/harbor.ll','utf8'));
     await click('quality');await after();
     assert.ok(await run('renderer.lite&&!info.reflection&&!info.shadow'));
     await mode('classic');assert.ok(await run('renderer.lite'));await click('quality');await after();
@@ -185,10 +215,18 @@ try{
     await run("input.value=backup;input.oninput()");
     await click('close');
     await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
+    await go(pathToFileURL(resolve('.tmp/pages/studio.html')).href+'?model=detailed&view=pier&render=real&lang=ja');
+    await wait('typeof modes!=="undefined"&&modes.real&&!modes.loading');
+    assert.equal(await run('world.source'),fine);
+    assert.deepEqual(await run('view'),[3.7,1.63,8.5,1.38,1.15,3.16]);
+    await snap('pier-detail');await model('original');await click('home');
+    assert.deepEqual(await run('view'),await run('world.scene.settings.view'));
+    await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
     let realURL;
     for(const [i,name] of [[1,'harbor'],[2,'garden'],[3,'sands']]){
       await call('Page.navigate',{url:links[i]});
       await wait('typeof active!=="undefined"&&active==="'+name+'"&&!!info');
+      assert.equal(await run("$('models').hidden"),name!=='harbor');
       if(i===1){
         await checkNav();
         await mode('real');await click('balloon');await after();assert.ok(await run('flying'));
@@ -222,7 +260,7 @@ try{
       await switchLanguage('ja');assert.equal(await state(),before);
       await switchLanguage('en');assert.equal(await state(),before);
       await click('apply');await after();
-      assert.ok(await run("world.source.endsWith('// preview')"));
+      assert.ok(await run("world.source.endsWith('// preview')&&$('models').hidden"));
       assert.equal(await run('renderer.gl.getError()'),0);
     }
     await call('Page.navigate',{url:'about:blank'});

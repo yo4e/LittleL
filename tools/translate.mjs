@@ -68,7 +68,7 @@ export function bilingual(html,kind){
   const isStudio=kind==='studio',strings={...common,...(isStudio?studio:grove)};
   const start=html.indexOf('<script');
   let head=markup(html.slice(0,start),strings),code=html.slice(start);
-  head=replace(head,'</style>',()=>modeCSS+'\n'+read('studio/site/site.css')+'\n</style>');
+  head=replace(head,'</style>',()=>modeCSS+'\n'+read('studio/site/site.css')+(isStudio?'\n'+read('studio/site/models.css'):'')+'\n</style>');
   if(isStudio){
     head=replace(head,'<div id="menu" class="glass">',m=>m+toggle+'<i class="sep"></i>');
     code=translateApp(code);

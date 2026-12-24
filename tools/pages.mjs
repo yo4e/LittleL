@@ -1,5 +1,6 @@
 // Static Pages edition. Keep the measured offline files and the live CLI separate.
 import './build.mjs';
+import {compareModels} from './models.mjs';
 import {bilingual,bilingualPlayer} from './translate.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -94,10 +95,7 @@ studio=inject(studio,'<h3>作例を書き換える</h3>',`<h3>描画を切り替
 <h3>作例を書き換える</h3>`);
 const opening='<nav id="tabs" class="glass" aria-label="作例">';
 studio=inject(studio,opening,opening+forest);
-studio=inject(studio,'let renderer,world=new World(presets.harbor.src)',`const requested=new URL(location.href).searchParams.get('world');
-let renderer,world=new World(presets[['garden','sands'].includes(requested)?requested:'harbor'].src)`);
-studio=inject(studio,"  $('balloon').hidden=active!=='harbor';",`  if(active)ui.syncURL(active);
-  $('balloon').hidden=active!=='harbor';`);
+studio=compareModels(studio,inject);
 studio=inject(studio,"function begin(){",`document.querySelector('#tabs a').onclick=e=>{
   if((dirty||!active)&&!confirm('保存していない編集は消えます。森の郵便局に移りますか？'))e.preventDefault();
 };
