@@ -59,7 +59,7 @@ async function snap(name){
   await after();
   const {data}=await call('Page.captureScreenshot',{format:'png'});
   writeFileSync(join(dest,name+'.png'),Buffer.from(data,'base64'));
-  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue','grove-en','flight-en','grove-ja','flight-ja'].includes(name)){
+  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue','grove-en','flight-en','grove-ja','flight-ja','harbor-real-en','harbor-real-ja','grove-real-en','grove-real-ja'].includes(name)){
     const shot=await call('Page.captureScreenshot',{format:'jpeg',quality:89});
     writeFileSync(join(dest,name+'.jpg'),Buffer.from(shot.data,'base64'));
   }
@@ -80,10 +80,35 @@ try{
   if(process.argv.includes('--pages')){
     const license=readFileSync('LICENSE','utf8');
     assert.equal(readFileSync('.tmp/pages/LICENSE','utf8'),license);
-    for(const file of ['index.html','studio.html','flight.html']){
+    for(const file of ['index.html','studio.html','flight.html','real.js']){
       assert.ok(readFileSync('.tmp/pages/'+file,'utf8').includes(license));
     }
     await go(pathToFileURL(resolve('.tmp/pages/index.html')).href);
+    assert.equal(await run('typeof window.LittleLReal'),'undefined');
+    const mode=async value=>{
+      await run(`document.querySelector('#mode [data-render=${value}]').click()`);
+      await wait(`document.documentElement.dataset.render==='${value}'`);
+      await after();
+      assert.equal(await run('renderer.gl.getError()'),0);
+      assert.equal(await run('!!info.targets'),value==='real');
+    };
+    const measure=async name=>{
+      if(!process.argv.includes('--timing'))return;
+      report[name]=await run(`(()=>{
+        const g=renderer.gl,px=new Uint8Array(4),times=[];
+        const cameraView=typeof view==='undefined'?[...eye,...target]:view;
+        let stats;
+        for(let i=0;i<18;i++){
+          const t=performance.now();
+          stats=renderer.render(world.scene,i/30,cameraView);
+          g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);
+          if(i>=3)times.push(performance.now()-t);
+        }
+        times.sort((a,b)=>a-b);
+        return {width:g.canvas.width,height:g.canvas.height,median:+times[7].toFixed(2),...stats};
+      })()`);
+      await run("typeof redraw==='undefined'?dirty=true:redraw=true");await after();
+    };
     const switchLanguage=async lang=>{
       await run("document.getElementById('lang').click()");
       await after();
@@ -91,7 +116,10 @@ try{
     };
     assert.equal(await run('document.documentElement.lang'),'en');
     assert.equal(await run("el('paint').textContent"),'Paint it blue');
-    await snap('grove-en');
+    await snap('grove-en');await measure('groveClassic');
+    await mode('real');await snap('grove-real-en');await measure('groveReal');
+    await switchLanguage('ja');await snap('grove-real-ja');
+    await switchLanguage('en');await mode('classic');
     await switchLanguage('ja');
     assert.equal(await run("document.querySelector('h1').textContent"),'白樺の森の郵便局');
     assert.ok(await run("Array.from(document.querySelectorAll('#tabs>a')).every(a=>a.href.includes('lang=ja'))"));
@@ -107,6 +135,9 @@ try{
       await after();
       if(id==='paint'){
         assert.ok(await run("info.gpuInstances")<nearGPU);
+        await mode('real');
+        assert.ok(await run('blue&&distance>60&&world.scene.nodes.length<world.fullCount'));
+        await mode('classic');
         await switchLanguage('ja');
         assert.ok(await run("blue&&distance>60&&el('paint').textContent==='ポストを赤く'"));
         await switchLanguage('en');
@@ -117,7 +148,7 @@ try{
     async function checkNav(){
       for(const [width,height] of [[320,640],[390,844],[667,375],[768,1024],[844,390],[1024,768],[1350,854]]){
         await dims(width,height);await after();
-        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*,#lang')).every(t=>{
+        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*,#lang,#mode button')).every(t=>{
           const r=t.getBoundingClientRect();
           return r.left>=0&&r.right<=innerWidth&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a,button')===t;
         })`),'Pages navigation at '+width+'×'+height);
@@ -130,6 +161,14 @@ try{
     assert.equal(await run("$('flight').textContent"),'気球を呼ぶ');
     await checkNav();
     await switchLanguage('en');
+    await measure('islandClassic');await mode('real');await measure('islandReal');
+    assert.equal(await run('world.scene.bytes'),4473);
+    assert.equal(await run('renderer.render(world.scene,clock,view,[662,499])'),'beacon/red');
+    await run('redraw=true');await after();
+    await snap('harbor-real-en');await switchLanguage('ja');await snap('harbor-real-ja');await switchLanguage('en');
+    await click('quality');await after();
+    assert.ok(await run('renderer.lite&&!info.reflection&&!info.shadow'));
+    await mode('classic');assert.ok(await run('renderer.lite'));await click('quality');await after();
     await click('codeButton');
     await run("Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})");
     await click('ai');
@@ -146,12 +185,24 @@ try{
     await run("input.value=backup;input.oninput()");
     await click('close');
     await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
+    let realURL;
     for(const [i,name] of [[1,'harbor'],[2,'garden'],[3,'sands']]){
       await call('Page.navigate',{url:links[i]});
       await wait('typeof active!=="undefined"&&active==="'+name+'"&&!!info');
       if(i===1){
         await checkNav();
-        await click('balloon');await after();assert.ok(await run('flying'));
+        await mode('real');await click('balloon');await after();assert.ok(await run('flying'));
+        const out=mkdtempSync(join(dest,'real-'));
+        await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:out});
+        await click('share');
+        const realFile=join(out,'harbor-r1.html');
+        for(let step=0;step<60&&!existsSync(realFile);step++)await sleep(75);
+        const source=readFileSync(realFile,'utf8');
+        assert.ok(source.includes('group balloon')&&source.includes('class RealRenderer'));
+        assert.equal(source.split(license.trim()).length,2);
+        report.realPlayer=Buffer.byteLength(source);
+        realURL=pathToFileURL(realFile).href;
+        await mode('classic');
         await run("$('toast').hidden=true");await snap('flight-en');
         assert.equal(await run("world.scene.bytes"),5125);
         await switchLanguage('ja');
@@ -163,8 +214,11 @@ try{
       await click('transform');await after();assert.ok(await run('alternate'));
       await click('codeButton');
       await run("input.value+='\\n// preview';input.oninput()");
-      const state=()=>run("JSON.stringify([world.snapshot(),input.value,view,tab,chosen,dirty,past,future])");
+      const state=()=>run("JSON.stringify([world.snapshot(),input.value,view,tab,chosen,dirty,past,future,clock,playing])");
       const before=await state();
+      await mode('real');assert.equal(await state(),before);
+      await mode('classic');assert.equal(await state(),before);
+      await mode('real');assert.equal(await state(),before);
       await switchLanguage('ja');assert.equal(await state(),before);
       await switchLanguage('en');assert.equal(await state(),before);
       await click('apply');await after();
@@ -180,7 +234,14 @@ try{
     await run("document.getElementById('lang').click()");
     assert.equal(await run("document.querySelector('button').textContent"),'Play');
     await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
-    console.log('Pages preview, bilingual controls, drafts, AI text, playback and edits OK');
+    await call('Page.navigate',{url:realURL});
+    await wait('document.documentElement.dataset.render==="real"');
+    assert.equal(await run('document.querySelector("p").textContent'),'');
+    assert.equal(await run('document.querySelector("canvas").getContext("webgl2").getError()'),0);
+    await run("document.querySelector('#mode [data-render=classic]').click()");
+    await wait('document.documentElement.dataset.render==="classic"');
+    await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
+    console.log('Pages preview, Classic/Real switching, exports, bilingual controls, drafts and edits OK');
   }
   await go(pathToFileURL(resolve('dist/index.html')).href);
   report.backend=await run(`(()=>{

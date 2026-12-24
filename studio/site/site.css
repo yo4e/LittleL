@@ -3,7 +3,7 @@
   color:#f7fffc;background:transparent;font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;letter-spacing:.015em;
   height:36px;min-width:80px;padding:0 10px;z-index:4}
 #lang svg{fill:none;stroke:currentColor;stroke-width:1.7;width:16px;height:16px}
-body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px solid #ffffff30;
+body>#lang{position:absolute;top:81px;left:192px;height:40px;background:#0a212bd4;border:1px solid #ffffff30;
   box-shadow:0 2px 16px #00292722;backdrop-filter:blur(14px);padding:0 13px}
 #lang:hover{background:#345c5b}
 #lang:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
@@ -13,27 +13,66 @@ body>#lang{position:absolute;top:81px;left:28px;background:#0a212bd4;border:1px 
 :lang(en) #tabs button,:lang(en) #tabs a{font-weight:600}
 html[lang=en] footer p{font-weight:500;font-size:14px}
 @media(min-width:621px) and (max-width:1100px){#tabs button,#tabs a{padding:0 11px}}
+
+/* Distance study. */
+#targetsRow b{font-variant-numeric:tabular-nums}
 @media(max-width:1100px){
-  body>#lang{left:22px;top:78px}
+ body>#mode{left:18px;top:78px}
+ body>#lang{left:181px;top:78px}
+}
+@media(max-width:970px) and (min-height:541px){
+ body>#tabs{top:151px}
+ body>output{top:209px}
 }
 @media(max-width:760px){
-  body>#lang{left:13px;top:64px;height:34px}
-  html[lang=en] footer p{max-width:93vw;font-size:12px}
-  html[lang=en] aside:not(#editor){width:179px}
-  html[lang=en] footer{right:12px}
+ body>#mode{left:13px;top:59px}
+ body>#lang{left:13px;top:104px;height:34px}
+ body>#mode button{padding:0 9px;height:29px}
+ html body>aside:not(#editor){width:190px}
+ body>aside b{font-size:11px}
+ body>#mode span:not(:empty){top:144px;left:0}
+ html[lang=en] footer p{max-width:93vw;font-size:12px}
+ html[lang=en] footer{right:12px}
 }
-@media(max-height:540px){body>#lang{left:auto;top:9px;right:13px}aside:not(#editor){top:64px}}
+@media(max-width:390px){
+ html body>aside:not(#editor){width:179px;padding:9px}
+ body>#mode button{padding:0 7px;font-size:11px}
+}
+@media(max-width:350px){
+ body>#mode svg{display:none}
+ body>#mode button{padding:0 6px}
+ body>#mode,body>#lang{left:9px}
+}
+@media(max-height:540px){
+ body>#mode{top:64px;left:11px}
+ body>#lang{left:auto;top:9px;right:13px}
+ body>output{top:130px}
+ body>aside:not(#editor){top:64px}
+ body>#mode span:not(:empty){top:46px}
+}
 @media(max-width:550px) and (max-height:540px){
- body>#lang{top:65px;left:10px;right:auto}
+ body>#lang{top:109px;left:10px;right:auto}
+ body>output{top:145px}
  body>#tabs{left:50%;transform:translateX(-50%)}
+ body>#mode span:not(:empty){top:88px}
 }
+
+/* Studio, including the narrow stage beside the editor. */
+#stage #measure,#stage #toast{z-index:3}
 @container stage (max-width:1020px){
  #menu{right:14px;top:18px}
  #brand{left:15px;top:17px}
  #brand small{display:none}
  #tabs{top:76px}
+ #mode{left:16px;top:78px}
+ #toast{top:134px}
  #measure{top:131px;max-height:calc(100% - 225px)}
  #caption{bottom:91px}
+}
+@container stage (max-width:760px){
+ #mode{left:15px;top:129px}
+ #toast{top:177px}
+ #measure{top:175px;max-height:calc(100% - 255px)}
 }
 @container stage (max-width:620px){
  #menu{top:12px;right:9px;gap:0}
@@ -43,7 +82,9 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
  #menu #lang svg{width:14px;height:14px}
  #tabs{top:65px}
  #caption{bottom:104px}
- #measure{right:9px;top:116px}
+ #measure{right:9px;top:164px}
+ #mode{left:12px;top:118px}
+ #toast{top:163px}
  html[lang=en] #transform,html[lang=en] #balloon{padding:0 10px;font-size:12px}
 }
 @container stage (max-width:406px){
@@ -66,12 +107,21 @@ html[lang=en] footer p{font-weight:500;font-size:14px}
  #files button,#files .file{padding:0 3px}
  #files svg{width:13px}
 }
+@media(max-width:800px){
+ body.edit #mode{top:66px;left:10px}
+ body.edit #toast{top:115px}
+ body.edit #measure{top:110px;max-height:calc(100% - 115px)}
+}
 @media(max-height:515px){
  #menu{top:9px}
  #stage #tabs{top:9px}
- #measure{top:63px;max-height:calc(100% - 135px)}
-}
-@media(max-height:515px) and (max-width:735px){
- #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
- #measure{top:110px;max-height:calc(100% - 180px)}
+ #stage>#mode{top:68px;left:13px}
+ #stage #measure{top:64px;max-height:calc(100% - 134px)}
+ @container stage (max-width:735px){
+  #stage #tabs{top:60px;left:50%;transform:translateX(-50%)}
+  #stage>#mode{top:10px;left:11px}
+  #stage>#mode button{padding:0 8px;height:30px}
+  #stage #measure{top:105px;max-height:calc(100% - 173px)}
+  #stage #toast{top:107px}
+ }
 }

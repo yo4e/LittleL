@@ -8,6 +8,10 @@
 
 各 HTML に [MIT ライセンス](../LICENSE) の全文を含め、配信ルートにも [LICENSE](https://yo4e.github.io/LittleL/LICENSE) を置きます。すべてのページは静的です。AI モデルやサーバー側の保存機能は含みません。`AIに渡す` は説明書と世界をコピーする操作です。ローカルで外部プログラムから更新する場合は [ライブ編集](live.md) を参照してください。
 
+## 描画エンジン
+
+初回は Classic で開きます。Real を押すか、[灯台の島の比較用リンク](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real)のように `render=real` を指定したときだけ `real.js` を読み込みます。一時停止中は同じ瞬間を比較できます。[描画の仕組みと測定条件](real.md#日本語)も参照してください。
+
 ## 表示言語
 
 初回は英語で開きます。画面上の「日本語」または「English」で切り替えると、編集中の下書きや視点、元に戻す履歴を保ったまま、操作ガイドや「AIに渡す」の説明も切り替わります。`.ll` の内容は変わりません。表示言語はブラウザのローカルストレージが使える場合に保存します。
@@ -37,7 +41,7 @@ git clone --single-branch --branch gh-pages https://github.com/yo4e/LittleL.git 
 ```
 
 ```sh
-cp .tmp/pages/index.html .tmp/pages/studio.html .tmp/pages/flight.html .tmp/pages/mark.svg .tmp/pages/LICENSE .tmp/pages/.nojekyll .tmp/publish/
+cp .tmp/pages/index.html .tmp/pages/studio.html .tmp/pages/flight.html .tmp/pages/real.js .tmp/pages/mark.svg .tmp/pages/LICENSE .tmp/pages/.nojekyll .tmp/publish/
 git -C .tmp/publish status --short
 git -C .tmp/publish diff --stat
 ```
@@ -45,9 +49,9 @@ git -C .tmp/publish diff --stat
 対象を確認して更新します。
 
 ```sh
-git -C .tmp/publish add index.html studio.html flight.html mark.svg LICENSE .nojekyll
+git -C .tmp/publish add index.html studio.html flight.html real.js mark.svg LICENSE .nojekyll
 git -C .tmp/publish commit -m "Update the Little L demo"
 git -C .tmp/publish push origin gh-pages
 ```
 
-反映後に配信中の HTML と手元のファイルを比較します。4つの世界を開き、ポストの復元、気球の追加、各作例の変化、コード編集を確かめます。
+反映後に配信中の HTML および `real.js` と手元のファイルを比較します。4つの世界を Classic と Real で開き、ポストの復元、気球の追加、各作例の変化、コード編集を確かめます。

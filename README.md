@@ -2,17 +2,25 @@
 
 [Open the demo](https://yo4e.github.io/LittleL/?lang=en) · [日本語で読む](#日本語)
 
-Little L is a language for describing animated 3D worlds and a renderer that brings them to life. Together they fit in a [32,158-byte JavaScript module](dist/little-l.mjs).
+Little L is a language for describing animated 3D worlds. The language and its Classic renderer fit in a [32,158-byte JavaScript module](dist/little-l.mjs). An optional second renderer, **Real**, adds surface relief, foliage, underwater views and light scattering effects.
 
 **This island fits in [4,473 bytes of text](worlds/harbor.ll).**
 
 We asked an AI to make two changes while the scene was running. Its [833-byte JSON patch](worlds/balloon.json) added a striped hot air balloon and painted the cap of one post on the pier light blue. The scene below takes **5,125 bytes** to describe.
 
-**[Try it on Lighthouse Island](https://yo4e.github.io/LittleL/studio.html?lang=en)** · [Birchwood Post Office](https://yo4e.github.io/LittleL/?lang=en) · [Sky Garden](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=en) · [Desert Clock](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=en)
+**[Classic](https://yo4e.github.io/LittleL/studio.html?lang=en) · [Real](https://yo4e.github.io/LittleL/studio.html?lang=en&render=real)** · [Birchwood Post Office](https://yo4e.github.io/LittleL/?lang=en) · [Sky Garden](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=en) · [Desert Clock](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=en)
 
 ![A striped balloon floats to the left of the lighthouse. One post on the right side of the pier has a light blue cap.](docs/images/flight-en.jpg)
 
 **Word + l = World.** Can an AI use a few simple rules to build a place, then change one detail while you’re looking around?
+
+## One world, two renderers
+
+[Open the island in Real](https://yo4e.github.io/LittleL/studio.html?lang=en&render=real), pause, then switch between **Classic** and **Real**. Zoom in on the planks and look through the water beside the rocks. The camera, edits and animation time stay in place. This is the original **4,473 B** island before the balloon arrived.
+
+![Lighthouse Island in Real with wood grain, sea foam, translucent shallows and procedural foliage](docs/images/harbor-real-en.jpg)
+
+The studio loads [real.js](dist/real.js) only when requested. Both renderers and the language together take **91,819 B** uncompressed. The editor, examples and runtime memory are separate. Save **HTML** in Real to get both renderers in one offline file. Save in Classic for a smaller Classic player. [Rendering and measurement notes](docs/real.md)
 
 ## Try the studio
 
@@ -68,11 +76,12 @@ Each offline file includes the MIT license. Download any HTML file and open it o
 | Offline file | Bytes | Contents |
 |---|---:|---|
 | [little-l.mjs](dist/little-l.mjs) | 32,158 | Language and renderer, 13,212 B with gzip |
+| [real.js](dist/real.js) | 59,661 | Optional renderer loaded alongside the Classic core |
 | [flight.html](dist/flight.html) | 41,176 | Lighthouse Island with the balloon |
 | [grove.html](dist/grove.html) | 52,633 | Post office and distance controls |
 | [index.html](dist/index.html) | 98,212 | Studio with three editable worlds |
 
-The renderer builds surfaces from five basic shapes. The language allows 65,536 bytes of UTF-8 text and 8,192 expanded nodes per world. Each edit revalidates the whole world. The default shadow and water reflection buffers alone need **1,835,008 B** when both are active. Total memory use and peak usage during edits remain unmeasured.
+The renderer builds surfaces from five basic shapes. The language allows 65,536 bytes of UTF-8 text and 8,192 expanded nodes per world. Each edit revalidates the whole world. The default Classic shadow and water reflection buffers alone need **1,835,008 B** when both are active. Total memory use and peak usage during edits remain unmeasured.
 
 Separate AI sessions wrote Sky Garden and Desert Clock. A third edited the running island. In one trial, the balloon request took about **47 seconds** to get a reply. Sending that reply and detecting the update in the browser took another **199 ms**. The timings include startup and file handoffs. [Experiment notes, screenshots and limitations](docs/evaluation.md)
 
@@ -116,17 +125,25 @@ Keep the copyright and license notice when redistributing Little L or its bundle
 
 [体験サイトを開く](https://yo4e.github.io/LittleL/?lang=ja) · [English](#little-l)
 
-Little L は、動く 3D 世界を記述する言語と、その世界を描くエンジンです。両方を合わせて [32,158 バイトの JavaScript モジュール](dist/little-l.mjs)に収まります。
+Little L は、動く 3D 世界を記述する言語です。言語と標準の描画エンジン Classic が [32,158 バイトの JavaScript モジュール](dist/little-l.mjs)に収まります。もう一つの描画エンジン **Real** を選ぶと、素材の凹凸や枝葉、水中の景色、光のにじみが加わります。
 
 **この島は、[4,473バイトの文章](worlds/harbor.ll)でできています。**
 
 そこに、AI が書いた [833 B の差分](worlds/balloon.json)を反映しました。空には縦縞の気球が浮かび、桟橋の杭は一本だけ、てっぺんが水色に。下の景色を描くための文章は、これで **5,125 B** です。
 
-**[灯台の島で試す](https://yo4e.github.io/LittleL/studio.html?lang=ja)**　·　[白樺の森の郵便局](https://yo4e.github.io/LittleL/?lang=ja)　·　[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=ja)　·　[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=ja)
+**[灯台の島で試す（Classic）](https://yo4e.github.io/LittleL/studio.html?lang=ja) · [Real](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real)**　·　[白樺の森の郵便局](https://yo4e.github.io/LittleL/?lang=ja)　·　[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden&lang=ja)　·　[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands&lang=ja)
 
 ![灯台の左上に浮かぶ縦縞の気球。桟橋の右側に並ぶ杭は一本だけ先が水色](docs/images/flight-ja.jpg)
 
 **Word に小さな l を一文字足すと World になる。** AI は、わずかな規則から世界を組み立て、私たちがそこを歩き回っている間に、狙ったところだけを書き換えられるでしょうか。
+
+### 一つの世界を二通りに描く
+
+[灯台の島を Real で開き](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real)、一時停止してから **Classic** と **Real** を切り替えてみてください。視点、編集内容、アニメーションの時刻がそのままなので、桟橋の板の木目や、岩の周りの水の透明感を見比べられます。下は気球を呼ぶ前の **4,473 B** の島です。
+
+![Real で描いた灯台の島。木目のある桟橋に波が寄せ、岩の周りには泡と浅瀬が見える](docs/images/harbor-real-ja.jpg)
+
+[real.js](dist/real.js) は Real を選んだときに読み込みます。言語と両方の描画エンジンを合わせて非圧縮 **91,819 B**。エディター、作例、実行時のメモリは別です。「HTML」で保存すると、Real では両方の描画エンジンが入った単体ファイル、Classic では小さな Classic 専用プレイヤーができます。[描画の仕組みと測定条件](docs/real.md#日本語)
 
 ### スタジオで遊ぶ
 
@@ -182,11 +199,12 @@ Little L に自然言語を解釈するモデルは入っていません。ロ�
 | オフライン版 | バイト数 | 内容 |
 |---|---:|---|
 | [little-l.mjs](dist/little-l.mjs) | 32,158 | 記述言語と描画エンジン。gzip で 13,212 B |
+| [real.js](dist/real.js) | 59,661 | 必要に応じて追加で読み込む高精細描画エンジン |
 | [flight.html](dist/flight.html) | 41,176 | 気球が浮かぶ灯台の島 |
 | [grove.html](dist/grove.html) | 52,633 | 森の郵便局と遠近の操作画面 |
 | [index.html](dist/index.html) | 98,212 | 三つの世界を編集できるスタジオ |
 
-描画には5種類の基本形を使います。一つの世界は UTF-8 で 65,536 B、展開後は 8,192 ノードが上限です。小さな変更でも世界全体を検証します。実行時には、標準設定で影と水面反射の両方を使うと、そのバッファだけで **1,835,008 B** が必要です。端末の総メモリ消費や更新時のピークは未計測です。
+描画には5種類の基本形を使います。一つの世界は UTF-8 で 65,536 B、展開後は 8,192 ノードが上限です。小さな変更でも世界全体を検証します。Classic の標準設定で影と水面反射の両方を使うと、そのバッファだけで **1,835,008 B** が必要です。端末の総メモリ消費や更新時のピークは未計測です。
 
 空中庭園と砂漠の時計は別々の AI セッションが書きました。もう一つのセッションで、動いている灯台の島に気球を追加しました。試験1回の記録では、依頼を用意してから応答を受け取るまで**約47秒**、その応答を送ってブラウザで反映を確認するまで **199 ms**。起動やファイルの受け渡しを含む値です。[実験記録と画像、検証の限界](docs/evaluation.md)
 

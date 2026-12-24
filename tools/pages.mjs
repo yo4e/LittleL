@@ -76,8 +76,9 @@ body:after{background:linear-gradient(#10273260,transparent 22%,transparent 59%,
 `);
 grove=inject(grove,'</header>','</header>\n'+links);
 grove=inject(grove,'</h1>','</h1><p>遠ざかってから、ポストを青くして戻ってみよう。</p>');
-grove=inject(grove,'<aside>', '<aside title="描画に使う配列と配置バッファの容量。影や画面、端末の総メモリは含みません。">');
+grove=inject(grove,'<aside>', '<aside title="対象の配列と GPU バッファの公称値です。追加領域は Real の描画用データで、影・反射・画面や端末の総メモリは含みません。">');
 grove=inject(grove,'<nav><button id="travel">','<nav aria-label="距離と色を変える"><button id="travel">');
+grove=inject(grove,'</aside>', '<div id="targetsRow" hidden>追加領域 <b id="targets"></b></div></aside>');
 let studio=page('index.html',`
 @container stage (max-width:880px){
  #tabs a,#tabs button{padding:0 10px}
@@ -87,6 +88,10 @@ let studio=page('index.html',`
 }
 @media(max-height:515px) and (max-width:640px){#tabs{top:60px}}
 `);
+studio=inject(studio,'形状と影、水面用の配列・バッファの公称値です。','主な配列とバッファの公称値です。');
+studio=inject(studio,'<h3>作例を書き換える</h3>',`<h3>描画を切り替える</h3>
+<p>Classic と Real で、同じ世界を見比べられます。Real は初めて選んだときに読み込みます。一時停止して切り替えると、同じ瞬間で比べられます。Real で HTML を保存すると両方が入ります。</p>
+<h3>作例を書き換える</h3>`);
 const opening='<nav id="tabs" class="glass" aria-label="作例">';
 studio=inject(studio,opening,opening+forest);
 studio=inject(studio,'let renderer,world=new World(presets.harbor.src)',`const requested=new URL(location.href).searchParams.get('world');
@@ -100,6 +105,7 @@ function begin(){`);
 write('index.html',bilingual(grove,'grove'));
 write('studio.html',bilingualPlayer(bilingual(studio,'studio'),true));
 write('flight.html',bilingualPlayer(readFileSync('dist/flight.html','utf8'),false));
+write('real.js',readFileSync('dist/real.js','utf8'));
 write('mark.svg',logo);
 write('LICENSE',readFileSync('LICENSE','utf8'));
 write('.nojekyll','');

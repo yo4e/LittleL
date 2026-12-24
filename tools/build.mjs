@@ -1,5 +1,6 @@
 import {World} from '../src/language.mjs';
 import {pack} from '../src/pack.mjs';
+import {bundleReal} from './build-real.mjs';
 import {readFileSync as read,writeFileSync,mkdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
@@ -32,3 +33,4 @@ for(const [path,file] of [['little-l.mjs',engine],['index.html',page],['flight.h
   writeFileSync('dist/'+path,file);
   console.log(path,Buffer.byteLength(file),'B / gzip -9',gzipSync(file,{level:9}).length,'B');
 }
+writeFileSync('dist/real.js',bundleReal());

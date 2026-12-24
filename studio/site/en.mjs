@@ -5,13 +5,13 @@ export const common={
   'Little L を動かすには JavaScript と WebGL 2 が必要です。':'Little L requires JavaScript and WebGL 2.',
   '森の郵便局':'Post Office','灯台の島':'Island','空中庭園':'Garden','砂漠の時計':'Clock',
   '世界を選ぶ':'Choose a world','作例':'Sample worlds',
-  'CPU 配列':'CPU arrays','GPU 配置':'GPU buffer',
+  'CPU 配列':'CPU arrays','GPU 配置':'GPU buffer','追加領域':'Other GPU','追加の GPU 領域':'Other GPU resources',
   'WebGL 2 対応ブラウザで開いてください':'Open this page in a browser that supports WebGL 2.'
 };
 export const grove={
   'Little L · 白樺の森の郵便局':'Little L · Birchwood Post Office',
   '森をドラッグで回転、スクロールで前後移動':'Drag to orbit the forest. Scroll to zoom.',
-  '描画に使う配列と配置バッファの容量。影や画面、端末の総メモリは含みません。':'Selected CPU arrays and the GPU instance buffer. Excludes shadows, the display and other memory.',
+  '対象の配列と GPU バッファの公称値です。追加領域は Real の描画用データで、影・反射・画面や端末の総メモリは含みません。':'Selected arrays and instance buffer. Other GPU covers additional Real resources. Excludes shadows, reflections, the display and other memory.',
   '展開ノード':'Nodes','白樺の森の郵便局':'Birchwood Post Office',
   '遠ざかってから、ポストを青くして戻ってみよう。':'Move away, paint the mailbox blue, then come back.',
   '視点の距離':'Camera distance','近':'Near','遠':'Far','距離と色を変える':'Change distance and color',
@@ -19,12 +19,15 @@ export const grove={
   '色の変更を記録しました。近くに戻ってみてください。':'Color saved. Come closer to see the mailbox.'
 };
 export const studio={
+  '描画を切り替える':'Compare renderers',
+  'Classic と Real で、同じ世界を見比べられます。Real は初めて選んだときに読み込みます。一時停止して切り替えると、同じ瞬間で比べられます。Real で HTML を保存すると両方が入ります。':'Compare Classic and Real in the same world. Real loads when you first select it. Pause before switching to compare the same instant. Save HTML in Real to include both renderers.',
+  'Real の読み込みが終わってから保存してください。':'Wait until Real has loaded before exporting.',
   '操作できる3Dの世界':'Interactive 3D world','操作ガイド':'How to play','データ量と描画情報':'Rendering statistics',
   'エディター':'Code editor','コード':'Code','一時停止':'Pause','再生':'Play','視点を戻す':'Reset view',
   '画面を広く使う (H)':'Hide controls (H)','操作を戻す (H)':'Show controls (H)',
   'AIがこの島のために書いた変更を再生':'Replay an AI edit to this island',
   '気球を呼ぶ':'Add balloon','気球を戻す':'Remove balloon',
-  '形状と影、水面用の配列・バッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。':'Sizes cover selected arrays and buffers for objects, shadows and water. They exclude JS objects, the display and driver memory.',
+  '主な配列とバッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。':'Nominal sizes of selected arrays and buffers. Excludes JS objects, the display and driver memory.',
   '元に戻す':'Undo','やり直す':'Redo','閉じる':'Close','世界 .ll':'World .ll','差分 JSON':'JSON patch',
   'この形の色':'Color of selected shape','色を反映':'Apply color','選択解除':'Deselect','世界の記述を編集':'Edit world source',
   '再読込':'Reload','反映する':'Apply','開く':'Open','編集用の .ll を保存':'Save editable .ll file',
