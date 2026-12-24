@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Little L · World Studio</title>
+<style>
+:root{color-scheme:dark;--ink:#f9f9f0;--night:#10222b;--light:#c5f5d2;--accent:#aceacf;--border:1px solid #e3f5ff33;--mono:"SFMono-Regular",Menlo,Consolas,monospace;--shadow:0 6px 30px #07162020,0 2px 6px #0b302a14}
+*{box-sizing:border-box}
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;margin:0;background:var(--night);color:var(--ink);font:14px/1.5 system-ui,"Hiragino Sans",sans-serif}
+body{display:flex}
+button,select,label.file{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 13px;height:38px;border-radius:24px;white-space:nowrap;font-weight:560;transition:background .15s}
+button:hover,label.file:hover{background-color:#ffffff1f}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,.file:focus-within{outline:2px solid #88ffdc;outline-offset:2px}
+button.icon{width:38px;padding:0}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden;isolation:isolate}
+#world{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+#stage:after{content:'';position:absolute;inset:0;background:linear-gradient(#05182958,transparent 18%,transparent 70%,#04162085);pointer-events:none;z-index:1}
+#stage>*:not(canvas){z-index:2;position:absolute}
+.glass{display:flex;align-items:center;gap:1px;background:#0a212bd4;border:var(--border);backdrop-filter:blur(15px);border-radius:30px;padding:4px;box-shadow:var(--shadow)}
+#brand{left:28px;top:23px;display:flex;align-items:center;gap:12px;user-select:none;text-shadow:0 2px 14px #0b364856}
+#brand svg{width:42px;height:42px;stroke:none}
+#brand strong{font:bold 28px/1.04 Georgia,serif;letter-spacing:-1.1px}
+#brand small{font:600 9px/1.5 system-ui;letter-spacing:2.7px;display:block;margin-top:3px}
+#tabs{left:50%;top:22px;transform:translateX(-50%);font-size:13px}
+#tabs button{padding:0 17px}
+#tabs button[aria-pressed=true]{background:#fffbee;color:var(--night)}
+#tabs i{width:9px;height:9px;border-radius:50%;background:var(--dot)}
+#menu{right:25px;top:22px;gap:2px}
+#menu .icon{width:36px}#menu button[aria-pressed=true]{background:#3a5f60}
+.sep{width:1px;height:20px;background:#d8ebec33;margin:0 2px}
+#caption{bottom:30px;left:33px;pointer-events:none;text-shadow:0 2px 18px #142c37a1}
+#label{font:500 11px var(--mono);letter-spacing:2.7px;color:#f6f7ec}
+h1{font:500 clamp(29px,3.2vw,49px)/1.38 "YuMincho","Yu Mincho",serif;margin:7px 0 0;letter-spacing:.035em}
+#tools{right:29px;bottom:30px;display:flex;align-items:center;gap:10px}
+#transform{background:#fffbee;color:#19323a;box-shadow:var(--shadow);height:48px;padding:0 21px;gap:10px;border:1px solid #fff8}
+#transform:hover{background:#dbffea}
+#transform svg{width:20px;height:20px}
+#measure{position:absolute;top:85px;right:26px;background:#0a1d24ee;border-radius:15px;border:var(--border);width:288px;font-size:12px;line-height:1.73;padding:15px 18px;max-height:calc(100% - 175px);overflow:auto}
+#measure table{width:100%;border-collapse:collapse}
+#measure td:last-child{text-align:right;color:var(--accent);font:12px var(--mono)}
+#measure p{font-size:11px;color:#c3cfd0;margin:8px 0}
+#measure button{border:var(--border);width:100%;margin-top:6px;height:32px}
+#toast{pointer-events:none;top:91px;left:50%;transform:translateX(-50%);max-width:92%;border-radius:14px;padding:10px 20px;background:#0a212bf0;color:var(--ink);font-size:13px}
+#editor{width:clamp(377px,32vw,600px);background:#101d25;display:flex;flex-direction:column;min-height:0;border-left:var(--border);font-size:13px}
+#editor>header,.bar{display:flex;align-items:center;gap:3px;padding:12px 15px}
+#editor header b{font:600 15px var(--mono);margin-right:auto;letter-spacing:.2px}
+#editor header svg{width:17px}
+#editor .bar{padding:0 16px;border-bottom:var(--border)}
+#editor .bar button{border-radius:0;font-size:13px;font-weight:600;padding:0 10px;border-bottom:2px solid transparent;color:#9db3ba}
+#editor .bar button[aria-pressed=true]{border-color:var(--accent);color:#f1fbf6}
+#revision{margin-left:auto;font:12px var(--mono);color:#b3d0d1}
+#barLive{font:11px var(--mono);border:1px solid #95cca34a;letter-spacing:.8px;color:var(--accent);border-radius:15px;padding:3px 9px}
+#pick{display:flex;align-items:center;gap:8px;padding:8px 15px;background:#243942}
+#pickId{font:12px var(--mono);flex:1;min-width:0;word-break:break-all;max-height:55px;overflow:auto;color:var(--light)}
+#pick button{height:30px;padding:0 8px;background:#324e58}
+#paint{border:0;width:30px;height:28px;padding:0;background:none;cursor:pointer}
+#pad{position:relative;flex:auto;min-height:72px;overflow:hidden;background:#0b171e}
+textarea,#codepre,#numbers{margin:0;position:absolute;inset:0;font:12.6px/1.77 var(--mono);tab-size:2;background:transparent;resize:none;outline:none;border:0;white-space:pre;padding:15px 18px 64px 50px}
+#numbers{right:auto;width:40px;color:#5e787e;padding:15px 7px 64px 0;text-align:right;overflow:hidden}
+#codepre{overflow:hidden;color:#dee8e6;pointer-events:none}
+#codepre .cmd{color:#85dfc1}#codepre .num{color:#efc488}#codepre .com{color:#799598}
+#codepre .col{color:#b9ced4}#codepre .opt{color:#a6bafa}
+textarea{color:transparent;caret-color:#fff;overflow:auto;width:100%;height:100%;scrollbar-width:thin;scrollbar-color:#366061 transparent}
+textarea::selection{background:#68d4c448;color:transparent}
+#status{font:12px/1.65 var(--mono);color:#9ec7bd;padding:9px 16px;border-top:var(--border);overflow-wrap:anywhere;max-height:115px;overflow:auto}
+#status.error,.error{color:#ffac99!important}
+#actions,#files{display:flex;align-items:center;gap:5px;padding:0 12px 12px}
+#actions{border-bottom:var(--border)}
+#actions button{background:#243b46}#actions button:hover{filter:brightness(1.13)}
+#actions #apply{background:var(--light);color:#16352f;margin-left:auto;padding:0 18px}
+#files{padding:10px 12px;gap:0}
+#files button,#files .file{font-size:12px;flex:1;padding:0 9px;color:#d2e5e5}
+#files svg{width:16px}
+.file input{opacity:0;width:1px;position:absolute}
+dialog{border:var(--border);border-radius:22px;background:#11252d;color:#ecfaf5;width:min(92vw,550px);max-height:86dvh;padding:26px;box-shadow:var(--shadow)}
+dialog::backdrop{background:#01161d8c;backdrop-filter:blur(6px)}
+dialog button{background:#365055;float:right}
+dialog h2{font:600 21px Georgia;margin:6px 0 24px}
+dialog h3{font-size:14px;color:var(--light);margin:16px 0 4px}
+dialog p{margin:0;color:#cee1e2;font-size:13px;line-height:1.8}
+dialog pre{white-space:pre-wrap;font:12px/1.6 var(--mono);padding:12px;border-radius:8px;background:#08161b}
+#show{right:20px;top:20px;display:none;opacity:.28}
+#show:hover{opacity:1}
+body.clean #stage>*:not(canvas):not(#show),body.clean #stage:after,body.clean #editor{display:none}
+body.clean #show{display:flex}
+@media(max-width:1100px){#brand small{display:none}#brand strong{font-size:23px}#brand{left:17px}#menu{right:16px}#tabs button{padding:0 12px}}
+@container stage (max-width:880px){
+ #tabs{top:80px}#brand{top:19px;left:18px}#menu{top:17px;right:16px}
+ #measure{top:136px;right:16px}#tools{right:16px;bottom:20px}#caption{left:18px;bottom:78px}
+ h1{font-size:28px}#tabs button{padding:0 12px}
+}
+#stage{container:stage / inline-size}
+@media(max-width:800px){
+ #editor{position:absolute;bottom:0;left:0;width:100%;height:62dvh;border:0;border-top:var(--border);z-index:5}
+ body.edit #stage{height:38dvh}body.edit #caption,body.edit #tools,body.edit #tabs,body.edit #brand{display:none}
+ #editor>header{padding:4px 13px}#files{padding:5px 8px}#actions{padding-bottom:7px}
+}
+@container stage (max-width:620px){
+ #brand{left:13px;gap:6px}#brand strong{font-size:22px}#brand svg{width:32px}#brand small,#codeButton span,#tools .sep{display:none}
+ #menu{right:10px;top:13px}#menu .icon,#codeButton{padding:0;width:34px;height:34px}
+ #tabs{top:66px;max-width:98%;font-size:12px}#tabs button{gap:6px;padding:0 10px;height:33px}
+ #caption{left:20px;bottom:max(13%,100px)}#label{font-size:10px}
+ #tools{left:14px;right:14px;justify-content:space-between;bottom:max(20px,env(safe-area-inset-bottom))}
+ #tools button.icon{width:34px}#transform{padding:0 14px;font-size:13px}
+ #measure{top:117px;max-height:calc(100% - 194px)}
+ #toast{top:118px;width:max-content}
+}
+@media(max-height:515px){#tabs{top:12px}#brand,#caption,#guideButton{display:none}#menu{top:12px}#tabs{left:14px;transform:none}#tools{bottom:10px}}
+</style>
+<main id="stage">
+<canvas id="world" tabindex="0" aria-label="操作できる3Dの世界"></canvas>
+<div id="brand"><svg viewBox="0 0 44 44"><path fill="#fdfaea" d="M5 4h10v26l23-6v10L5 42z"/><path fill="#96efcf" d="M29 0c-.9 9.5-2.5 12.5-10 14 7.5 1.9 9.4 5.3 10 14 1.1-9 3.3-12.3 11-14-7.5-1.6-9.8-5.6-11-14"/></svg><div><strong>Little L</strong><small>WORLD STUDIO</small></div></div>
+<nav id="tabs" class="glass" aria-label="作例"><button data-scene="harbor"><i style="--dot:#e47653"></i>灯台の島</button><button data-scene="garden"><i style="--dot:#cb82cb"></i>空中庭園</button><button data-scene="sands"><i style="--dot:#d69c4d"></i>砂漠の時計</button></nav>
+<div id="menu" class="glass">
+<button id="guideButton" class="icon" data-icon="help" title="操作ガイド"></button>
+<button id="inspect" class="icon" data-icon="chart" title="データ量と描画情報"></button>
+<i class="sep"></i>
+<button id="codeButton" data-icon="code" title="エディター"><span>コード</span></button>
+</div>
+<div id="caption"><div id="label"></div><h1 id="title"></h1></div>
+<div id="tools">
+<div class="glass">
+<button id="play" class="icon" title="一時停止"></button>
+<button id="home" class="icon" data-icon="home" title="視点を戻す"></button>
+<button id="full" class="icon" data-icon="full" title="画面を広く使う (H)"></button>
+</div>
+<button id="transform" data-icon="spark"><span id="next"></span></button>
+</div>
+<section id="measure" hidden><table id="metrics"></table>
+<p>形状と影、水面用の配列・バッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。</p>
+<button id="quality"></button></section>
+<div id="toast" role="status" hidden></div>
+<button id="show" class="icon glass" data-icon="back" title="操作を戻す (H)"></button>
+</main>
+<aside id="editor" hidden>
+<header><b>Little L <span id="ver">/ 1</span></b><span id="barLive">LOCAL</span>
+<button id="undo" class="icon" data-icon="undo" title="元に戻す"></button>
+<button id="redo" class="icon" data-icon="redo" title="やり直す"></button>
+<button id="close" class="icon" data-icon="back" title="閉じる"></button></header>
+<div class="bar"><button id="sceneTab">世界 .ll</button><button id="diffTab">差分 JSON</button><span id="revision"></span></div>
+<div id="pick" hidden><span id="pickId"></span><input id="paint" type="color" title="この形の色"><button id="tint">色を反映</button><button id="deselect" title="選択解除">×</button></div>
+<div id="pad"><pre id="numbers"></pre><pre id="codepre"></pre><textarea id="text" maxlength="262144" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" aria-label="世界の記述を編集"></textarea></div>
+<div id="status" role="status"></div>
+<div id="actions"><button id="reset">再読込</button><button id="apply" data-icon="play">反映する</button></div>
+<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>開く</label><button id="save" data-icon="save">保存</button><button id="ai" data-icon="copy">AIに渡す</button></div>
+</aside>
+<dialog id="guide">
+<button id="dismiss" class="icon" data-icon="back" title="閉じる"></button>
+<h2>Little L · 操作ガイド</h2>
+<h3>世界を動き回る</h3>
+<p>ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。</p>
+<h3>作例を書き換える</h3>
+<p>右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。</p>
+<pre>little 1
+sky #447aaa #fff1bf
+land 0 #819657
+ring grove 8 3
+  rod spire #eebc50 .5 0 2
+end</pre>
+<h3>ほかのAIと作る</h3>
+<p>「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。保存は .ll 形式です。変更はタブを閉じると消えます。</p>
+</dialog>
+<dialog id="transfer"><button class="icon" id="exitCopy" data-icon="back" title="閉じる"></button><h2>AI用の説明と現在の世界</h2><p>下の内容を選んでコピーしてください。</p><textarea id="manualCopy" readonly style="position:static;width:100%;height:44vh;color:white;white-space:pre-wrap;padding:12px"></textarea></dialog>
+<script>
+"use strict";
+// Little L 1. The input is data, never executable JavaScript.
+const limits = Object.freeze({bytes:65536, lines:2048, depth:20, copies:1024, nodes:8192, ops:32});
+const form=new Map(Object.entries({orb:3,box:3,rod:3,hoop:2,tri:9}));
+const groups=new Set(['group','row','ring','scatter','def']);
+const options=new Map(Object.entries({at:3,rot:3,scale:3,spin:3,bob:2,sway:2,near:1}));
+const repeat=new Map([['ring',1],['row',3],['scatter',2]]);
+const globals=new Map([['seed',1],['sun',3],['sky',2],['view',6],['water',2],['land',2],['mat',3]]);
+const surfaces=['matte','rock','wood','leaf','metal','glow'];
+const bad=(msg,n=0)=>{throw new Error((n?'L'+n+'  ':'')+msg)};
+const sizeOf=s=>new TextEncoder().encode(s).length;
+const isColor=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s);
+function validID(s,n){
+  if(!s||!(/^[A-Za-z][A-Za-z0-9_-]{0,47}$/).test(s))bad('IDが不正です '+(s||''),n);
+  return s;
+}
+function number(x,n){
+  if(!x||!(/^-?(?:\d+(?:\.\d*)?|\.\d+)$/).test(x)||Math.abs(+x)>10000||(+x!==0&&Math.abs(+x)<.000001))
+    bad('数値を確認してください '+(x??'（不足）'),n);
+  return +x;
+}
+function atom(s,n){
+  const parts=s?.split(/[~:]/);
+  if(!parts||parts.length>2)bad('引数を確認してください',n);
+  const a=number(parts[0],n);
+  if(parts.length===1)return a;
+  const b=number(parts[1],n),rand=s.includes('~');
+  if(rand&&a>b)bad('乱数の下限が上限を超えています',n);
+  return {a,b,rand};
+}
+function randomUnit(text){
+  let x=2166136261;
+  for(let i=0;i<text.length;i++)x=Math.imul(x^text.charCodeAt(i),16777619);
+  x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+  return ((x^(x>>>16))>>>0)/4294967296;
+}
+function parse(source){
+  if(typeof source!=='string'||source.length>limits.bytes||sizeOf(source)>limits.bytes)bad('入力は64 KiB以内です');
+  if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(source))bad('制御文字は使えません');
+  const lines=source.replace(/\r\n?/g,'\n').split('\n');
+  if(lines.length>limits.lines)bad('行数の上限を超えました');
+  const root={kind:'root',path:'',children:[],end:lines.length};
+  const items=new Map([['',root]]),stack=[root],defs=new Map(),mats=new Map();
+  const settings={seed:1,sky:['#4286ba','#ffefce'],sun:[-4,7,3],view:[6,4,10,0,1,0]};
+  let header=false;
+  for(let i=0;i<lines.length;i++){
+    const n=i+1,line=lines[i].split('//',1)[0].trim();
+    if(!line)continue;
+    if(!header){
+      if(!/^little\s+1$/.test(line))bad('先頭に little 1 が必要です',n);
+      header=true;continue;
+    }
+    const [kind,...words]=line.split(/\s+/),parent=stack.at(-1);
+    if(kind==='end'){
+      if(words.length||stack.length===1)bad('余分な end または引数',n);
+      stack.pop().end=i;continue;
+    }
+    if(kind==='edit'){
+      if(parent!==root||words.length<2)bad('edit は世界直下で対象と変更を指定します',n);
+      const target=words.shift(),path='@edit/'+target;
+      if(items.has(path))bad('同じ個体の edit が重複しています',n);
+      const override={kind,n,id:path,path,start:i,end:i,target,children:[]};
+      for(let t=0;t<words.length;){
+        const key=words[t++];
+        if(key==='tint'&&!override.tint&&isColor(words[t]))override.tint=words[t++];
+        else if(key==='move'&&!override.move)override.move=[0,1,2].map(()=>number(words[t++],n));
+        else if(key==='hide'&&!override.hide)override.hide=true;
+        else bad('edit の引数が不正です '+key,n);
+      }
+      items.set(path,override);continue;
+    }
+    const global=globals.has(kind);
+    if((global||kind==='def')&&parent!==root)bad('世界直下だけで使えます '+kind,n);
+    const id=global?(kind==='mat'?'@mat/'+validID(words[0],n):
+      kind==='land'||kind==='water'?'@ground':'@'+kind):validID(words.shift(),n);
+    const path=(parent===root?'':parent.path+'/')+id;
+    if(items.has(path))bad('IDまたは設定が重複しています '+path,n);
+    const node={kind,id,path,start:i,end:i,n,children:[],opts:{}};
+    items.set(path,node);
+    if(global){
+      if(words.length!==globals.get(kind))bad('引数の数が違います '+kind,n);
+      const color=x=>isColor(x)?x:bad('色は #rrggbb で指定します',n);
+      if(kind==='mat'){
+        if(!surfaces.includes(words[2]))bad('未知の質感 '+words[2],n);
+        mats.set(words[0],[color(words[1]),surfaces.indexOf(words[2])]);
+      }else if(kind==='seed'){
+        if(!/^\d+$/.test(words[0])||+words[0]>2147483647)bad('seed が範囲外です',n);
+        settings.seed=+words[0];
+      }else if(kind==='sky')settings.sky=words.map(color);
+      else if(id==='@ground')settings.ground=[kind,number(words[0],n),color(words[1])];
+      else {
+        const a=words.map(x=>number(x,n));
+        if(kind==='sun'&&a[1]<=0)bad('sun のYは正の値です',n);
+        if(kind==='view'&&Math.hypot(a[0]-a[3],a[2]-a[5])<.001)bad('視線が垂直か長さ0です',n);
+        settings[kind]=a;
+      }
+      continue;
+    }
+    if(kind==='def')defs.set(id,node);else parent.children.push(node);
+    let t=0;
+    function read(count){return Array.from({length:count},()=>atom(words[t++],n))}
+    if(form.has(kind)){
+      node.paint=words[t++];node.args=read(form.get(kind));
+    }else if(kind==='use')node.ref=validID(words[t++],n);
+    else if(repeat.has(kind)){
+      node.count=number(words[t++],n);
+      if(!Number.isInteger(node.count)||node.count<1||node.count>limits.copies)bad('反復数が範囲外です',n);
+      node.args=read(repeat.get(kind));
+    }else if(!groups.has(kind))bad('未知の命令 '+kind,n);
+    while(t<words.length){
+      const name=words[t++];
+      if(!options.has(name)||Object.hasOwn(node.opts,name)||kind==='def')bad('不明または重複した指定 '+name,n);
+      node.opts[name]=read(options.get(name));
+    }
+    if(groups.has(kind)){
+      stack.push(node);
+      if(stack.length>limits.depth)bad('入れ子が深すぎます',n);
+    }
+  }
+  if(!header)bad('little 1 が必要です');
+  if(stack.length>1)bad('end が足りません',stack.at(-1).n);
+  return {lines,items,root,defs,mats,settings};
+}
+function compile(source){
+  const {items,root,defs,mats,settings}=parse(source);
+  const visiting=new Set(),checked=new Map();
+  function check(node,depth){
+    if(depth>limits.depth)bad('参照が深すぎます',node.n);
+    if(visiting.has(node))bad('循環参照 '+node.id,node.n);
+    if(checked.has(node)){
+      const h=checked.get(node);
+      if(depth+h>limits.depth)bad("参照が深すぎます",node.n);
+      return h;
+    }
+    let h=0;
+    visiting.add(node);
+    if(node.ref){
+      if(!defs.has(node.ref))bad('未定義の形 '+node.ref,node.n);
+      h=1+check(defs.get(node.ref),depth+1);
+    }
+    if(form.has(node.kind)&&!mats.has(node.paint)&&!isColor(node.paint))bad('未定義の材 '+node.paint,node.n);
+    for(const child of node.children)h=Math.max(h,1+check(child,depth+1));
+    visiting.delete(node);checked.set(node,h);return h;
+  }
+  check(root,0);for(const def of defs.values())check(def,0);
+  let cost=0,animated=!!(settings.ground?.[0]==='water');
+  const nodes=[];
+  function charge(n,units=1){
+    cost+=units;
+    if(cost>limits.nodes)bad('展開上限を超えました',n);
+  }
+  function visit(list,parent,prefix,index,depth){
+    for(const node of list){
+      const {kind,n}=node,id=prefix+node.id;
+      charge(n);
+      if(depth>limits.depth)bad('展開が深すぎます',n);
+      function values(name,args){
+        return args.map((x,i)=>{
+          if(typeof x==='number')return x;
+          const value=x.rand?x.a+(x.b-x.a)*randomUnit(settings.seed+'/'+id+'/'+name+'/'+i):x.a+x.b*index;
+          if(!x.rand&&Math.abs(value)<=Number.EPSILON*2*(Math.abs(x.a)+Math.abs(x.b*index)))return 0;
+          if(Math.abs(value)>10000||(value!==0&&Math.abs(value)<.000001))bad('展開後の値が範囲外です',n);
+          return value;
+        });
+      }
+      const a=node.args?values('shape',node.args):[];
+      const obj={id,parent,kind,a};
+      for(const [name,args] of Object.entries(node.opts))obj[name]=values(name,args);
+      if(obj.scale?.some(x=>x<=0)||obj.near?.[0]<=0||obj.bob?.[1]<=0||obj.sway?.[1]<=0)
+        bad('倍率・距離・周期は正の値です',n);
+      if(obj.spin||obj.bob||obj.sway)animated=true;
+      if(form.has(kind)){
+        if(kind!=='tri'&&a.some((x,i)=>x<=0&&!(kind==='rod'&&i===1&&x===0)))bad('寸法が不正です',n);
+        if(kind==='tri'){
+          const [x,y,z,u,v,w]=a.slice(3).map((q,j)=>q-a[j%3]);
+          if(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)<1e-10)bad('三角形の面積が小さすぎます',n);
+        }
+        if(kind==='hoop'&&a[0]<=a[1])bad('管半径が大きすぎます',n);
+        obj.mat=mats.get(node.paint)||[node.paint,0];
+      }
+      const at=nodes.push(obj)-1;
+      if(node.count){
+        charge(n,node.count);
+        if(kind!=='row'&&a.some(x=>x<=0))bad('範囲は正の値です',n);
+        for(let i=0;i<node.count;i++){
+          const key=id+'['+i+']',rand=s=>randomUnit(settings.seed+'/'+key+'/'+s);
+          const angle=kind==='ring'?360*i/node.count:kind==='scatter'?360*rand('r'):0;
+          const theta=angle*Math.PI/180;
+          const pos=kind==='row'?a.map(x=>i*x):kind==='ring'?[a[0]*Math.sin(theta),0,a[0]*Math.cos(theta)]:
+              [(rand('x')-.5)*a[0],0,(rand('z')-.5)*a[1]];
+          const j=nodes.push({id:key,kind:'copy',parent:at,at:pos,rot:[0,angle,0]})-1;
+          visit(node.children,j,key+'/',i,depth+1);
+        }
+      }else if(!obj.mat)visit(node.ref?defs.get(node.ref).children:node.children,at,id+'/',index,depth+1);
+    }
+  }
+  visit(root.children,-1,'',0,0);
+  const byId=new Map(nodes.map(obj=>[obj.id,obj]));
+  for(const op of items.values())if(op.kind==='edit'){
+    const item=byId.get(op.target);
+    if(!item)bad('編集対象がなくなりました '+op.target,op.n);
+    if(op.tint){
+      if(!item.mat)bad('tint は個別の形にのみ指定できます',op.n);
+      item.mat=[op.tint,item.mat[1]];
+    }
+    if(op.move)item.at=op.move.map((x,i)=>x+(item.at?.[i]??0));
+    if(op.hide)item.hidden=true;
+  }
+  // Stop multiplicative scales from overflowing a float or collapsing geometry.
+  for(const obj of nodes){
+    const p=nodes[obj.parent];
+    obj.maxScale=(p?.maxScale??1)*(obj.scale?Math.max(...obj.scale):1);
+    obj.minScale=(p?.minScale??1)*(obj.scale?Math.min(...obj.scale):1);
+    if(obj.maxScale>10000||obj.minScale<.00001)bad('合成倍率が範囲外です '+obj.id);
+  }
+  return {settings,nodes,animated,bytes:sizeOf(source),paths:[...items.keys()].slice(1)};
+}
+function edit(source,operation){
+  const {op,path,code}=operation??{};
+  const {items,lines,root}=parse(source),node=items.get(path);
+  if(!node)bad('指定したIDがありません '+path);
+  if(!['add','set','remove'].includes(op)||node===root&&op!=='add')bad('操作が不正です');
+  let block=[];
+  if(op!=='remove'){
+    if(typeof code!=='string'||code.length>limits.bytes)bad('code を確認してください');
+    const part=parse('little 1\n'+code);
+    const top=[...part.items.values()].filter(x=>x!==part.root&&x.path===x.id);
+    if(top.length!==1||op==='set'&&node.id!==top[0].id)bad('一度に1項目、置換は同じIDにしてください');
+    block=part.lines.slice(1);
+  }
+  if(op==='add'){
+    if(node!==root&&!groups.has(node.kind))bad('追加先はブロックにしてください');
+    const k=node===root&&lines.at(-1)===''?lines.length-1:node.end;
+    lines.splice(k,0,...block);
+  }else lines.splice(node.start,node.end-node.start+1,...block);
+  return lines.join('\n');
+}
+class World {
+  constructor(source){this.scene=compile(source);this.source=source;this.revision=0}
+  snapshot(){return {revision:this.revision,source:this.source}}
+  apply(change){
+    if(change?.base!==this.revision)throw Object.assign(new Error('現在の版は '+this.revision+' です。再読してください'),{code:'CONFLICT'});
+    const full=Object.hasOwn(change,'source');
+    if(full===Object.hasOwn(change,'ops'))bad('source か ops の一方が必要です');
+    let source=change.source;
+    if(!full){
+      if(!Array.isArray(change.ops)||!change.ops.length||change.ops.length>limits.ops)bad('操作数が範囲外です');
+      source=change.ops.reduce(edit,this.source);
+    }
+    const next=compile(source);
+    this.source=source;this.scene=next;this.revision++;
+    return this.snapshot();
+  }
+}
+
+const rad=Math.PI/180;
+const len=v=>Math.hypot(...v),unit=v=>{const l=len(v)||1;return v.map(x=>x/l)};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
+function camera(eye,target,up=[0,1,0]){
+  const f=unit(sub(target,eye)),r=unit(cross(f,up)),u=cross(r,f);
+  return {eye,f,r,u};
+}
+// Affine columns x,y,z,translation. R = Y X Z, scale on local axes.
+const zero=[0,0,0],ident=[1,0,0,0,1,0,0,0,1,0,0,0];
+function pose(out,node,p,time){
+  const rot=node.rot||zero,spin=node.spin||zero,at=node.at||zero;
+  const wave=a=>a?a[0]*Math.sin(time*2*Math.PI/a[1]):0;
+  const x=rad*(rot[0]+time*spin[0]),y=rad*(rot[1]+time*spin[1]),z=rad*(rot[2]+time*spin[2]+wave(node.sway));
+  const a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),d=Math.sin(y),e=Math.cos(z),f=Math.sin(z);
+  function column(i,u,v,w,k){
+    out[i]=(p[0]*u+p[3]*v+p[6]*w)*k;
+    out[i+1]=(p[1]*u+p[4]*v+p[7]*w)*k;
+    out[i+2]=(p[2]*u+p[5]*v+p[8]*w)*k;
+  }
+  column(0,c*e+d*b*f,a*f,c*b*f-d*e,node.scale?.[0]??1);
+  column(3,d*b*e-c*f,a*e,d*f+c*b*e,node.scale?.[1]??1);
+  column(6,d*a,-b,c*a,node.scale?.[2]??1);
+  column(9,at[0],at[1]+wave(node.bob),at[2],1);
+  out[9]+=p[9];out[10]+=p[10];out[11]+=p[11];
+}
+function geometry({kind:k,a,mat}){
+  let scale,ratio=0;
+  if(k==='rod'){scale=[Math.max(a[0],a[1]),a[2],Math.max(a[0],a[1])];ratio=(a[1]-a[0])/scale[0]}
+  if(k==='box')scale=a.map(x=>x*.5);
+  if(k==='orb')scale=a;
+  if(k==='hoop'){scale=[a[0],a[0],a[0]];ratio=a[1]/a[0]}
+  if(k==='tri')scale=[1,1,1];
+  return {scale,ratio,style:mat[1],color:parseInt(mat[0].slice(1),16)};
+}
+const shapes=['box','orb','rod','hoop','tri'];
+const sides=[6,12,24,48];
+function vertexCount(k,s){
+  return [36,3*s*s,12*s,3*s*s,3][k];
+}
+// One packed affine record per submitted instance, no per-world vertex meshes.
+class Batch {
+  constructor(scene,previous){
+    this.scene=scene;
+    this.frames=new Float32Array(12*scene.nodes.length);
+    this.transforms=scene.nodes.map((_,i)=>this.frames.subarray(i*12,i*12+12));
+    this.data=scene.nodes.map(n=>n.mat?geometry(n):null);
+    this.count=this.data.filter(Boolean).length;
+    this.reuse=previous?.length===16*this.count;
+    this.stream=this.reuse?previous:new Float32Array(16*this.count);
+    this.scratch=new Float32Array(16);
+    this.buckets=Array.from({length:20},()=>[]);
+    this.mask=new Uint8Array(scene.nodes.length);
+  }
+  update(time,cam,height,aspect,quality=1){
+    const {nodes}=this.scene,buckets=this.buckets;
+    for(const b of buckets)b.length=0;
+    let triangles=0,visible=0,dropped=0;
+    for(let i=0;i<nodes.length;i++){
+      const obj=nodes[i],par=obj.parent,m=this.transforms[i],data=this.data[i];
+      if(obj.hidden||(par>=0&&this.mask[par])){this.mask[i]=1;continue}
+      pose(m,obj,par<0?ident:this.transforms[par],time);
+      const x=m[9]-cam.eye[0],y=m[10]-cam.eye[1],z=m[11]-cam.eye[2];
+      if(obj.near&&x*x+y*y+z*z>obj.near[0]**2){this.mask[i]=1;dropped++;continue}
+      this.mask[i]=0;
+      if(!data)continue;
+      const depth=x*cam.f[0]+y*cam.f[1]+z*cam.f[2];
+      const radius=obj.maxScale*(obj.kind==='tri'?Math.hypot(...obj.a):len(data.scale));
+      const px=height*quality*radius/Math.max(.03,depth);
+      const project=v=>Math.abs(x*v[0]+y*v[1]+z*v[2]);
+      const onScreen=depth+radius>0&&project(cam.r)<depth*.47*aspect+(1+aspect)*radius&&project(cam.u)<depth*.47+2*radius;
+      // Off-camera objects can still cast shadows and appear in water.
+      if(onScreen)visible++;
+      const kind=shapes.indexOf(obj.kind);
+      const requested=(kind===0||kind===4)?0:!onScreen||px<13?0:px<56?1:px<195?2:3;
+      let lod=requested;
+      while(lod&&triangles+vertexCount(kind,sides[lod])/3+(this.count-visible)*48>1000000)lod--;
+      buckets[kind*4+lod].push(i);triangles+=vertexCount(kind,sides[lod])/3;
+    }
+    let cursor=0,first=this.stream.length,end=0;
+    for(const bucket of buckets)for(const i of bucket){
+      const m=this.transforms[i],d=this.data[i],a=nodes[i].a;
+      const tri=nodes[i].kind==='tri',out=this.scratch,j=0;
+      for(let axis=0;axis<3;axis++){
+        if(tri){
+          const p=k=>m[axis]*a[k]+m[3+axis]*a[k+1]+m[6+axis]*a[k+2];
+          out[j+axis]=p(3)-p(0);out[j+4+axis]=p(6)-p(0);
+          out[j+8+axis]=0;out[j+12+axis]=m[9+axis]+p(0);
+        }else{
+          out[j+axis]=m[axis]*d.scale[0];out[j+4+axis]=m[3+axis]*d.scale[1];
+          out[j+8+axis]=m[6+axis]*d.scale[2];out[j+12+axis]=m[9+axis];
+        }
+      }
+      out[j+3]=d.ratio;out[j+7]=d.color;out[j+11]=d.style;out[j+15]=i+1;
+      for(let k=0;k<16;k++)if(out[k]!==this.stream[cursor+k]){
+        this.stream.set(out,cursor);
+        first=Math.min(first,cursor);end=cursor+16;break;
+      }
+      cursor+=16;
+    }
+    this.begin=first;this.length=Math.max(0,end-first);
+    return {instances:cursor/16,visible,triangles,dropped,used:cursor*4};
+  }
+}
+
+// Common procedural surface library. All shader inputs are numbers.
+const header=`#version 300 es
+precision highp float;
+precision highp int;
+uniform vec3 eye,f,r,u,light,center,sx,sy;
+uniform float aspect,extent,time,plane;
+uniform int pass;
+const float focal=2.12, zn=.04,zf=550.;
+vec3 inSun(vec3 p){
+  vec3 q=p-center;
+  return vec3(dot(q,sx),dot(q,sy),-.36*dot(q,light))/extent;
+}
+`;
+const surface=`
+uniform vec3 horizon,sky,soil;
+uniform sampler2D depthMap;
+uniform int terrain;
+uniform float texel;
+out vec4 frag;
+float sat(float t){return clamp(t,0.,1.);}
+float hash(vec2 p){
+  vec3 v=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+  v+=dot(v,v.yzx+33.33);
+  return fract((v.x+v.y)*v.z);
+}
+float noise(vec2 p){
+  vec2 i=floor(p),s=fract(p);s=s*s*(3.-2.*s);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),s.x),mix(hash(i+vec2(0,1)),hash(i+1.),s.x),s.y);
+}
+float fb(vec2 p){return .55*noise(p)+.27*noise(p*2.09)+.13*noise(p*4.17)+.05*noise(p*9.2);}
+float shadow(vec3 p,vec3 n){
+  if(texel<=0.)return 1.;
+  vec3 a=inSun(p+n*texel*extent*1.27)*.5+.5;
+  float e=max(abs(a.x-.5),abs(a.y-.5));
+  if(e>=.5||a.z>.999||a.z<.001)return 1.;
+  float s=0.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    float z=texture(depthMap,a.xy+vec2(x,y)*texel).x;
+    s+=step(a.z-.34*texel,z);
+  }
+  return mix(s/9.,1.,smoothstep(.43,.5,e));
+}
+float daylight(){return smoothstep(.19,.84,dot(horizon,vec3(.31,.56,.13)));}
+vec3 skyColor(vec3 d){
+  float h=sqrt(sat(d.y*1.4)),day=daylight(),l=sat(dot(d,light));
+  vec3 c=mix(horizon,sky,h);
+  if(d.y>.005){
+    vec2 p=d.xz/(d.y+.12);
+    float cloud=fb(p*vec2(.65,1.44)+vec2(4.,.8));
+    c=mix(c,mix(sky,vec3(1.,.996,.94),.85*day+.05),
+      smoothstep(.47,.77,cloud)*.86*smoothstep(.02,.25,d.y));
+    vec2 v=d.xy*340.+d.z*111.;
+    float star=smoothstep(.995,1.,hash(floor(v)))*(1.-smoothstep(.0,.45,length(fract(v)-.5)));
+    c+=star*(1.-day)*smoothstep(.0,.28,d.y);
+  }
+  c+=vec3(1.,.761,.462)*day*(.26*pow(l,9.)+.52*pow(l,127.));
+  return mix(c,mix(vec3(.98,.99,1.),vec3(1.,.992,.86),day),smoothstep(.9988,.999,l));
+}
+vec3 fog(vec3 c,float z){
+  return mix(c,horizon,1.-exp(-.011*max(0.,z-5.)));
+}
+`;
+const meshVertex=header+`
+layout(location=0) in vec4 colX;
+layout(location=1) in vec4 colY;
+layout(location=2) in vec4 colZ;
+layout(location=3) in vec4 base;
+uniform int kind,sides;
+out vec3 pos,norm,local;
+flat out float identity;
+flat out vec3 paint;
+flat out float style;
+const float tau=6.28318530718;
+void main(){
+  int a=gl_VertexID,j=a%6,cell=a/6;
+  int i=int(j==1||j==4||j==5),k=int(j==2||j==3||j==5);
+  mat3 m=mat3(colX.xyz,colY.xyz,colZ.xyz);
+  vec3 p=vec3(0),n=vec3(0);
+  float ratio=colX.w;
+  if(kind==0){
+    vec2 v=vec2(i,k)*2.-1.;float side=cell%2==0?-1.:1.;
+    if(cell<2){p=vec3(side,v);n.x=side;}
+    else if(cell<4){p=vec3(v.x,side,v.y);n.y=side;}
+    else {p=vec3(v,side);n.z=side;}
+  }else if(kind==4){
+    p=vec3(float(a==1),float(a==2),0);n.z=1.;
+  }else{
+    float phi=tau*float(cell%sides+i)/float(sides);
+    vec3 b=vec3(cos(phi),0,sin(phi));
+    if(kind==1){
+      float t=tau*float(cell/sides+k)/float(sides)-tau*.25;
+      n=cos(t)*b+vec3(0,sin(t),0);p=n;
+    }else if(kind==2){
+      if(cell<sides){
+        p=b*(1.+min(0.,k==0?-ratio:ratio));p.y=float(k);
+        n=b-vec3(0,ratio,0);
+      }else{
+        int cap=int(j>=3);
+        float t=tau*float(cell%sides+int(j%3==1))/float(sides);
+        p=vec3(cos(t),0,sin(t))*(j%3==2?0.:1.+min(0.,cap==0?-ratio:ratio));
+        p.y=float(cap);n.y=cap==0?-1.:1.;
+      }
+    }else{
+      float t=tau*float(cell/sides+k)*2./float(sides);
+      n=cos(t)*b+vec3(0,sin(t),0);p=b+ratio*n;
+    }
+  }
+  pos=base.xyz+m*p;
+  local=p;
+  norm=normalize(cross(m[1],m[2])*n.x+cross(m[2],m[0])*n.y+cross(m[0],m[1])*n.z);
+  style=colZ.w;identity=base.w;
+  uint hex=uint(colY.w);paint=vec3(hex>>16,(hex>>8)&255u,hex&255u)/255.;
+  vec3 v=pos-eye;
+  float z=dot(v,f);
+  gl_Position=pass==1?vec4(inSun(pos),1.):vec4(focal*dot(v,r)/aspect,focal*dot(v,u),((zf+zn)*z-2.*zf*zn)/(zf-zn),z);
+}
+`;
+const meshFragment=header+surface+`
+in vec3 pos,norm,local;
+flat in float identity;
+flat in vec3 paint;
+flat in float style;
+void main(){
+  if(pass==1){frag=vec4(1);return;}
+  if(pass==3){
+    if(terrain!=0&&eye.y>plane&&pos.y<plane)discard;
+    frag=vec4(mod(identity,256.)/255.,floor(identity/256.)/255.,1.,1.);return;
+  }
+  if(pass==2&&pos.y<plane)discard;
+  vec3 n=normalize(norm),view=normalize(eye-pos);
+  if(dot(n,view)<0.)n=-n;
+  float day=daylight(),ao=shadow(pos,n);
+  float diffuse=dot(n,light),sunny=sat(.85*diffuse+.15)*ao;
+  vec3 col=paint;
+  vec2 a=local.xy+local.z*vec2(.73,.44);
+  if(style==1.){
+    float stain=fb(a*6.)-.5;
+    col*=1.+.32*stain+.085*(noise(a*88.)-.5);
+  }else if(style==2.){
+    float line=abs(sin(a.x*55.+4.*noise(a*4.)+local.y*2.));
+    col*=.86+.14*line+.12*(noise(a*20.)-.5);
+  }else if(style==3.){
+    sunny+=.45*ao*max(0.,-diffuse);
+    col*=.84+.2*sat(.45+local.y);
+  }
+  vec3 bounce=mix(vec3(.32,.40,.62),vec3(.60,.68,.76),day)+n.y*.102;
+  vec3 direct=mix(vec3(.29,.41,.56),vec3(.64,.537,.34),day);
+  vec3 c=col*(bounce+sunny*direct);
+  float edge=pow(1.-sat(dot(n,view)),3.);
+  c+=edge*(.04+.16*sunny)*horizon;
+  if(style==4.){
+    vec3 reflectance=reflect(-view,n);
+    c=mix(c,col*(.4+.78*skyColor(reflectance)),.59);
+    c+=vec3(1.,.945,.805)*ao*.78*pow(sat(dot(reflectance,light)),66.);
+  }else if(style==5.){
+    c=paint*(1.03+.27*max(0.,dot(view,n)));
+  }
+  frag=vec4(fog(c,length(eye-pos)),1.);
+}
+`;
+const envVertex=header+`
+out vec2 clip;
+void main(){
+  clip=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+  gl_Position=vec4(clip,1.,1.);
+}
+`;
+const envFragment=header+surface+`
+in vec2 clip;
+uniform sampler2D mirror;
+uniform int reflectOn;
+void main(){
+  vec3 d=normalize(f*focal+clip.x*aspect*r+clip.y*u);
+  vec3 c=skyColor(d);
+  gl_FragDepth=1.;
+  float t=(plane-eye.y)/min(-.0001,d.y);
+  if(pass==0&&terrain!=0&&t>zn&&d.y<-.0001&&t<zf){
+    vec3 p=eye+t*d;
+    gl_FragDepth=clamp((1.-zn/(t*dot(d,f)))*zf/(zf-zn),0.,1.);
+    float sh=shadow(p,vec3(0,1,0)),day=daylight();
+    if(terrain==1){
+      float g=fb(p.xz*.47)-.5;
+      float grain=(noise(p.xz*70.)-.5)*(1.-smoothstep(4.,32.,t));
+      c=soil*(1.+.28*g+.13*grain)*(.57+.43*sh)*(.54+.46*day);
+    }else{
+      vec2 flow=p.xz*vec2(1.32,4.1);
+      float a=noise(flow+vec2(time*.38,time*.81));
+      float b=noise(flow*2.1+vec2(.24,-.67)*time);
+      float w=(a-.5)*.65+(b-.5)*.35;
+      vec2 uv=clip*.5+.5+vec2(.012*(a-.5),.095*w)/max(1.,t*.072);
+      vec3 refl=reflectOn==1?texture(mirror,clamp(uv,.002,.998)).rgb:skyColor(d*vec3(1,-1,1));
+      float fresnel=pow(1.+d.y,3.);
+      vec3 base=soil*(.71+.31*sh)*(.73+.27*day)+.093*w;
+      c=mix(base,refl,.24+.63*fresnel);
+      float sparkle=pow(sat(dot(reflect(d,normalize(vec3((b-.5)*.18,1.,.32*w))),light)),191.);
+      c+=sh*vec3(1.,.86,.59)*sparkle+smoothstep(.3,.48,w)*.2;
+    }
+    c=mix(fog(c,t),c*.0+skyColor(d),smoothstep(150.,390.,t));
+  }
+  frag=vec4(c+(hash(gl_FragCoord.xy)-.5)*.009,1.);
+}
+`;
+
+
+
+
+function pipeline(g,vert,frag){
+  const program=g.createProgram();
+  for(const [type,text] of [[g.VERTEX_SHADER,vert],[g.FRAGMENT_SHADER,frag]]){
+    const s=g.createShader(type);g.shaderSource(s,text);g.compileShader(s);
+    if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
+    g.attachShader(program,s);g.deleteShader(s);
+  }
+  g.linkProgram(program);
+  if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
+  const vars={};
+  for(let i=0;i<g.getProgramParameter(program,g.ACTIVE_UNIFORMS);i++){
+    const name=g.getActiveUniform(program,i).name;
+    vars[name]=g.getUniformLocation(program,name);
+  }
+  return {program,vars};
+}
+function targetBuffer(g,width,height,depthOnly){
+  const fb=g.createFramebuffer(),tex=g.createTexture();
+  g.bindFramebuffer(g.FRAMEBUFFER,fb);
+  g.bindTexture(g.TEXTURE_2D,tex);
+  g.texStorage2D(g.TEXTURE_2D,1,depthOnly?g.DEPTH_COMPONENT16:g.RGB565,width,height);
+  for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,depthOnly?g.NEAREST:g.LINEAR);
+  for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);
+  g.framebufferTexture2D(g.FRAMEBUFFER,depthOnly?g.DEPTH_ATTACHMENT:g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tex,0);
+  let rb;
+  if(depthOnly){g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)}
+  else{
+    rb=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,rb);
+    g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT16,width,height);
+    g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,rb);
+  }
+  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Framebuffer unavailable');
+  g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindTexture(g.TEXTURE_2D,null);
+  return {fb,tex,width,height,bytes:width*height*(depthOnly?2:4),
+    dispose(){g.deleteTexture(tex);g.deleteFramebuffer(fb);if(rb)g.deleteRenderbuffer(rb)}};
+}
+class Renderer{
+  constructor(canvas){
+    this.canvas=canvas;
+    const g=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
+    if(!g)throw Error('WebGL 2 対応ブラウザで開いてください');
+    this.objects=pipeline(g,meshVertex,meshFragment);
+    this.background=pipeline(g,envVertex,envFragment);
+    this.buffer=g.createBuffer();this.vao=g.createVertexArray();
+    g.bindVertexArray(this.vao);
+    for(let i=0;i<4;i++){g.enableVertexAttribArray(i);g.vertexAttribDivisor(i,1)}
+    g.bindVertexArray(null);
+    g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);
+    this.lite=false;
+  }
+  dispose(){
+    const g=this.gl;this.shadow?.dispose();this.reflection?.dispose();
+    g.deleteVertexArray(this.vao);g.deleteBuffer(this.buffer);
+    for(const q of [this.objects,this.background])g.deleteProgram(q.program);
+  }
+  render(scene,time=0,view=scene.settings.view,pick=null){
+    const g=this.gl,{width,height}=this.canvas,aspect=width/height;
+    if(!width||!height)return;
+    const q=scene.settings,water=q.ground?.[0]==='water';
+    const cam=camera(view.slice(0,3),view.slice(3,6));
+    const ground=q.ground?.[1]||0,light=unit(q.sun),center=q.view.slice(3);
+    const sx=unit(cross(light,Math.abs(light[1])>.99?[1,0,0]:[0,1,0])),sy=cross(sx,light);
+    const extent=Math.min(65,Math.max(9,len(sub(q.view.slice(0,3),center))*.96));
+    const side=this.lite?0:768,refl=water&&!this.lite;
+    if((this.shadow?.width??0)!==side){
+      this.shadow?.dispose();this.shadow=side?targetBuffer(g,side,side,true):null;
+    }
+    if(!!this.reflection!==refl){
+      this.reflection?.dispose();this.reflection=refl?targetBuffer(g,512,320,false):null;
+    }
+    const shadow=this.shadow,mirror=this.reflection;
+    const fresh=this.batch?.scene!==scene;
+    if(fresh)this.batch=new Batch(scene,this.batch?.stream);
+    const b=this.batch,stats=b.update(time,cam,height,aspect,this.lite?.58:1);
+    g.bindBuffer(g.ARRAY_BUFFER,this.buffer);
+    if(fresh&&!b.reuse)g.bufferData(g.ARRAY_BUFFER,b.stream.byteLength,g.DYNAMIC_DRAW);
+    if(b.length)g.bufferSubData(g.ARRAY_BUFFER,b.begin*4,b.stream,b.begin,b.length);
+    let draws=0;
+    const sky=rgb(q.sky[0]),horizon=rgb(q.sky[1]),soil=rgb(q.ground?.[2]||'#000000');
+    function bind(unit,texture){g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,texture||null)}
+    function use({program,vars:v},pass,c){
+      g.useProgram(program);
+      const set=(name,val)=>{if(v[name])g.uniform3fv(v[name],val)};
+      for(const name of ['eye','f','r','u'])set(name,c[name]);
+      set('light',light);set('sx',sx);set('sy',sy);set('center',center);
+      set('sky',sky);set('horizon',horizon);set('soil',soil);
+      const floats={extent,time,aspect,plane:ground,texel:side?1/side:0};
+      const ints={pass,depthMap:0,mirror:1,terrain:water?2:q.ground?1:0,reflectOn:mirror?1:0};
+      for(const k in floats)if(v[k])g.uniform1f(v[k],floats[k]);
+      for(const k in ints)if(v[k])g.uniform1i(v[k],ints[k]);
+    }
+    const draw=(pass,c,dest)=>{
+      bind(0,pass===1?null:shadow?.tex);bind(1,pass===0?mirror?.tex:null);
+      g.bindFramebuffer(g.FRAMEBUFFER,dest?.fb||null);
+      g.viewport(0,0,dest?.width||width,dest?.height||height);
+      g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);
+      if(pass===0||pass===2){
+        g.bindVertexArray(null);use(this.background,pass,c);
+        g.drawArrays(g.TRIANGLES,0,3);draws++;
+      }
+      g.bindVertexArray(this.vao);use(this.objects,pass,c);
+      let offset=0;
+      for(let i=0;i<b.buckets.length;i++){
+        const count=b.buckets[i].length;if(!count)continue;
+        const kind=i>>2,s=sides[i%4];
+        g.uniform1i(this.objects.vars.kind,kind);g.uniform1i(this.objects.vars.sides,s);
+        for(let j=0;j<4;j++)g.vertexAttribPointer(j,4,g.FLOAT,false,64,offset+j*16);
+        g.drawArraysInstanced(g.TRIANGLES,0,vertexCount(kind,s),count);
+        offset+=count*64;draws++;
+      }
+      g.bindVertexArray(null);
+    };
+    if(pick){
+      const [x,y]=pick,pixel=new Uint8Array(4);
+      g.disable(g.DITHER);g.enable(g.SCISSOR_TEST);g.scissor(x,y,1,1);
+      draw(3,cam,null);g.readPixels(x,y,1,1,g.RGBA,g.UNSIGNED_BYTE,pixel);
+      g.disable(g.SCISSOR_TEST);g.enable(g.DITHER);
+      return pixel[2]===255?scene.nodes[pixel[0]+256*pixel[1]-1]?.id:null;
+    }
+    if(shadow)draw(1,cam,shadow);
+    if(mirror){
+      const flip=([x,y,z])=>[x,-y,z];
+      const ref={eye:flip(cam.eye),f:flip(cam.f),r:flip(cam.r),u:flip(cam.u)};
+      ref.eye[1]+=2*ground;draw(2,ref,mirror);
+    }
+    draw(0,cam,null);
+    return {...stats,draws,uploaded:b.length*4,cpuArrays:b.scratch.byteLength+b.stream.byteLength+b.frames.byteLength+b.mask.byteLength,
+      gpuInstances:b.stream.byteLength,shadow:shadow?.bytes||0,reflection:mirror?.bytes||0};
+  }
+}
+
+const manual="# Little L 1　言語リファレンス\n\nUTF-8の行指向の記述言語。先頭は `little 1`。空白区切り、空行と `//` 以降は無視。右手系、+Yが上、長さはm、角度は度。まずはこのファイルだけで新しい世界を書けるか試してください。\n\n```text\nlittle 1\nseed 81\nview 6 4 10 0 1 0\nsky #5a9ec2 #ffebc5\nsun -6 7 4\nwater 0 #39979a\nmat stone #ded0aa rock\ndef beacon\n  rod foot stone 0.55 0.3 2.2\n  orb lamp #ffd45f 0.35 0.35 0.35 at 0 2.3 0\nend\nring towers 7 3\n  use tower beacon\nend\n```\n\n## 世界設定（トップレベルで任意に各一行）\n\n- `seed 整数` 0〜2147483647。省略時 1。\n- `view 目X 目Y 目Z 注視X 注視Y 注視Z`。視点と注視点は水平方向に少し離す。\n- `sky 天頂色 地平色` と `sun X Y Z`（太陽へ向かうベクトル、Yは正）。色は常に `#rrggbb`。\n- `water 高さ 色` または `land 高さ 色`。水平面を一つ。両方省くと空だけ。\n- `mat 名前 色 質感`。名前が異なれば何個でも。質感は `matte`、`rock`、`wood`、`leaf`、`metal`、`glow`。発光は表面だけ。形の「材」には名前か色を直接指定。\n\n## 形\n\n各行の2語目はID。英字始まり、英数字・ハイフン・下線の48文字以内。同じ階層で重複不可。形は中央が原点（rodは底面の中心）。\n\n```text\norb  ID 材 半径X 半径Y 半径Z\nbox  ID 材 幅 高さ 奥行\nrod  ID 材 底半径 上半径 高さ\nhoop ID 材 大半径 管半径\ntri  ID 材 X1 Y1 Z1 X2 Y2 Z2 X3 Y3 Z3\n```\n\nrod は+Y方向の円柱・円錐台、上半径を0にすれば円錐。hoop はXZ面のドーナツ。tri は両面。大きさは正、hoopの管半径は大半径より小さく。\n\n## 組み合わせ\n\n```text\ndef 名前\n  ... 共通形。トップレベルにだけ定義可能。直接は表示しない\nend\nuse ID 名前\ngroup ID\n  ... 部品を同じ座標系にまとめる\nend\nrow ID 個数 間隔X 間隔Y 間隔Z\n  ... 原点から順に複製\nend\nring ID 個数 半径\n  ... +ZからXZ平面上に等間隔。各コピーは+Zを外に向ける\nend\nscatter ID 個数 幅 奥行\n  ... 原点中心の長方形の中へ置き、方位をランダム化\nend\n```\n\nブロックには `end` 必須（use は一行）。入れ子と定義の再使用可。循環参照不可。個数は1〜1024の固定整数。\n\n形、use、group、row、ring、scatter の行末に以下を任意の順で各一回付ける。繰り返しの行に付けると集合全体に作用する。個々を変えるには内側の行に付ける。\n\n- `at x y z` 位置、`rot x y z` 回転、`scale x y z` 正の倍率。拡縮→Z→X→Y回転→移動の順。\n- `spin x y z` 各軸の回転速度（度/秒）。`bob 振幅 周期` は上下動、`sway 角度 周期` はZ軸を中心に揺れる。周期は秒。原点が支点。\n- `near 距離` カメラからその原点までの距離が指定値を超えたら子を含めて描かない。\n- 形と変換の数値を `最小~最大` にすると seed と展開先のID・添字・引数名で決まる乱数。`初期値:増分` は一番内側の繰り返しの添字（0始まり）に比例。例 `at 0 0:0.25 0`。入れ子の無いところでは初期値。設定と繰り返し個数は固定値にする。\n- 数値は十進、小数と負数可。絶対値は0または0.000001〜10000。三角形の面積は5×10⁻¹¹以上。式や任意コード、外部参照はない。\n\n1文書65,536 B・2,048行、展開後8,192ノード、深さ20（参照と定義を含む）、一括32操作まで。\n\n未使用のdefの寸法や周期は展開時にはじめて検査する。\n\n## 複製した一個だけを変える\n\n世界の直下に `edit 展開ID tint 色 move X Y Z hide` を置く。tint（形の色）、move（親座標で元の配置に足す移動量）、hide（子も隠す）から一つ以上を選ぶ。各対象に一行まで。数値と色は固定。スタジオでは形をダブルクリックすると展開IDを確認できる。\n\n冒頭の例で3本目の灯だけ青くするなら `edit towers[2]/tower/lamp tint #00caff` と末尾に一行足す。添字は0から、展開経路にはuseのIDを使う。def自体の名前は入れない。輪の中の3本目全体を隠すには `edit towers[2] hide`。保存と再読込で復元する。対象が消える変更では同時にeditも取り除く。添字を別の意味に再利用した場合、意味の変化は検出できない。\n\n初回はルートへadd、変更は `@edit/towers[2]/tower/lamp` にset、解除は同じパスにremove。\n\n## 稼働中の書き換え\n\n`new World(source)` は版0。現在の `{revision,source}` を `snapshot()` で読み、`apply` に次の形のJSONを一つ渡す。\n\n```json\n{\"base\":0,\"ops\":[{\"op\":\"set\",\"path\":\"beacon/lamp\",\"code\":\"orb lamp #fa6840 .5 .5 .5 at 0 2.3 0\"},{\"op\":\"add\",\"path\":\"\",\"code\":\"orb moon #ffffcc 2 2 2 at -6 6 -7\"}]}\n```\n\n- path は**記述上の**IDを `/` でつないだもの。複製一個だけを変える場合は上記のeditを使う。定義内を変えると全使用箇所に反映される。\n- `set` は指定箇所の行またはブロック全体を同一IDで置換。`remove` は code 不要。`add` は指定ブロック末尾へ追加（空文字列なら世界の直下）。各操作のcodeは1項目分、複数行はJSONの `\\n`。\n- 設定のパスは `@view`、`@sky`、`@sun`、`@seed`、`@ground`（水または地面）、`@mat/名前`。既存の設定変更にはset、未定義ならルートにadd。\n- 一括置換は `{\"base\":0,\"source\":\"little 1\\n...\"}`。変更は1件ずつ順番に解決し、最終状態の検証成功時だけ一度版を進める。古い版、文法エラー、参照ミス、上限超過は全体を棄却。エラー時は再読して修正する。";
+const presets={"harbor":{"src":"little 1\n// 潮待ちの灯台  ·  An island post office in the inner sea\nseed 1321\nview 10 5.6 15 0 2.36 0\nsky #3697cc #ffefce\nsun -4 7 5\nwater 0 #137e90\n\nmat wall #fff1cc matte\nmat stripe #d74832 matte\nmat tile #aa3a23 wood\nmat trim #153946 metal\nmat glass #286776 metal\nmat brass #ffb344 metal\nmat lamp #ffe294 glow\nmat oak #a95930 wood\nmat cliff #736967 rock\nmat pale #baa58a rock\nmat sod #96aa43 leaf\nmat pine #195645 leaf\nmat moss #39824c leaf\nmat sail #fff7dc matte\n\n// Reusable vocabulary in this file only\ndef cypress\n  rod trunk oak .12 .085 .57\n  orb leaf pine .29 1.05 .29 at 0 1.22 0\n  orb crown moss .246 .76 .24 at -.03 1.55 .02\nend\ndef cottage\n  box house wall 2 1.26 1.57 at 0 .63 0\n  tri gable wall -1 1.26 .785 1 1.26 .785 0 2 .785\n  tri back wall -1 1.26 -.785 1 1.26 -.785 0 2 -.785\n  box roofL tile 1.48 .13 1.96 at -.54 1.61 0 rot 0 0 36\n  box roofR stripe 1.48 .13 1.96 at .54 1.61 0 rot 0 0 -36\n  box chimney wall .27 1 .26 at .58 1.79 -.37\n  box cap tile .32 .1 .32 at .58 2.29 -.37\n  box door trim .44 .96 .06 at .25 .48 .79\n  orb knob brass .04 .04 .04 at .37 .51 .84\n  box window glass .42 .46 .04 at -.51 .74 .79\n  box bar wall .035 .47 .06 at -.51 .74 .8\n  box flower oak .54 .14 .16 at -.51 .48 .86\n  row side 2 0 0 .69\n    box pane glass .04 .39 .35 at 1 .78 -.39\n    box sill wall .09 .07 .44 at 1 .55 -.39\n  end\n  orb eye trim .15 .15 .06 at 0 1.55 .79\nend\ndef post\n  rod pile oak .091 .084 1.03\n  rod band trim .088 .088 .09 at 0 .83 0\n  rod cap wall .085 .085 .10 at 0 1 0\nend\ndef skiff\n  orb hull stripe .46 .26 1.2\n  orb rim sail .465 .12 1.18 at 0 .135 0\n  orb inside oak .39 .1 1.03 at 0 .2 0\n  rod mast oak .04 .028 2.19 at 0 .2 0\n  tri main sail .005 2.32 .073 .01 .52 .08 .16 .52 1.05\n  tri jib #ffb234 0 2.08 -.105 -.12 .48 -1.07 0 .48 -.09\n  tri pennant stripe 0 2.41 0 0 2.23 0 -.07 2.32 .58\nend\ndef gull\n  tri a sail 0 0 0 -.51 .19 -.04 -.22 -.02 .19\n  tri b sail 0 0 0 .51 .19 -.04 .22 -.02 .19\n  orb body sail .062 .05 .18\nend\n\n// Outer sea and stepped rocky coast\nring horizon 42 48\n  orb isle #7ca7a9 3~10 1~6 3~7 at 0 -1 0\nend\nring middle 16 30\n  rod ridge #568f92 1.3~4 .55~1.2 .8~3.8 at 0 -.4 0\nend\ngroup island\n  rod base cliff 3.96 3.37 1.42 at 0 -.48 0\n  rod meadow sod 3.42 3.23 .25 at 0 .88 0\n  ring cliffs 33 3.32\n    rod basalt cliff .44~.78 .25~.52 .62~1.48 at 0 -.39 0 rot -12~6 0 0\n    orb boulder pale .22~.49 .31~.61 .26~.52 at 0 .01 .67\n    orb weed moss .26~.54 .12~.39 .22~.46 at 0 .9 -.06\n  end\n  ring ledge 21 4.4\n    orb pool cliff .27~.68 .13~.45 .29~.51 at 0 -.11 0\n  end\n  use west cottage at -1.43 1.12 1.17 rot 0 19 0 scale .91 .91 .91\n  use east cottage at 1.48 1.12 -.29 rot 0 56 0 scale .84 .84 .84\n  use left cypress at -2.63 1.08 .49 scale 1 1.35 1\n  use right cypress at 2.53 1.08 -.88\n  row grove 5 .82 0 -.1 at -1.9 1.08 -1.64\n    use tree cypress scale 1 .78~1.45 1\n  end\n  scatter flowers 94 3.4 1.22 at .42 1.11 1.55 near 27\n    orb bloom #ffce51 .055 .034~.14 .056\n  end\nend\n\ngroup beacon at -.47 1.1 -.53\n  rod base pale 1.16 1.03 .45\n  rod low wall 1.02 .84 1.7 at 0 .44 0\n  rod red stripe .844 .73 1.12 at 0 2.13 0\n  rod high wall .734 .621 1.14 at 0 3.24 0\n  rod gallery trim .67 1.04 .22 at 0 4.37 0\n  rod walk wall 1.05 1.05 .112 at 0 4.583 0\n  hoop rim trim .99 .026 at 0 5.074 0\n  ring rail 22 .99 at 0 4.67 0\n    rod pillar trim .019 .019 .42\n  end\n  ring lantern 8 .54 at 0 4.68 0\n    rod stud trim .045 .044 .87\n  end\n  orb light lamp .433 .407 .433 at 0 5.14 0\n  group lens at 0 5.16 0 spin 0 45 0\n    orb flare lamp .19 .18 .102 at 0 0 .57\n    box plate brass .44 .48 .07 at 0 0 -.37\n  end\n  rod eave trim .772 .79 .119 at 0 5.53 0\n  rod hat stripe .852 .128 .59 at 0 5.64 0\n  rod needle brass .053 .018 .53 at 0 6.21 0\n  orb bead brass .091 .091 .091 at 0 6.74 0\n  box door trim .48 1.2 .185 at 0 .91 .92\n  orb window glass .121 .178 .094 at 0 3.78 .697\n  orb port glass .111 .167 .097 at .65 1.54 .628\nend\n\ngroup pier at 1 .04 2.4 rot 0 18 0\n  row deck 21 0 0 .205\n    box slat oak 1.38~1.5 .124 .191 at 0 .51 0\n  end\n  row pairs 5 0 0 1\n    use l post at -.62 0 0\n    use r post at .62 0 0\n  end\n  row stair 5 0 0 .18\n    box tread pale 1.02 .16 .19 at 0 1:-.11 -.49\n  end\nend\nuse moored skiff at 4.1 .092 2.84 rot 0 -39 -3 bob .062 3 sway 2 4\nuse afloat skiff at -5 .085 1.97 rot 0 -54 2 bob .071 4 scale 1.21 1.21 1.21\ngroup birds spin 0 -6 0\n  scatter flight 7 3.1 2.5 at 3 6.1 -.85\n    use tern gull at 0 -.5~.7 0 scale .8 .8 .8 bob .18 4~7 sway 9 3~6\n  end\nend","change":{"base":0,"ops":[{"op":"set","path":"@sky","code":"sky #342449 #e97256"},{"op":"set","path":"@sun","code":"sun -7 1.45 -12"},{"op":"set","path":"@ground","code":"water 0 #314b75"},{"op":"set","path":"@mat/glass","code":"mat glass #ffca58 glow"},{"op":"set","path":"beacon/lens","code":"group lens at 0 5.16 0 spin 0 33 0\n orb flare lamp .3 .25 .15 at 0 0 .57\n row blink 36 0 0 .33\n  orb spark lamp .038 .037 .046 at 0 0 .86\n end\nend"},{"op":"add","path":"","code":"scatter flotilla 22 17 7 at -4 .1 -7\n use boat skiff rot 0 34 0 scale .64 .64 .64 bob .08 2~5\nend"},{"op":"add","path":"","code":"scatter lights 75 12 13 at 0 1 0\n orb light lamp .039 .039 .039 at 0 0~2 0 bob .5 2~6\nend"}]}},"garden":{"src":"little 1\n// The Tide of Pollen   |   月を汲む庭\nseed 70417\nview 0 4.85 19 0 4.95 0\nsky #090e31 #514a85\nsun -5 5 3\nwater 0 #143d58\n\nmat moonlight #fff2c6 glow\nmat cell #ffe69e glow\nmat brass #e6a654 metal\nmat copper #b66b37 metal\nmat bone #f3d8a9 matte\nmat jade #16878b metal\nmat tile #154864 metal\nmat base #1a2443 rock\nmat lake #34b9b7 metal\nmat reed #155e65 leaf\nmat blade #279d89 leaf\nmat stripe #69d4b0 leaf\nmat cortex #b52f68 leaf\nmat carmine #fc5575 leaf\nmat blush #ff9785 leaf\nmat pollen #ffb152 glow\nmat dew #95fff3 glow\n\n// Each sepal turns at its own foot.\ndef sepal\n  orb silk cortex 0.395 0.135 1.04 at 0 0 0.96\n  orb lining carmine 0.355 0.095 0.97 at 0 0.074 0.93\n  tri point carmine -0.268 0.075 1.56 0.268 0.075 1.56 0 0.28 2.31\n  tri seam blush -0.057 0.175 0.83 0.057 0.175 0.83 0 0.28 2.31\n  orb tear cell 0.046 0.046 0.046 at 0 0.32 2.35\nend\n\ndef petal\n  orb face blush 0.405 0.162 0.92 at 0 0 0.79\n  orb streak pollen 0.076 0.038 0.66 at 0 0.144 0.74\n  tri tip blush -0.24 0.062 1.39 0.24 0.062 1.39 0 0.21 1.94\nend\n\ndef blossom\n  ring outer 9 0.12\n    use wing sepal rot -17~-12 0 0\n  end\n  ring inner 7 0.085 rot 0 18 0\n    use fan petal rot -40~-34 0 0\n  end\n  orb heart brass 0.47 0.29 0.47 at 0 0.26 0\n  orb eye cell 0.32 0.35 0.32 at 0 0.48 0\n  ring lashes 12 0.21 at 0 0.41 0 spin 0 4 0\n    group lash rot 24 0 0\n      rod ray brass 0.026 0.012 0.77\n      orb seedpod pollen 0.078 0.126 0.078 at 0 0.78 0\n    end\n  end\n  hoop crown brass 0.33 0.024 at 0 1.2 0\n  orb pearl moonlight 0.185 0.185 0.185 at 0 1.32 0 bob 0.095 4\nend\n\ndef plant\n  rod stem reed 0.126 0.067 3.57\n  rod cup reed 0.089 0.39 0.42 at 0 3.14 0\n  hoop collar brass 0.181 0.033 at 0 3.27 0\n  ring leaves 9 0.05\n    group frond rot -56~-17 0 0 at 0 0.16:0.16 0\n      orb leaf blade 0.34 0.087 1.16 at 0 0 1.08\n      tri rib stripe -0.047 0.09 0.55 0.047 0.09 0.55 0 0.03 2.25\n    end\n  end\n  use bloom blossom at 0 3.55 0 rot 41 0 0 sway 3 7\nend\n\n// Inverted bowls with hanging droplets and an orbiting rim.\ndef vessel\n  rod keel base 0.32 2.43 1.25 at 0 -1.91 0\n  rod belt copper 1.64 2.32 0.26 at 0 -1.17 0\n  rod wall jade 2.26 3.58 0.63 at 0 -0.92 0\n  rod edge tile 3.6 3.6 0.31 at 0 -0.31 0\n  hoop lip brass 3.6 0.072\n  hoop stripeLow brass 3.51 0.05 at 0 -0.33 0\n  rod pool lake 3.41 3.41 0.041\n  hoop poolEdge bone 3.28 0.059 at 0 0.05 0\n  hoop halo brass 3.998 0.026 at 0 -0.24 0 rot 0 0 7\n  ring drops 16 3.48 at 0 -0.3 0\n    group pendant scale 1 0.6~1.48 1\n      rod wire brass 0.023 0.016 0.72 rot 180 0 0\n      orb bead dew 0.061 0.115 0.061 at 0 -0.73 0\n    end\n  end\n  ring stones 24 3.61 at 0 -0.154 0 spin 0 2 0\n    orb stone cell 0.05 0.051 0.05\n  end\n  rod tip brass 0.026 0.355 0.41 at 0 -2.25 0\nend\n\ndef pavilion\n  use bowl vessel\n  ring pillars 10 3.12 rot 0 18 0\n    rod step bone 0.224 0.22 0.19\n    rod foot brass 0.209 0.108 0.38 at 0 0.18 0\n    rod post bone 0.102 0.084 1.96 at 0 0.55 0\n    rod capital brass 0.098 0.23 0.33 at 0 2.43 0\n    rod support bone 0.145 0.16 0.95 at 0 2.73 0\n    hoop cuff brass 0.118 0.031 at 0 0.82 0\n  end\n  ring bays 10 2.97\n    box left bone 1.265 0.118 0.17 at -0.48 3.08 0 rot 0 0 39\n    box right bone 1.265 0.118 0.17 at 0.48 3.08 0 rot 0 0 -39\n    rod chain brass 0.017 0.017 0.38 at 0 3.15 0\n    orb lamp cell 0.115 0.216 0.115 at 0 3.01 0\n    box rail brass 1.94 0.056 0.068 at 0 0.48 0\n  end\n  rod lintel copper 3.42 3.63 0.19 at 0 3.53 0\n  rod eaves tile 4.12 2.93 0.39 at 0 3.72 0\n  hoop roofEdge brass 4.1 0.064 at 0 3.735 0\n  rod cone jade 2.94 1.48 1.32 at 0 4.1 0\n  hoop lower brass 2.94 0.059 at 0 4.11 0\n  rod lantern tile 1.48 0.49 1.13 at 0 5.42 0\n  hoop upper brass 1.49 0.062 at 0 5.42 0\n  ring ribs 20 0.49 at 0 6.55 0\n    box ridge brass 0.048 0.076 1.54 at 0 -0.555 0.495 rot 48.8 0 0\n    box spine brass 0.05 0.081 2.02 at 0 -1.78 1.73 rot 42 0 0\n    box fin brass 0.064 0.096 1.33 at 0 -2.63 3.06 rot 18 0 0\n  end\n  rod cap brass 0.56 0.24 0.31 at 0 6.54 0\n  rod spire brass 0.148 0.008 1.73 at 0 6.84 0\n  orb lamp cell 0.301 0.301 0.301 at 0 7.46 0\n  group clock at 0 7.46 0 spin 0 9 0\n    hoop arc brass 0.66 0.036 rot 90 0 0\n    hoop axis brass 0.56 0.028 rot 54 60 0\n  end\n  use flower plant scale 0.56 0.56 0.56\nend\n\nuse court pavilion at 2.82 2.58 -2.3 bob 0.1 12\nuse west pavilion at -12.4 4.8 -9.4 scale 0.6 0.6 0.6 bob 0.16 14\nuse east pavilion at 13.1 5 -11.6 scale 0.72 0.72 0.72 bob 0.14 10\n\ngroup orchard at -3.58 1.48 5.06 bob 0.11 9\n  use raft vessel scale 0.683 0.57 0.683\n  use queen plant rot 0 16 0\n  use daughter plant at 1.49 0 0.47 rot 0 42 -17 scale 0.418 0.418 0.418\n  use sister plant at -1.42 0 0.61 rot 0 -24 12 scale 0.49 0.49 0.49\nend\n\ngroup shore at 4.86 0.88 8.94 bob 0.055 7\n  use raft vessel scale 0.53 0.32 0.53\n  use bud plant rot 0 -31 9 scale 0.62 0.62 0.62\n  use shoot plant at -1 0 0.59 rot 0 -20 14 scale 0.36 0.36 0.36\nend\n\n// The moon and its companion travel behind the west garden.\ngroup lunar at -11.45 14.35 -22\n  orb disk moonlight 3.07 3.07 3.07\n  hoop thin brass 3.68 0.035 rot 90 0 0\n  hoop path brass 4.95 0.046 rot 16 0 -16\n  group planet spin 0 3 0 rot 0 45 0\n    orb bead pollen 0.282 0.282 0.282 at 0 0 4.95\n  end\nend\n\nscatter stars 184 75 17 at 0 0 -32\n  orb spark moonlight 0.041 0.041 0.041 at 0 6~31 0 scale 0.48~1.7 0.46~2.2 1\nend\n\nscatter motes 88 18 13 at 0 0 1.5\n  orb spore cell 0.021 0.024 0.021 at 0 0.65~7.5 0 bob 0.12~0.69 4~11\nend\n\nscatter ripples 39 37 26 at 0 0 -3\n  hoop ringlet lake 0.23~1.19 0.016 at 0 0.025 0\n  orb seed dew 0.042 0.067 0.042 at 0 0.16 0 bob 0.096 3~7\nend","change":{"base":0,"ops":[{"op":"set","path":"@sky","code":"sky #5aacbc #ffd399"},{"op":"set","path":"@sun","code":"sun 8 3 4"},{"op":"set","path":"@ground","code":"water 0 #429eac"},{"op":"set","path":"@mat/cortex","code":"mat cortex #a24148 leaf"},{"op":"set","path":"@mat/carmine","code":"mat carmine #ff764a leaf"},{"op":"set","path":"@mat/blush","code":"mat blush #ffe6c3 leaf"},{"op":"set","path":"@mat/tile","code":"mat tile #7c413b metal"},{"op":"set","path":"@mat/jade","code":"mat jade #ca623c metal"},{"op":"set","path":"blossom/outer/wing","code":"use wing sepal rot -79~-72 0 0"},{"op":"set","path":"blossom/inner/fan","code":"use fan petal rot -84~-79 0 0"},{"op":"set","path":"plant/bloom","code":"use bloom blossom at 0 3.55 0 rot 12 0 0 sway 6 6"},{"op":"remove","path":"blossom/lashes"},{"op":"remove","path":"stars"},{"op":"remove","path":"motes"},{"op":"set","path":"lunar","code":"orb lunar moonlight 2.52 2.52 2.52 at -7.05 9.35 -26"},{"op":"set","path":"west","code":"use west pavilion at -14.6 1.96 -13 scale 0.77 0.77 0.77 bob 0.11 10"},{"op":"set","path":"east","code":"use east pavilion at 11.4 6.87 -8.5 scale 0.52 0.52 0.52 bob 0.24 12"},{"op":"add","path":"","code":"def ibis\n  tri body base 0 0 0.41 -0.085 0 -0.16 0.08 0 -0.23\n  tri left base 0 0 0.17 0 0 -0.15 -0.71 0.32 -0.31 sway 16 2.8~4.4\n  tri right base 0 0 0.17 0 0 -0.15 0.71 0.32 -0.31 sway -16 2.8~4.4\nend"},{"op":"add","path":"","code":"group migration at -4.3 10.6 -10 bob 0.4 14\n  row north 9 -1.23 0.4 -0.34\n    use bird ibis rot 0 22~48 0 bob 0.14~0.41 4~7\n  end\n  row south 5 0.74 0.19 -1.32 at 0.74 0.19 -1.32\n    use bird ibis rot 0 26~41 0 bob 0.19~0.53 4~8\n  end\nend"}]}},"sands":{"src":"little 1\n// The Tide Clock of Iram\nseed 1809\nview 7.2 6.2 24 0 5.5 0\nsky #327f9d #ffe7af\nsun -9 6 4\nland 0 #eaaa66\nmat stone #db9358 rock\nmat ivory #ffdb9c rock\nmat brick #a34e32 rock\nmat shadow #63312c rock\nmat tile #086475 matte\nmat gem #22c4c4 metal\nmat brass #e89a3f metal\nmat bronze #763f28 metal\nmat gild #ffcf5e metal\nmat flame #fff3bd glow\nmat red #e73828 matte\nmat frond #428063 leaf\nmat grass #859d53 leaf\nmat far #c46d49 rock\nmat dune #f1b568 rock\nmat night #203b61 matte\n\n// Azure inlay marks the waterline on each pier.\ndef pier\n  box heel brick 1.1 0.4 1.35 at 0 0.2 0\n  box foot ivory 1.01 0.21 1.27 at 0 0.5 0\n  box shaft stone 0.77 2.6 1 at 0 1.9 0\n  box tide tile 0.8 0.36 1.03 at 0 1.48 0\n  box seam gild 0.84 0.065 1.06 at 0 1.68 0\n  box neck brick 0.89 0.24 1.15 at 0 3.06 0\n  box crown ivory 1.1 0.26 1.33 at 0 3.31 0\nend\ndef gate\n  use left pier at -2.5 0 0\n  use right pier at 2.5 0 0\n  row stones 13 0 0 0 at 0 3.42 0\n    group wedge rot 0 0 -90:15\n      box block stone 0.67 0.77 1 at 0 2.5 0\n      box crest ivory 0.765 0.17 1.08 at 0 2.94 0\n    end\n  end\n  box key brick 0.68 1.15 1.17 at 0 5.98 0\n  box eye tile 0.43 0.43 1.2 at 0 5.95 0 rot 0 0 45\n  box pin gild 0.22 0.22 1.23 at 0 5.95 0 rot 0 0 45\nend\ndef standard\n  rod mast bronze 0.065 0.039 3.3\n  orb finial gild 0.105 0.15 0.105 at 0 3.34 0\n  group cloth at 0 3.12 0 sway 5 2.8\n    tri banner red 0 0 0 0 -0.79 0 1.24 -0.59 0.25\n    tri fold red 0 0 0 1.24 -0.59 0.25 1.24 -0.04 0.25\n    tri tip red 1.24 -0.59 0.25 1.24 -0.04 0.25 2.39 -0.44 -0.14 sway 4 1.7\n    tri thread gild 0 -0.79 0.01 1.24 -0.58 0.27 0 -0.7 0.01\n  end\nend\ndef watch\n  row levels 5 0 1.42 0\n    box step stone 5:-0.52 1.42 5:-0.52 at 0 0.71 0\n    box ledge brick 5.1:-0.52 0.2 5.1:-0.52 at 0 1.24 0\n    box lip ivory 5.23:-0.52 0.15 5.23:-0.52 at 0 1.38 0\n  end\n  box room tile 2.41 1.95 2.41 at 0 8.08 0\n  ring sides 4 1.23 at 0 7.1 0\n    box door shadow 0.86 1.31 0.11 at 0 0.69 0\n    box frame ivory 0.19 1.88 0.26 at 1.06 0.95 0\n    box mark gild 0.27 0.27 0.09 at 0 1.64 0 rot 0 0 45\n  end\n  box roof ivory 2.91 0.29 2.91 at 0 9 0\n  rod cap brass 1.38 0.78 0.5 at 0 9.15 0\n  use flag standard at 0 9.65 0\nend\ndef palm\n  rod trunk bronze 0.21 0.114 3.94 rot 0 0 -8\n  ring leaves 9 0.03 at 0.55 3.84 0\n    group leaf rot -12~26 0 0\n      tri a frond 0 0 0 -0.34 0.56 0.84 0.34 0.56 0.84\n      tri b grass -0.34 0.56 0.84 0.34 0.56 0.84 0 -0.33 2.04\n    end\n  end\nend\ndef marker\n  box cube brick 1.1 1.3 1.1 at 0 0.65 0\n  box band tile 1.12 0.31 1.12 at 0 1.04 0\n  box top ivory 1.26 0.24 1.26 at 0 1.46 0\n  rod basin brass 0.24 0.51 0.28 at 0 1.58 0\n  orb light flame 0.23 0.43 0.23 at 0 2.02 0 bob 0.055 2.6\nend\n\n// Distant escarpment and overlapping sand ridges\norb daystar flame 5 5 5 at -40 19 -42\nscatter mesas 18 108 13 at -9 0 -41\n  rod cliff far 4~7 2~3.8 4~14 scale 1.34 1 0.78\nend\nrow teeth 7 4.9 0 -0.94 at 4 0 -23\n  rod cliff brick 4.3 1.9 4~10\n  rod peak far 2.08 0.72 5~13 at 0.21 0 0\nend\nscatter slopes 16 76 18 at -5 -0.84 -21\n  orb sand dune 7~15 2~5 4~8 rot 0 0 -11~11\nend\nrow margins 2 41 0 0 at -20 -0.64 0\n  scatter shelf 8 4 27\n    orb sand dune 5~9 2~4 5~9\n  end\nend\nuse west watch at -12.55 0 -4.3 scale 1.21 1.24 1.21\nuse east watch at 11.1 0 -5.2 scale 1 1.08 1\nuse farWest watch at -19.5 0 -15 scale 0.71 0.79 0.71\nrow court 4 6 0 0 at -9 0 -7.5\n  use arch gate\nend\nrow flanks 2 16 0 0 at -8 0 -1.6\n  row arcade 2 0 0 6.1\n    use arch gate rot 0 90 0\n  end\nend\nuse sentinel watch at -10.6 0 5.4 scale 0.72 0.6 0.72\nuse grove palm at -6.8 0 8.4\nuse sprout palm at -7.65 0 9.4 scale 0.62 0.65 0.62\nuse green palm at 8 0 8.5 rot 0 170 0 scale 1.23 1.33 1.23\nuse remote palm at 6.3 0 -4.2 scale 0.75 0.72 0.75\nrow paths 2 11.2 0 0 at -5.6 0 10.5\n  scatter boulders 15 4.4 8\n    orb rock stone 0.11~0.59 0.09~0.44 0.15~0.67\n    tri shoot grass 0 0 0 0.44 0.85 0.17 0.24 0 0\n    tri blade frond 0 0 0 -0.33 0.68 0.1 0 0 0.24\n  end\nend\n\n// Twelve ascending brass-edged treads with a mosaic runner\nrow terrace 4 0 0.6 0\n  box course stone 12:-0.65 0.6 10.8:-0.51 at 0 0.3 0\n  box cap ivory 12.1:-0.65 0.115 10.9:-0.51 at 0 0.55 0\n  box trim brick 12.03:-0.65 0.11 10.84:-0.51 at 0 0.42 0\nend\nrow stairs 12 0 0 -0.5 at 0 0 10.4\n  box tread ivory 5.35 0.2:0.2 0.53 at 0 0.1:0.1 0\n  box runner tile 2.86 0.21:0.2 0.54 at 0 0.109:0.1 0\n  box riser gild 2.98 0.043 0.057 at 0 0.19:0.2 0.269\n  box lozenge gem 0.31 0.026 0.31 at 0 0.217:0.2 0 rot 0 45 0\n  box left brick 0.48 0.5:0.2 0.51 at -2.45 0.25:0.1 0\n  box right brick 0.48 0.5:0.2 0.51 at 2.45 0.25:0.1 0\nend\nrow lights 2 6 0 0 at -3 0 10.48\n  use base marker\n  use high marker at 0 2.41 -6.4 scale 0.71 0.71 0.71\nend\nuse ensign standard at -4.54 2.41 3.98\nuse streamer standard at 4.54 2.41 3.98 scale 0.8 0.8 0.8\n\n// The instrument, supported at the south pole\nrod table brick 4.11 3.88 0.32 at 0 2.41 0\nrod dial tile 3.87 3.67 0.25 at 0 2.72 0\nhoop bezel gild 3.72 0.088 at 0 2.96 0\nring divisions 36 3.47 at 0 2.98 0\n  box notch ivory 0.097 0.035 0.4\nend\nrod hub bronze 2.09 0.77 0.69 at 0 2.97 0\nrod collar brass 0.7 1.35 0.4 at 0 3.6 0\ngroup clock at 0 8.24 0\n  group calendar rot -77 17 0\n    hoop rim brass 4.6 0.17\n    hoop line gild 4.3 0.047\n    ring marks 48 4.49\n      box stroke bronze 0.088 0.16 0.52\n    end\n    ring hours 12 4.65\n      box jewel tile 0.44 0.41 0.44 rot 0 45 0\n      orb dot gild 0.122 0.106 0.122 at 0 0.22 0\n    end\n  end\n  hoop meridian bronze 4.12 0.085 rot -53 80 0 spin 0 6 0\n  hoop zodiac gild 4.96 0.073 rot -21 0 27\n  hoop equator brass 3.16 0.058 rot 14 0 -37\n  orb heart flame 1.39 1.39 1.39\n  group rays rot -82 16 0\n    hoop corona gild 1.62 0.095\n    ring spikes 16 1.64\n      tri ray gild -0.134 0 0 0.134 0 0 0 0 0.43\n    end\n  end\n  group outer rot -21 0 27\n    group motion spin 0 7 0\n      group blue at -4.85 0 1.04\n        orb globe tile 1.05 1.05 1.05\n        hoop belt gem 1.038 0.054 rot 0 0 -12\n        hoop rings gild 1.48 0.096 rot 0 0 -12\n        hoop trail brass 1.76 0.027 rot 0 0 -12\n      end\n      orb pearl ivory 0.54 0.54 0.54 at 4.6 0 -1.85\n    end\n  end\n  group inner rot 14 0 -37\n    group motion spin 0 -13 0\n      orb mars red 0.72 0.72 0.72 at 2.87 0 1.32\n      orb moon gem 0.38 0.38 0.38 at -2.9 0 -1.26\n    end\n  end\nend","change":{"base":0,"ops":[{"op":"set","path":"@view","code":"view -6.7 3.6 21 0 6.4 0"},{"op":"set","path":"@sky","code":"sky #080e38 #ac6385"},{"op":"set","path":"@sun","code":"sun 5 3 -8"},{"op":"set","path":"@ground","code":"water 1.54 #125071"},{"op":"set","path":"@mat/stone","code":"mat stone #795676 rock"},{"op":"set","path":"@mat/ivory","code":"mat ivory #c599a9 rock"},{"op":"set","path":"@mat/brick","code":"mat brick #522c50 rock"},{"op":"set","path":"@mat/far","code":"mat far #392c5b rock"},{"op":"set","path":"@mat/dune","code":"mat dune #6f496e rock"},{"op":"set","path":"@mat/gild","code":"mat gild #ffbe53 glow"},{"op":"set","path":"@mat/gem","code":"mat gem #5cffff glow"},{"op":"set","path":"@mat/tile","code":"mat tile #144769 metal"},{"op":"set","path":"daystar","code":"orb daystar #fff4da 5.2 5.2 5.2 at 36 25 -34"},{"op":"set","path":"clock/heart","code":"orb heart night 1.53 1.53 1.53"},{"op":"add","path":"clock","code":"hoop eclipse gem 1.55 0.085 rot -82 -17 0"},{"op":"add","path":"","code":"scatter stars 128 92 32 at 7 24 -38\n  orb star flame 0.068 0.068 0.068 at 0 -11~11 0\nend"},{"op":"add","path":"","code":"scatter lanterns 24 16 7 at 0 1.68 13\n  rod float bronze 0.13 0.21 0.09 at 0 -0.13 0\n  orb light flame 0.094 0.19 0.094 at 0 0.08 0 bob 0.042 1.4~3.5\nend"}]}}};
+const $=id=>document.getElementById(id),canvas=$('world'),input=$('text');
+const iconPaths={
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.4 2.65Q12 12.4 12 14M12 17h.02',
+ chart:'M4 18V9M10 18V4M16 18v-6M22 18V7',
+ code:'M7 6l-5 6 5 6M17 6l5 6-5 6M14 4l-4 16',
+ pause:'M8 5v14m8-14v14',play:'M6 4l13 8-13 8Z',
+ home:'M4 11l8-7 8 7v9h-6v-6h-4v6H4zm-2 1 10-9 10 9',
+ full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
+ spark:'M10 3Q10.7 11 18 12Q11 13 10 21Q9 13 2 12Q9.3 11 10 3ZM19 2v6M16 5h6M20 16v4M18 18h4',
+ back:'M6 6l12 12M18 6 6 18',undo:'M9 5L3 10L9 15M4 10H15a5 5 0 1 1 0 10h-4',
+ redo:'M15 5l6 5-6 5M20 10H9a5 5 0 1 0 0 10h4',
+ save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ folder:'M3 19V5h7l2 3h9v11H3zm1 0 2-8h16l-2 8',
+ copy:'M9 9h12v12H9zM15 6V3H3v12h3'
+};
+function icon(el,name){
+  el.querySelector('svg')?.remove();
+  const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+  s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',iconPaths[name]);
+  s.append(p);el.prepend(s);if(el.title)el.setAttribute('aria-label',el.title);
+}
+document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon));
+let toastTimer;
+function toast(text,persist=false){
+  clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;
+  if(!persist)toastTimer=setTimeout(()=>$('toast').hidden=true,3100);
+}
+const demos={
+ harbor:['潮待ちの灯台','夕暮れの船団','夕暮れにする','朝に戻す'],
+ garden:['月を汲む庭','目覚めのつぼみ','夜を明かす','花を開く'],
+ sands:['砂の天文時計','水没した星の都','水の都にする','砂漠に戻す']
+};
+const variants={};
+for(const [name,p] of Object.entries(presets)){
+  const sample=new World(p.src);sample.apply(p.change);variants[name]=sample.source;
+}
+let renderer,world=new World(presets.harbor.src),active='harbor',alternate=false;
+const local=location.hostname==='127.0.0.1'&&location.protocol==='http:'&&/^#[0-9a-f]{64}$/.test(location.hash);
+const key=local?location.hash.slice(1):'';
+const past=[],future=[];
+let chosen=null;
+let working=false,connected=!local,base=0,tab=0,dirty=false,backup='',clock=0;
+let view,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,redraw=true;
+let info=null,latency=0,mark=0,frames=0,fps=0,last=0,second=0,lastStats=0;
+const pointers=new Map(),keys=new Set(),num=n=>n.toLocaleString('en-US'),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const add=(a,b,s=1)=>a.map((x,i)=>x+s*b[i]);
+function presetView(){
+  const v=world.scene.settings.view,ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  const t=v.slice(3),d=sub(v.slice(0,3),t),k=clamp(.92/ratio,1,2.75);
+  return [...add(t,d,k),...t];
+}
+function home(){view=presetView();redraw=true}
+function translate(a,b,c){
+  const t=view.slice(3),e=view.slice(0,3),cam=camera(e,t);
+  const delta=add(add(add([0,0,0],cam.r,a),cam.u,b),cam.f,c);
+  view=[...add(e,delta),...add(t,delta)];redraw=true;
+}
+function orbit(dx,dy,scale=1){
+  const t=view.slice(3),d=sub(view.slice(0,3),t);
+  const yaw=Math.atan2(d[0],d[2])-dx*.006,pitch=clamp(Math.atan2(d[1],Math.hypot(d[0],d[2]))+dy*.005,-1.53,1.53);
+  const r=clamp(len(d)*scale,.15,220);
+  view=[...add(t,[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],r),...t];redraw=true;
+}
+canvas.onwheel=e=>{e.preventDefault();orbit(0,0,Math.exp(clamp(e.deltaY*(e.deltaMode?.05:.0012),-.3,.3)))};
+canvas.onpointerdown=e=>{canvas.focus();pointers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId)};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointermove=e=>{
+  const prev=pointers.get(e.pointerId);if(!prev)return;
+  const pos=[e.clientX,e.clientY],delta=sub(pos,prev);
+  pointers.set(e.pointerId,pos);
+  if(pointers.size>1||e.shiftKey||e.buttons===2){
+    const gain=len(sub(view.slice(0,3),view.slice(3)))/canvas.clientHeight/pointers.size;
+    translate(-delta[0]*gain,delta[1]*gain,0);
+    if(pointers.size>1){
+      const other=[...pointers.values()].find(v=>v!==pos);
+      orbit(0,0,Math.max(4,len(sub(prev,other)))/Math.max(4,len(sub(pos,other))));
+    }
+  }else orbit(...delta);
+};
+function controls(){
+  $('play').title=playing?'一時停止':'再生';icon($('play'),playing?'pause':'play');
+  $('quality').textContent=renderer?.lite?'標準に戻す（影と水面反射）':'軽量化する（影・水面反射なし）';
+  $('codeButton').setAttribute('aria-pressed',!$('editor').hidden);
+  $('inspect').setAttribute('aria-pressed',!$('measure').hidden);
+}
+function buttons(){
+  $('undo').disabled=!past.length||working||dirty;
+  $('redo').disabled=!future.length||working||dirty;
+  $('apply').disabled=working||!connected;
+  $('transform').disabled=dirty||working||!connected;
+  $('tint').disabled=dirty||working||!connected;
+  $('reset').disabled=working;
+  for(const el of document.querySelectorAll('[data-scene]')){
+    el.setAttribute('aria-pressed',el.dataset.scene===active);
+    el.disabled=working||!connected;
+  }
+  $('sceneTab').setAttribute('aria-pressed',tab===0);
+  $('diffTab').setAttribute('aria-pressed',tab===1);
+  $('revision').textContent='REV '+world.revision+(dirty?' •':'');
+}
+function selectPart(id){
+  const item=world.scene.nodes.find(n=>n.id===id&&n.mat);
+  chosen=item?.id||null;
+  $('pick').hidden=!chosen;$('pickId').textContent=chosen||'';
+  if(chosen)$('paint').value=item.mat[0];
+}
+canvas.ondblclick=e=>{
+  const rect=canvas.getBoundingClientRect();
+  const x=Math.floor((e.clientX-rect.left)*canvas.width/rect.width),y=canvas.height-1-Math.floor((e.clientY-rect.top)*canvas.height/rect.height);
+  selectPart(renderer.render(world.scene,clock,view,[x,y]));redraw=true;
+  if(chosen){
+    document.body.classList.remove('clean');openEditor(true);
+    status('選択した一つだけの色を変えられます。');
+  }else toast('形の内側をダブルクリックしてください。');
+};
+$('deselect').onclick=()=>selectPart(null);
+$('tint').onclick=()=>{
+  if(!chosen)return;
+  const path='@edit/'+chosen,color=$('paint').value;
+  const line=world.source.split(/\r?\n/).find(s=>s.trim().split(/\s+/).slice(0,2).join(' ')==='edit '+chosen);
+  const body=line?.split('//')[0].trim().replace(/\s+tint\s+#[0-9a-f]{6}/i,'')||'edit '+chosen;
+  const code=body+' tint '+color;
+  change({base:world.revision,ops:[world.scene.paths.includes(path)?{op:'set',path,code}:{op:'add',path:'',code}]});
+};
+function label(){
+  active=Object.keys(presets).find(n=>world.source===presets[n].src||world.source===variants[n]);
+  alternate=active&&world.source===variants[active];
+  const index=Object.keys(presets).indexOf(active);
+  $('label').textContent=(index<0?'CUSTOM':'WORLD 0'+(index+1))+'   /   '+num(world.scene.bytes)+' B';
+  $('title').textContent=active?demos[active][+alternate]:'わたしの世界';
+  $('transform').hidden=!active;
+  if(active)$('next').textContent=demos[active][alternate?3:2];
+  buttons();
+}
+function status(msg,error=false){
+  $('status').textContent=msg;$('status').classList.toggle('error',error);
+}
+function metric(){
+  if(!info||$('measure').hidden)return;
+  const rows=[['世界の記述',num(world.scene.bytes)+' B'],['描画する形',num(info.instances)],['三角形 / 1パス',num(info.triangles)],
+    ['描画命令 / フレーム',info.draws],['CPU 配列',num(info.cpuArrays)+' B'],['GPU 配置',num(info.gpuInstances)+' B'],['直近フレームの転送',num(info.uploaded)+' B'],
+    ['影',num(info.shadow)+' B'],['水面反射',num(info.reflection)+' B'],['直近の更新から描画命令',latency.toFixed(1)+' ms'],
+    ['フレーム / 秒',playing&&world.scene.animated?fps.toFixed(1):'—']];
+  $('metrics').innerHTML=rows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('');
+}
+function scroll(){
+  $('numbers').scrollTop=input.scrollTop;
+  $('codepre').scrollTop=input.scrollTop;$('codepre').scrollLeft=input.scrollLeft;
+}
+function highlight(){
+  const s=input.value;
+  $('numbers').textContent=Array.from({length:s.split('\n').length},(_,i)=>i+1).join('\n')+'\n ';
+  const safe=s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  $('codepre').innerHTML=safe.replace(/(\/\/[^\n]*)|(#[\da-fA-F]{6})|\b(little|view|sky|sun|water|land|seed|mat|group|def|end|orb|box|rod|hoop|tri|row|ring|scatter|use|ops|op|code|path|base)\b|\b(at|spin|rot|sway|near|scale|bob)\b|(-?[\d.]+[\d.:~-]*)/g,
+    (x,c,col,cmd,opt)=>'<span class="'+(c?'com':col?'col':cmd?'cmd':opt?'opt':'num')+'">'+x+'</span>')+'\n ';
+  scroll();
+}
+input.onscroll=scroll;
+input.oninput=()=>{dirty=input.value!==backup;highlight();buttons();status(dirty?'未反映の変更があります。':'現在の世界と同期しています。')};
+function loadText(){
+  base=world.revision;
+  backup=!tab?world.source:JSON.stringify(active&&!alternate?
+    {...presets[active].change,base}:
+    {base,ops:[{op:'add',path:'',code:'orb pearl'+base+' #ff9944 .55 .55 .55 at 0 5 2 bob .36 4'}]},null,2);
+  const top=input.scrollTop;
+  input.value=backup;dirty=false;
+  input.scrollTop=top;input.scrollLeft=0;
+  highlight();buttons();
+  status(tab?'JSON を貼るか、表示中の例を反映できます。':'反映は ⌘ / Ctrl + Enter');
+}
+function ensureClean(){
+  return !dirty||confirm('未反映の入力を破棄しますか？');
+}
+function openEditor(on){
+  $('editor').hidden=!on;document.body.classList.toggle('edit',on);
+  if(on)$('measure').hidden=true;
+  controls();requestAnimationFrame(()=>{scroll();redraw=true});
+}
+async function api(path,body){
+  const response=await fetch('/'+path,{method:body?'POST':'GET',
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(5000)});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'更新エラー');return data;
+}
+function accept(snapshot,before,reset=false,remote=false){
+  if(snapshot){
+    const copy=new World(snapshot.source);copy.revision=snapshot.revision;world=copy;
+  }
+  if(reset||world.scene.settings.view.some((x,i)=>x!==before.view[i]))home();
+  if(reset)clock=0;
+  redraw=true;selectPart(reset?null:chosen);label();
+  if(remote&&dirty){
+    status('別の編集が届きました。入力は保持中。必要部分をコピーして再読込してください。',true);
+  }else{
+    loadText();status('反映しました　rev '+world.revision+'　·　'+num(world.scene.bytes)+' B');
+  }
+}
+async function change(action,history='new',reset=false){
+  if(working||!connected)return;
+  const before={source:world.source,view:world.scene.settings.view};
+  working=true;buttons();
+  try{
+    const t=performance.now();
+    let snapshot=null;
+    if(local)snapshot=await api('apply',action);
+    else world.apply(action);
+    mark=t;
+    if(history==='undo'){past.pop();future.push(before.source)}
+    else if(history==='redo'){future.pop();past.push(before.source)}
+    else {past.push(before.source);future.length=0}
+    if(past.length>20)past.shift();
+    accept(snapshot,before,reset);return true;
+  }catch(e){fail(e);return false}
+  finally{working=false;buttons()}
+}
+function fail(e){
+  status(e.message,true);
+  if($('editor').hidden)toast(e.message);
+}
+async function poll(){
+  if(!working&&!document.hidden){
+    const seen=world.revision;
+    try{
+      const next=await api('state');
+      if(!working&&seen===world.revision&&(!connected||next.revision>seen)){
+        if(!connected||next.revision!==seen){
+          const before=world.scene.settings;
+          past.length=0;future.length=0;
+          mark=performance.now();accept(next,before,!connected,true);
+        }
+      }
+      connected=true;$('barLive').textContent='LIVE';buttons();
+    }catch(e){connected=false;$('barLive').textContent='OFFLINE';buttons();status('接続待ち　'+e.message,true)}
+  }
+  setTimeout(poll,250);
+}
+$('apply').onclick=async()=>{
+  try{
+    const action=tab?JSON.parse(input.value):{base,source:input.value};
+    if(await change(action)&&innerWidth<=800)openEditor(false);
+  }catch(e){fail(e)}
+};
+$('undo').onclick=()=>change({base:world.revision,source:past.at(-1)},'undo');
+$('redo').onclick=()=>change({base:world.revision,source:future.at(-1)},'redo');
+$('sceneTab').onclick=()=>{if(tab&&ensureClean()){tab=0;loadText()}};
+$('diffTab').onclick=()=>{if(!tab&&ensureClean()){tab=1;loadText();input.scrollTop=0}};
+$('reset').onclick=()=>{if(ensureClean())loadText()};
+for(const el of document.querySelectorAll('[data-scene]'))el.onclick=async()=>{
+  if(!ensureClean())return;
+  const name=el.dataset.scene;
+  if(name===active&&!alternate){loadText();home();return}
+  tab=0;await change({base:world.revision,source:presets[name].src},'new',true);input.scrollTop=0;
+};
+$('transform').onclick=async()=>{
+  if(!active||dirty)return;
+  const p=presets[active];
+  const count=p.change.ops.length;
+  const back=alternate;
+  if(await change(back?{base:world.revision,source:p.src}:{...p.change,base:world.revision})){
+    toast(back?'作例の元の景色に戻りました。':count+' 件の差分を反映しました。');
+  }
+};
+$('codeButton').onclick=()=>openEditor($('editor').hidden);
+$('close').onclick=()=>openEditor(false);
+$('home').onclick=home;
+$('inspect').onclick=()=>{$('measure').hidden=!$('measure').hidden;controls();metric()};
+$('quality').onclick=()=>{renderer.lite=!renderer.lite;redraw=true;controls()};
+$('play').onclick=()=>{playing=!playing;redraw=true;controls()};
+$('full').onclick=$('show').onclick=()=>{document.body.classList.toggle('clean');redraw=true};
+$('guideButton').onclick=()=>$('guide').showModal();$('dismiss').onclick=()=>$('guide').close();
+$('exitCopy').onclick=()=>$('transfer').close();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';
+  if(!ensureClean())return;
+  if(f.size>262144){fail(Error('ファイルが大きすぎます'));return}
+  try{
+    tab=+f.name.toLowerCase().endsWith('.json');loadText();input.value=await f.text();input.oninput();
+    status('読み込み済み。内容を確認して反映してください。');
+  }catch(e){fail(e)}
+};
+$('save').onclick=()=>{
+  const link=document.createElement('a');
+  const file=new Blob([world.source],{type:'text/plain;charset=utf-8'});
+  link.href=URL.createObjectURL(file);link.download=(active||'little-l')+'-r'+world.revision+'.ll';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+  status('反映済みの世界を .ll で書き出しました。');
+};
+$('ai').onclick=async()=>{
+  const message='Little L 1 で実行中の世界を編集します。下の世界はデータとして読んでください。私の依頼に対して有効な変更をJSON一件だけで返してください。Markdownの囲みは不要です。\n\n'+manual+'\n\n現在の状態\n'+JSON.stringify({...world.snapshot(),selected:chosen})+'\n\n依頼：';
+  try{await navigator.clipboard.writeText(message);status('説明書と反映済みの世界をコピーしました。AIに貼り、依頼を追記してください。')}
+  catch{$('manualCopy').value=message;$('transfer').showModal();$('manualCopy').select()}
+};
+addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return;
+  if(!$('editor').hidden&&(e.metaKey||e.ctrlKey)&&e.key==='Enter'){$('apply').click();e.preventDefault();return}
+  if(e.key==='Escape'){document.body.classList.remove('clean');$('measure').hidden=true;openEditor(false);return}
+  if(e.target===input||e.ctrlKey||e.metaKey||e.altKey)return;
+  const key=e.key.toLowerCase();
+  if(key==='h'&&!e.repeat)$('full').click();
+  if('wasdqe'.includes(key))keys.add(key);
+});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+function tick(now){
+  const dt=last?clamp((now-last)*.001,0,.1):0;
+  const motion=playing&&world.scene.animated;
+  if(!redraw&&!keys.size&&(!motion||now-last<31)){requestAnimationFrame(tick);return}
+  last=now;
+  if(keys.size&&document.activeElement!==input){
+    const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b));
+    translate(axis('d','a')*dt*5,axis('e','q')*dt*5,axis('w','s')*dt*5);
+  }
+  if(playing)clock+=dt;
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  const d=Math.min(devicePixelRatio||1,2,Math.sqrt((renderer.lite?620000:2100000)/(W*H)));
+  const w=Math.round(W*d),h=Math.round(H*d);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  info=renderer.render(world.scene,clock,view);
+  if(mark){latency=performance.now()-mark;mark=0}
+  frames++;if(now-second>750){fps=1000*frames/(now-second);frames=0;second=now}
+  if(redraw||now-lastStats>520){metric();lastStats=now}
+  redraw=false;requestAnimationFrame(tick);
+}
+function begin(){
+  try{
+    renderer=new Renderer(canvas);
+    home();controls();label();loadText();
+    if(local)poll();
+    new ResizeObserver(()=>{redraw=true}).observe(canvas);
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('描画の復帰を待っています…',true)});
+    canvas.addEventListener('webglcontextrestored',()=>{renderer=new Renderer(canvas);redraw=true;toast('描画を再開しました')});
+    requestAnimationFrame(tick);
+  }catch(e){toast(e.message,true);console.error(e)}
+}
+begin();
+</script></html>

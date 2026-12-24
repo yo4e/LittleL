@@ -1,0 +1,9 @@
+{"base":0,"ops":[
+  {"op":"set","path":"@sky","code":"sky #342449 #e97256"},
+  {"op":"set","path":"@sun","code":"sun -7 1.45 -12"},
+  {"op":"set","path":"@ground","code":"water 0 #314b75"},
+  {"op":"set","path":"@mat/glass","code":"mat glass #ffca58 glow"},
+  {"op":"set","path":"beacon/lens","code":"group lens at 0 5.16 0 spin 0 33 0\n orb flare lamp .3 .25 .15 at 0 0 .57\n row blink 36 0 0 .33\n  orb spark lamp .038 .037 .046 at 0 0 .86\n end\nend"},
+  {"op":"add","path":"","code":"scatter flotilla 22 17 7 at -4 .1 -7\n use boat skiff rot 0 34 0 scale .64 .64 .64 bob .08 2~5\nend"},
+  {"op":"add","path":"","code":"scatter lights 75 12 13 at 0 1 0\n orb light lamp .039 .039 .039 at 0 0~2 0 bob .5 2~6\nend"}
+]}

@@ -1,0 +1,22 @@
+{
+  "base": 0,
+  "ops": [
+    {"op":"set","path":"@view","code":"view -6.7 3.6 21 0 6.4 0"},
+    {"op":"set","path":"@sky","code":"sky #080e38 #ac6385"},
+    {"op":"set","path":"@sun","code":"sun 5 3 -8"},
+    {"op":"set","path":"@ground","code":"water 1.54 #125071"},
+    {"op":"set","path":"@mat/stone","code":"mat stone #795676 rock"},
+    {"op":"set","path":"@mat/ivory","code":"mat ivory #c599a9 rock"},
+    {"op":"set","path":"@mat/brick","code":"mat brick #522c50 rock"},
+    {"op":"set","path":"@mat/far","code":"mat far #392c5b rock"},
+    {"op":"set","path":"@mat/dune","code":"mat dune #6f496e rock"},
+    {"op":"set","path":"@mat/gild","code":"mat gild #ffbe53 glow"},
+    {"op":"set","path":"@mat/gem","code":"mat gem #5cffff glow"},
+    {"op":"set","path":"@mat/tile","code":"mat tile #144769 metal"},
+    {"op":"set","path":"daystar","code":"orb daystar #fff4da 5.2 5.2 5.2 at 36 25 -34"},
+    {"op":"set","path":"clock/heart","code":"orb heart night 1.53 1.53 1.53"},
+    {"op":"add","path":"clock","code":"hoop eclipse gem 1.55 0.085 rot -82 -17 0"},
+    {"op":"add","path":"","code":"scatter stars 128 92 32 at 7 24 -38\n  orb star flame 0.068 0.068 0.068 at 0 -11~11 0\nend"},
+    {"op":"add","path":"","code":"scatter lanterns 24 16 7 at 0 1.68 13\n  rod float bronze 0.13 0.21 0.09 at 0 -0.13 0\n  orb light flame 0.094 0.19 0.094 at 0 0.08 0 bob 0.042 1.4~3.5\nend"}
+  ]
+}

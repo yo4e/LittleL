@@ -1,0 +1,24 @@
+{
+  "base": 0,
+  "ops": [
+    {"op":"set","path":"@sky","code":"sky #5aacbc #ffd399"},
+    {"op":"set","path":"@sun","code":"sun 8 3 4"},
+    {"op":"set","path":"@ground","code":"water 0 #429eac"},
+    {"op":"set","path":"@mat/cortex","code":"mat cortex #a24148 leaf"},
+    {"op":"set","path":"@mat/carmine","code":"mat carmine #ff764a leaf"},
+    {"op":"set","path":"@mat/blush","code":"mat blush #ffe6c3 leaf"},
+    {"op":"set","path":"@mat/tile","code":"mat tile #7c413b metal"},
+    {"op":"set","path":"@mat/jade","code":"mat jade #ca623c metal"},
+    {"op":"set","path":"blossom/outer/wing","code":"use wing sepal rot -79~-72 0 0"},
+    {"op":"set","path":"blossom/inner/fan","code":"use fan petal rot -84~-79 0 0"},
+    {"op":"set","path":"plant/bloom","code":"use bloom blossom at 0 3.55 0 rot 12 0 0 sway 6 6"},
+    {"op":"remove","path":"blossom/lashes"},
+    {"op":"remove","path":"stars"},
+    {"op":"remove","path":"motes"},
+    {"op":"set","path":"lunar","code":"orb lunar moonlight 2.52 2.52 2.52 at -7.05 9.35 -26"},
+    {"op":"set","path":"west","code":"use west pavilion at -14.6 1.96 -13 scale 0.77 0.77 0.77 bob 0.11 10"},
+    {"op":"set","path":"east","code":"use east pavilion at 11.4 6.87 -8.5 scale 0.52 0.52 0.52 bob 0.24 12"},
+    {"op":"add","path":"","code":"def ibis\n  tri body base 0 0 0.41 -0.085 0 -0.16 0.08 0 -0.23\n  tri left base 0 0 0.17 0 0 -0.15 -0.71 0.32 -0.31 sway 16 2.8~4.4\n  tri right base 0 0 0.17 0 0 -0.15 0.71 0.32 -0.31 sway -16 2.8~4.4\nend"},
+    {"op":"add","path":"","code":"group migration at -4.3 10.6 -10 bob 0.4 14\n  row north 9 -1.23 0.4 -0.34\n    use bird ibis rot 0 22~48 0 bob 0.14~0.41 4~7\n  end\n  row south 5 0.74 0.19 -1.32 at 0.74 0.19 -1.32\n    use bird ibis rot 0 26~41 0 bob 0.19~0.53 4~8\n  end\nend"}
+  ]
+}

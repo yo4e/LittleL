@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Little L · World Studio</title>
+<style>
+:root{color-scheme:dark;--ink:#f9f9f0;--night:#10222b;--light:#c5f5d2;--accent:#aceacf;--border:1px solid #e3f5ff33;--mono:"SFMono-Regular",Menlo,Consolas,monospace;--shadow:0 6px 30px #07162020,0 2px 6px #0b302a14}
+*{box-sizing:border-box}
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;margin:0;background:var(--night);color:var(--ink);font:14px/1.5 system-ui,"Hiragino Sans",sans-serif}
+body{display:flex}
+button,select,label.file{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 13px;height:38px;border-radius:24px;white-space:nowrap;font-weight:560;transition:background .15s}
+button:hover,label.file:hover{background-color:#ffffff1f}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,.file:focus-within{outline:2px solid #88ffdc;outline-offset:2px}
+button.icon{width:38px;padding:0}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden;isolation:isolate}
+#world{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+#stage:after{content:'';position:absolute;inset:0;background:linear-gradient(#05182958,transparent 18%,transparent 70%,#04162085);pointer-events:none;z-index:1}
+#stage>*:not(canvas){z-index:2;position:absolute}
+.glass{display:flex;align-items:center;gap:1px;background:#0a212bd4;border:var(--border);backdrop-filter:blur(15px);border-radius:30px;padding:4px;box-shadow:var(--shadow)}
+#brand{left:28px;top:23px;display:flex;align-items:center;gap:12px;user-select:none;text-shadow:0 2px 14px #0b364856}
+#brand svg{width:42px;height:42px;stroke:none}
+#brand strong{font:bold 28px/1.04 Georgia,serif;letter-spacing:-1.1px}
+#brand small{font:600 9px/1.5 system-ui;letter-spacing:2.7px;display:block;margin-top:3px}
+#tabs{left:50%;top:22px;transform:translateX(-50%);font-size:13px}
+#tabs button{padding:0 17px}
+#tabs button[aria-pressed=true]{background:#fffbee;color:var(--night)}
+#tabs i{width:9px;height:9px;border-radius:50%;background:var(--dot)}
+#menu{right:25px;top:22px;gap:2px}
+#menu .icon{width:36px}#menu button[aria-pressed=true]{background:#3a5f60}
+.sep{width:1px;height:20px;background:#d8ebec33;margin:0 2px}
+#caption{bottom:30px;left:33px;pointer-events:none;text-shadow:0 2px 18px #142c37a1}
+#label{font:500 11px var(--mono);letter-spacing:2.7px;color:#f6f7ec}
+h1{font:500 clamp(29px,3.2vw,49px)/1.38 "YuMincho","Yu Mincho",serif;margin:7px 0 0;letter-spacing:.035em}
+#tools{right:29px;bottom:30px;display:flex;align-items:center;gap:10px}
+#transform{background:#fffbee;color:#19323a;box-shadow:var(--shadow);height:48px;padding:0 21px;gap:10px;border:1px solid #fff8}
+#transform:hover{background:#dbffea}
+#transform svg{width:20px;height:20px}
+#measure{position:absolute;top:85px;right:26px;background:#0a1d24ee;border-radius:15px;border:var(--border);width:288px;font-size:12px;line-height:1.73;padding:15px 18px;max-height:calc(100% - 175px);overflow:auto}
+#measure table{width:100%;border-collapse:collapse}
+#measure td:last-child{text-align:right;color:var(--accent);font:12px var(--mono)}
+#measure p{font-size:11px;color:#c3cfd0;margin:8px 0}
+#measure button{border:var(--border);width:100%;margin-top:6px;height:32px}
+#toast{pointer-events:none;top:91px;left:50%;transform:translateX(-50%);max-width:92%;border-radius:14px;padding:10px 20px;background:#0a212bf0;color:var(--ink);font-size:13px}
+#editor{width:clamp(377px,32vw,600px);background:#101d25;display:flex;flex-direction:column;min-height:0;border-left:var(--border);font-size:13px}
+#editor>header,.bar{display:flex;align-items:center;gap:3px;padding:12px 15px}
+#editor header b{font:600 15px var(--mono);margin-right:auto;letter-spacing:.2px}
+#editor header svg{width:17px}
+#editor .bar{padding:0 16px;border-bottom:var(--border)}
+#editor .bar button{border-radius:0;font-size:13px;font-weight:600;padding:0 10px;border-bottom:2px solid transparent;color:#9db3ba}
+#editor .bar button[aria-pressed=true]{border-color:var(--accent);color:#f1fbf6}
+#revision{margin-left:auto;font:12px var(--mono);color:#b3d0d1}
+#barLive{font:11px var(--mono);border:1px solid #95cca34a;letter-spacing:.8px;color:var(--accent);border-radius:15px;padding:3px 9px}
+#pick{display:flex;align-items:center;gap:8px;padding:8px 15px;background:#243942}
+#pickId{font:12px var(--mono);flex:1;min-width:0;word-break:break-all;max-height:55px;overflow:auto;color:var(--light)}
+#pick button{height:30px;padding:0 8px;background:#324e58}
+#paint{border:0;width:30px;height:28px;padding:0;background:none;cursor:pointer}
+#pad{position:relative;flex:auto;min-height:72px;overflow:hidden;background:#0b171e}
+textarea,#codepre,#numbers{margin:0;position:absolute;inset:0;font:12.6px/1.77 var(--mono);tab-size:2;background:transparent;resize:none;outline:none;border:0;white-space:pre;padding:15px 18px 64px 50px}
+#numbers{right:auto;width:40px;color:#5e787e;padding:15px 7px 64px 0;text-align:right;overflow:hidden}
+#codepre{overflow:hidden;color:#dee8e6;pointer-events:none}
+#codepre .cmd{color:#85dfc1}#codepre .num{color:#efc488}#codepre .com{color:#799598}
+#codepre .col{color:#b9ced4}#codepre .opt{color:#a6bafa}
+textarea{color:transparent;caret-color:#fff;overflow:auto;width:100%;height:100%;scrollbar-width:thin;scrollbar-color:#366061 transparent}
+textarea::selection{background:#68d4c448;color:transparent}
+#status{font:12px/1.65 var(--mono);color:#9ec7bd;padding:9px 16px;border-top:var(--border);overflow-wrap:anywhere;max-height:115px;overflow:auto}
+#status.error,.error{color:#ffac99!important}
+#actions,#files{display:flex;align-items:center;gap:5px;padding:0 12px 12px}
+#actions{border-bottom:var(--border)}
+#actions button{background:#243b46}#actions button:hover{filter:brightness(1.13)}
+#actions #apply{background:var(--light);color:#16352f;margin-left:auto;padding:0 18px}
+#files{padding:10px 12px;gap:0}
+#files button,#files .file{font-size:12px;flex:1;padding:0 9px;color:#d2e5e5}
+#files svg{width:16px}
+.file input{opacity:0;width:1px;position:absolute}
+dialog{border:var(--border);border-radius:22px;background:#11252d;color:#ecfaf5;width:min(92vw,550px);max-height:86dvh;padding:26px;box-shadow:var(--shadow)}
+dialog::backdrop{background:#01161d8c;backdrop-filter:blur(6px)}
+dialog button{background:#365055;float:right}
+dialog h2{font:600 21px Georgia;margin:6px 0 24px}
+dialog h3{font-size:14px;color:var(--light);margin:16px 0 4px}
+dialog p{margin:0;color:#cee1e2;font-size:13px;line-height:1.8}
+dialog pre{white-space:pre-wrap;font:12px/1.6 var(--mono);padding:12px;border-radius:8px;background:#08161b}
+#show{right:20px;top:20px;display:none;opacity:.28}
+#show:hover{opacity:1}
+body.clean #stage>*:not(canvas):not(#show),body.clean #stage:after,body.clean #editor{display:none}
+body.clean #show{display:flex}
+@media(max-width:1100px){#brand small{display:none}#brand strong{font-size:23px}#brand{left:17px}#menu{right:16px}#tabs button{padding:0 12px}}
+@container stage (max-width:880px){
+ #tabs{top:80px}#brand{top:19px;left:18px}#menu{top:17px;right:16px}
+ #measure{top:136px;right:16px}#tools{right:16px;bottom:20px}#caption{left:18px;bottom:78px}
+ h1{font-size:28px}#tabs button{padding:0 12px}
+}
+#stage{container:stage / inline-size}
+@media(max-width:800px){
+ #editor{position:absolute;bottom:0;left:0;width:100%;height:62dvh;border:0;border-top:var(--border);z-index:5}
+ body.edit #stage{height:38dvh}body.edit #caption,body.edit #tools,body.edit #tabs,body.edit #brand{display:none}
+ #editor>header{padding:4px 13px}#files{padding:5px 8px}#actions{padding-bottom:7px}
+}
+@container stage (max-width:620px){
+ #brand{left:13px;gap:6px}#brand strong{font-size:22px}#brand svg{width:32px}#brand small,#codeButton span,#tools .sep{display:none}
+ #menu{right:10px;top:13px}#menu .icon,#codeButton{padding:0;width:34px;height:34px}
+ #tabs{top:66px;max-width:98%;font-size:12px}#tabs button{gap:6px;padding:0 10px;height:33px}
+ #caption{left:20px;bottom:max(13%,100px)}#label{font-size:10px}
+ #tools{left:14px;right:14px;justify-content:space-between;bottom:max(20px,env(safe-area-inset-bottom))}
+ #tools button.icon{width:34px}#transform{padding:0 14px;font-size:13px}
+ #measure{top:117px;max-height:calc(100% - 194px)}
+ #toast{top:118px;width:max-content}
+}
+@media(max-height:515px){#tabs{top:12px}#brand,#caption,#guideButton{display:none}#menu{top:12px}#tabs{left:14px;transform:none}#tools{bottom:10px}}
+</style>
+<main id="stage">
+<canvas id="world" tabindex="0" aria-label="操作できる3Dの世界"></canvas>
+<div id="brand"><svg viewBox="0 0 44 44"><path fill="#fdfaea" d="M5 4h10v26l23-6v10L5 42z"/><path fill="#96efcf" d="M29 0c-.9 9.5-2.5 12.5-10 14 7.5 1.9 9.4 5.3 10 14 1.1-9 3.3-12.3 11-14-7.5-1.6-9.8-5.6-11-14"/></svg><div><strong>Little L</strong><small>WORLD STUDIO</small></div></div>
+<nav id="tabs" class="glass" aria-label="作例"><button data-scene="harbor"><i style="--dot:#e47653"></i>灯台の島</button><button data-scene="garden"><i style="--dot:#cb82cb"></i>空中庭園</button><button data-scene="sands"><i style="--dot:#d69c4d"></i>砂漠の時計</button></nav>
+<div id="menu" class="glass">
+<button id="guideButton" class="icon" data-icon="help" title="操作ガイド"></button>
+<button id="inspect" class="icon" data-icon="chart" title="データ量と描画情報"></button>
+<i class="sep"></i>
+<button id="codeButton" data-icon="code" title="エディター"><span>コード</span></button>
+</div>
+<div id="caption"><div id="label"></div><h1 id="title"></h1></div>
+<div id="tools">
+<div class="glass">
+<button id="play" class="icon" title="一時停止"></button>
+<button id="home" class="icon" data-icon="home" title="視点を戻す"></button>
+<button id="full" class="icon" data-icon="full" title="画面を広く使う (H)"></button>
+</div>
+<button id="transform" data-icon="spark"><span id="next"></span></button>
+</div>
+<section id="measure" hidden><table id="metrics"></table>
+<p>形状と影、水面用の配列・バッファの公称値です。JSオブジェクトや画面、ドライバーの領域は別です。</p>
+<button id="quality"></button></section>
+<div id="toast" role="status" hidden></div>
+<button id="show" class="icon glass" data-icon="back" title="操作を戻す (H)"></button>
+</main>
+<aside id="editor" hidden>
+<header><b>Little L <span id="ver">/ 1</span></b><span id="barLive">LOCAL</span>
+<button id="undo" class="icon" data-icon="undo" title="元に戻す"></button>
+<button id="redo" class="icon" data-icon="redo" title="やり直す"></button>
+<button id="close" class="icon" data-icon="back" title="閉じる"></button></header>
+<div class="bar"><button id="sceneTab">世界 .ll</button><button id="diffTab">差分 JSON</button><span id="revision"></span></div>
+<div id="pick" hidden><span id="pickId"></span><input id="paint" type="color" title="この形の色"><button id="tint">色を反映</button><button id="deselect" title="選択解除">×</button></div>
+<div id="pad"><pre id="numbers"></pre><pre id="codepre"></pre><textarea id="text" maxlength="262144" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" aria-label="世界の記述を編集"></textarea></div>
+<div id="status" role="status"></div>
+<div id="actions"><button id="reset">再読込</button><button id="apply" data-icon="play">反映する</button></div>
+<div id="files"><label class="file"><input type="file" accept=".ll,.txt,.json" id="file"><span data-icon="folder"></span>開く</label><button id="save" data-icon="save">保存</button><button id="ai" data-icon="copy">AIに渡す</button></div>
+</aside>
+<dialog id="guide">
+<button id="dismiss" class="icon" data-icon="back" title="閉じる"></button>
+<h2>Little L · 操作ガイド</h2>
+<h3>世界を動き回る</h3>
+<p>ドラッグで周回、ホイールまたはピンチでズーム。Shift＋ドラッグか指2本で移動。WASDで前後左右、Q・Eで上下に移動します。Hで操作パネルを隠せます。形をダブルクリックするとその一つだけを選んで色を変えられます。</p>
+<h3>作例を書き換える</h3>
+<p>右下のボタンで、用意した変更を実行します。コードを開き、色や数を変えて「反映する」を押すと、新しい世界がその場に現れます。⌘ / Ctrl ＋ Enter でも反映できます。</p>
+<pre>little 1
+sky #447aaa #fff1bf
+land 0 #819657
+ring grove 8 3
+  rod spire #eebc50 .5 0 2
+end</pre>
+<h3>ほかのAIと作る</h3>
+<p>「AIに渡す」で説明書と現在の世界をコピーし、好きなAIに貼り付けて希望を伝えてください。返ってきたJSONを「差分」に貼り付けて反映します。自動送信はしません。保存は .ll 形式です。変更はタブを閉じると消えます。</p>
+</dialog>
+<dialog id="transfer"><button class="icon" id="exitCopy" data-icon="back" title="閉じる"></button><h2>AI用の説明と現在の世界</h2><p>下の内容を選んでコピーしてください。</p><textarea id="manualCopy" readonly style="position:static;width:100%;height:44vh;color:white;white-space:pre-wrap;padding:12px"></textarea></dialog>
+<script>
+/*BUNDLE*/
+</script></html>
