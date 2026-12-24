@@ -78,6 +78,11 @@ try{
   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await dims(1350,854);
   if(process.argv.includes('--pages')){
+    const license=readFileSync('LICENSE','utf8');
+    assert.equal(readFileSync('.tmp/pages/LICENSE','utf8'),license);
+    for(const file of ['index.html','studio.html','flight.html']){
+      assert.ok(readFileSync('.tmp/pages/'+file,'utf8').includes(license));
+    }
     await go(pathToFileURL(resolve('.tmp/pages/index.html')).href);
     const links=await run("Array.from(document.querySelectorAll('#tabs>a'),a=>a.href)");
     assert.equal(links.length,4);
@@ -204,6 +209,7 @@ try{
   assert.ok(!file.includes('const presets=')&&file.includes('group balloon'));
   report.playerBytes=Buffer.byteLength(file);
   assert.equal(file,readFileSync('dist/flight.html','utf8'));
+  assert.ok(file.includes(readFileSync('LICENSE','utf8')));
   await call('Page.navigate',{url:pathToFileURL(saved).href});
   await wait('document.title==="Little L · World"&&document.readyState==="complete"&&document.querySelector("nav button").textContent.length>0');
   await run('new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok())))');

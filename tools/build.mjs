@@ -7,7 +7,9 @@ process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const get=path=>read(path,'utf8').trim();
 const parts=['language','space','shaders','renderer'].map(name=>get('src/'+name+'.mjs')
   .replace(/^import .*;$/gm,'').replace(/^export /gm,''));
-const code=parts.join('\n\n')+'\n';
+// Keep the notice inside the shared core so CLI and browser HTML exports retain it.
+const notice='/*!\n'+get('LICENSE')+'\n*/\n';
+const code=notice+parts.join('\n\n')+'\n';
 const engine=code+'export {World,compile,limits,Renderer};\n';
 const sample={};
 for(const name of ['harbor','garden','sands']){

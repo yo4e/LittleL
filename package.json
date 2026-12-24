@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "description": "Small declarative worlds, edited while they run.",
   "exports": "./src/index.mjs",
   "engines": {"node": ">=22"},

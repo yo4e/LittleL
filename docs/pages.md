@@ -6,7 +6,7 @@
 - 編集用スタジオからは [灯台の島](https://yo4e.github.io/LittleL/studio.html)、[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden)、[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands) を直接開けます。編集内容は URL に入りません。残すときはページを移動する前にファイルに保存します。
 - [気球の島](https://yo4e.github.io/LittleL/flight.html) は操作画面の少ない単体プレイヤーです。
 
-すべてのページは静的です。AI モデルやサーバー側の保存機能は含みません。`AIに渡す` は説明書と世界をコピーする操作です。ローカルで外部プログラムから更新する場合は [ライブ編集](live.md) を参照してください。
+各 HTML に [MIT ライセンス](../LICENSE) の全文を含め、配信ルートにも [LICENSE](https://yo4e.github.io/LittleL/LICENSE) を置きます。すべてのページは静的です。AI モデルやサーバー側の保存機能は含みません。`AIに渡す` は説明書と世界をコピーする操作です。ローカルで外部プログラムから更新する場合は [ライブ編集](live.md) を参照してください。
 
 ## 生成と確認
 
@@ -29,7 +29,7 @@ git clone --single-branch --branch gh-pages https://github.com/yo4e/LittleL.git 
 ```
 
 ```sh
-cp .tmp/pages/index.html .tmp/pages/studio.html .tmp/pages/flight.html .tmp/pages/mark.svg .tmp/pages/.nojekyll .tmp/publish/
+cp .tmp/pages/index.html .tmp/pages/studio.html .tmp/pages/flight.html .tmp/pages/mark.svg .tmp/pages/LICENSE .tmp/pages/.nojekyll .tmp/publish/
 git -C .tmp/publish status --short
 git -C .tmp/publish diff --stat
 ```
@@ -37,7 +37,7 @@ git -C .tmp/publish diff --stat
 対象を確認して更新します。
 
 ```sh
-git -C .tmp/publish add index.html studio.html flight.html mark.svg .nojekyll
+git -C .tmp/publish add index.html studio.html flight.html mark.svg LICENSE .nojekyll
 git -C .tmp/publish commit -m "Update the Little L demo"
 git -C .tmp/publish push origin gh-pages
 ```

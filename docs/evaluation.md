@@ -32,9 +32,11 @@
 
 | 配布物 | そのまま | gzip | 内容 |
 |---|---:|---:|---|
-| [little-l.mjs](../dist/little-l.mjs) | 31,081 B | 12,487 B | 言語、検証、差分、展開、描画器、GLSL |
-| [flight.html](../dist/flight.html) | 40,099 B | 16,304 B | 気球つきの島と再生・視点操作 |
-| [index.html](../dist/index.html) | 97,135 B | 39,279 B | エンジン、編集画面、説明書、三世界、差分、書き出し |
+| [little-l.mjs](../dist/little-l.mjs) | 32,158 B | 13,212 B | 言語、検証、差分、展開、描画器、GLSL |
+| [flight.html](../dist/flight.html) | 41,176 B | 17,029 B | 気球つきの島と再生・視点操作 |
+| [index.html](../dist/index.html) | 98,212 B | 39,987 B | エンジン、編集画面、説明書、三世界、差分、書き出し |
+
+表のサイズは MIT の全文を含めて再計測した。初回の実験ログは[ライセンス表示の追加前](https://github.com/yo4e/LittleL/tree/e255fa2a847f9fe4e48b6009cb940fa5eea87ccb)の値を保持している。各ファイルは表示の追加で圧縮前に 1,077 B 増えた。
 
 スタジオを開くだけで試せる。ライブ通信を使う場合のみ Node.js と [サーバー](../tools/live.mjs)・[CLI](../tools/send.mjs) が加わる。各 HTML は独立しており、上の3行を足し合わせる必要はない。
 

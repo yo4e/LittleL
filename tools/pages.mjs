@@ -100,4 +100,5 @@ write('index.html',grove);
 write('studio.html',studio);
 write('flight.html',readFileSync('dist/flight.html','utf8'));
 write('mark.svg',logo);
+write('LICENSE',readFileSync('LICENSE','utf8'));
 write('.nojekyll','');
