@@ -22,7 +22,52 @@
  #mode svg{width:13px;height:13px}
 }
 @media(max-height:515px){#mode{top:10px;left:12px}}
-body>#mode{top:18px;left:18px}</style>
+body>#mode{top:18px;left:18px}/* Walking shares the camera toolbar. The look area remains the canvas. */
+#walk,#walkInfo,#walkPad{
+ position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;
+ border:1px solid #ffffff38;border-radius:32px;background:#0a212bde;color:#f3fffa;
+ box-shadow:0 2px 16px #00292728;backdrop-filter:blur(15px);user-select:none;
+ font:600 12px/1.35 system-ui,sans-serif;letter-spacing:.01em
+}
+#walk{left:188px;top:81px;height:40px;padding:0 14px;gap:6px;white-space:nowrap;touch-action:manipulation}
+#walk svg{width:17px;height:17px;stroke:#aaf1d2;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#walk:hover{background:#345c5b}
+#walk:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
+#walk[aria-pressed=true]{background:#b5f8dc;color:#12332e}
+#walk[aria-pressed=true] svg{stroke:currentColor}
+#walk[hidden],#walkInfo[hidden],#walkPad[hidden],body.edit :is(#walk,#walkInfo,#walkPad){display:none}
+#walkInfo{left:50%;transform:translateX(-50%);bottom:105px;width:max-content;
+ max-width:90%;padding:9px 16px;pointer-events:none;text-align:center;text-wrap:balance}
+#walkPad{width:100px;height:100px;border-radius:50%;bottom:max(22px,env(safe-area-inset-bottom));
+ left:max(21px,env(safe-area-inset-left));touch-action:none;background:#0a212b6e;
+ border:2px solid #ffffff87;backdrop-filter:blur(3px);-webkit-touch-callout:none}
+#walkPad i{display:block;width:40px;height:40px;border-radius:50%;background:#e9fff7e8;
+ border:1px solid #fff;box-shadow:0 2px 9px #00292755;pointer-events:none}
+#walkPad:active i{background:#9aefcb}
+body.walking.clean:not(.edit) #stage>#walkPad:not([hidden]){display:flex}
+body.walking :is(#caption,footer),body.walking>section :is(label,#travel){display:none}
+body.walking>section{left:auto;transform:none;right:18px;bottom:max(23px,env(safe-area-inset-bottom));width:auto;padding:4px;border-radius:28px}
+body.walking>section nav{margin:0}
+body.walking:has(#walkPad:not([hidden])) #walkInfo{bottom:140px}
+@media(max-width:620px){
+ body.walking:has(#walkPad:not([hidden])) #tools{left:auto;flex-direction:column;align-items:flex-end}
+ body.walking:has(#walkPad:not([hidden])) #tools .glass{margin-right:0}
+ body.walking:has(#walkPad:not([hidden])) #walkInfo{bottom:178px}
+}
+@media(max-height:410px) and (max-width:620px){
+ body.walking:has(#walkPad:not([hidden])) #tools :is(#balloon,#transform){display:none}
+ body.walking:has(#walkPad:not([hidden])) #walkInfo{bottom:70px;left:140px;transform:none;max-width:calc(100% - 150px)}
+}
+
+
+body.player #walk,body.player #walkPad,body.player #walkInfo{box-sizing:border-box}
+body.player #walk{cursor:pointer;left:18px;top:18px}
+body.player:has(#mode) #walk{left:178px}
+body.player #walkPad{bottom:18px;left:16px}
+body.player.walking:has(#walkPad:not([hidden])) nav{max-width:calc(100% - 154px);justify-content:flex-end}
+body.player button{touch-action:manipulation}
+@media(max-width:430px){body.player:has(#mode) #walk{left:165px;height:37px}}
+</style>
 <canvas></canvas><p></p><nav><button></button><button>Reset view</button><button>Lite</button><button id="lang" lang="ja">日本語</button></nav>
 <script>"use strict";
 // The site and Real exports use the same switch. No scene or camera state lives here.
@@ -849,6 +894,289 @@ class Renderer{
       gpuInstances:b.stream.byteLength,shadow:shadow?.bytes||0,reflection:mirror?.bytes||0};
   }
 }
+// The walking controller is a viewer feature. Reuse the renderer's hierarchy
+// transforms, never GPU buffers or a second mesh. Y is the height of the feet.
+function walkingGround(scene){
+  const nodes=scene.nodes,ids=new Set(nodes.map(n=>n.id));
+  const kind=ids.has('pier/deck[0]/slat')&&ids.has('island/meadow')?'harbor':
+    ids.has('clearing/office/walls')?'grove':ids.has('court/bowl/pool')?'garden':
+    ids.has('stairs[0]/runner')&&ids.has('clock/heart')?'sands':'custom';
+  const island=kind==='harbor',garden=kind==='garden';
+  const height=island?.68:garden?1.2:1.57,scale=height/1.57;
+  const step=island?.165:.31,r=.15*scale;
+  const [type,level]=scene.settings.ground||[];
+  const ground=type==='land'?level:null;
+  const wet=type==='water'?level:-Infinity;
+  const solids=[],frames=[],bob=garden&&nodes.find(n=>n.id==='court')?.bob;
+  let pier;
+  for(const n of nodes){
+    const parent=n.parent<0?ident:frames[n.parent];
+    if(!parent||n.hidden){frames.push(null);continue}
+    const m=[];
+    pose(m,n,parent,0);
+    frames.push(m);
+    const {id,kind:k,a}=n;
+    if(id==='pier')pier=m;
+    if(!n.mat||!['box','rod','orb'].includes(k))continue;
+    // Only the central pavilion is connected. Its whole floor bobs together.
+    if(garden&&!id.startsWith('court/'))continue;
+    if(island&&/^(island\/(cliffs|ledge|rocks|flowers|base)|moored|afloat|flotilla|birds)/.test(id))continue;
+    const box=k==='box',rod=k==='rod';
+    const sx=Math.hypot(m[0],m[2]),sz=Math.hypot(m[6],m[8]),sy=m[4];
+    if(sx<1e-6||sz<1e-6||sy<=0)continue;
+    // Vertical primitives only. Slight lean is allowed for tree trunks.
+    if(Math.hypot(m[3],m[5])>(rod?.19:.001)*sy)continue;
+    const bottom=m[10]-(rod?0:sy*a[1]*(box?.5:1));
+    const top=rod?bottom+sy*a[2]:2*m[10]-bottom;
+    let w=sx*(box?a[0]/2:a[0]),d=sz*(box?a[2]/2:rod?a[0]:a[2]);
+    if(!box&&!rod&&(top-bottom<height*.53||Math.min(w,d)<.08))continue;
+    if(rod&&Math.min(w,d)<.046*scale)continue;
+    if(ground!==null&&top<ground+.03)continue;
+    if(island&&id.startsWith('pier/')&&!/^pier\/(deck|stair|pairs)/.test(id))continue;
+    const meadow=island&&id==='island/meadow';
+    const floor=meadow||box&&Math.min(w,d)>.048*scale||rod&&a[1]*Math.min(sx,sz)>.35*scale;
+    const block=!meadow&&(top-bottom>step*.48||garden&&id.endsWith('/rail'));
+    if(!floor&&!block)continue;
+    // A truncated cylinder supports the feet at its top radius.
+    solids.push({x:m[9],z:m[11],c:m[0]/sx,s:-m[2]/sx,w,d,box,top,bottom,floor,block,
+      cap:rod?a[1]/a[0]:1,leanX:m[3]/sy,leanZ:m[5]/sy});
+  }
+  function inside(o,x,z,pad,cap=1){
+    const dx=x-o.x,dz=z-o.z;
+    const u=o.c*dx-o.s*dz,v=o.s*dx+o.c*dz;
+    const w=o.w*cap+pad,d=o.d*cap+pad;
+    return o.box?Math.abs(u)<=w&&Math.abs(v)<=d:(u/w)**2+(v/d)**2<=1;
+  }
+  // On the original island the short steps end inside the cliff. Connect
+  // the last metre of planks to the meadow. Detailed has six physical steps.
+  const ramp=island&&pier&&!ids.has('pier/stair[5]/tread');
+  function floor(x,z,previous){
+    let y=ground;
+    if(ramp){
+      const dx=x-pier[9],dz=z-pier[11],along=dx*pier[6]+dz*pier[8];
+      if(Math.abs(dx*pier[0]+dz*pier[2])<.54&&along>=.32&&along<=1.6)
+        y=.612+.518*Math.min(1,1.6-along);
+    }
+    for(const o of solids){
+      if(!o.floor||o.top>previous+step||y!==null&&o.top<=y)continue;
+      if(inside(o,x,z,.024*scale+.009,o.cap))y=o.top;
+    }
+    if(y===null||y<wet||Math.abs(previous-y)>step)return null;
+    for(const o of solids){
+      if(!o.block||o.bottom>=y+height*1.08||o.top<=y+step)continue;
+      const h=Math.max(0,Math.min(o.top-o.bottom,y+height*.63-o.bottom));
+      if(inside(o,x-o.leanX*h,z-o.leanZ*h,r))return null;
+    }
+    return y;
+  }
+  function at(x,y,z,yaw,pitch=0){
+    const level=floor(x,z,y);
+    return level===null?null:{x,y:level,z,yaw,pitch};
+  }
+  function entry(){
+    if(island&&pier){
+      const p=at(pier[9]+pier[6]*3.74,.612,pier[11]+pier[8]*3.74,
+        Math.atan2(-pier[6],pier[8]),.15);
+      if(p)return p;
+    }
+    if(kind==='grove')return at(4.24,0,9.1,-.48,.056);
+    if(kind==='sands')return wet>0?at(0,2.02,5.98,0,.3):at(0,0,15.6,0,.19);
+    if(garden)return at(2.82,2.62,.16,0,.14);
+    // Edited worlds: try the author's starting position, then the ground
+    // towards the target or a broad platform. Never grant a floor to water.
+    const [x,,z,tx,,tz]=scene.settings.view;
+    const yaw=Math.atan2(tx-x,z-tz);
+    if(ground!==null)for(let i=0;i<=20;i++){
+      const p=at(x+(tx-x)*i/20,ground,z+(tz-z)*i/20,yaw);
+      if(p)return p;
+    }
+    let count=0;
+    for(const o of solids)if(o.floor&&Math.min(o.w,o.d)>.5&&o.top>=wet){
+      const p=at(o.x,o.top,o.z,yaw);
+      if(p)return p;
+      if(++count===32)break;
+    }
+    return null;
+  }
+  return {kind,height,start:entry(),floor,bob};
+}
+
+// First-person camera shared by the forest and the editor. Keep simulation time
+// separate: a paused world is still walkable. No mouse lock or device sensors.
+function mountWalk(canvas,host){
+  const body=document.body,root=document.documentElement;
+  function make(tag,id,html){
+    const el=document.createElement(tag);el.id=id;el.innerHTML=html;
+    canvas.parentElement.append(el);return el;
+  }
+  const toggle=make('button','walk','<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 4 5 4 1M12 7l-2 7 5 3 1 5m-6-8-2 5-4 2"/></svg><span></span>');
+  const info=make('div','walkInfo',''),pad=make('div','walkPad','<i></i>');
+  info.hidden=pad.hidden=true;info.setAttribute('role','status');pad.setAttribute('aria-hidden','true');
+  const keys=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
+  let field,source,feet,last=0,dirty=false,timer,drag,stick,axisX=0,axisY=0;
+  let elevation=0,stride=0,bounce=0;
+  function labels(){
+    const ja=root.lang==='ja',active=!!feet;
+    toggle.setAttribute('aria-pressed',active);
+    toggle.lastChild.textContent=active?(ja?'俯瞰':'Orbit'):(ja?'歩く':'Walk');
+    const help=touch?(ja?'左のスティックで歩く · 画面をドラッグして見回す':'Left stick to walk · Drag to look'):
+      (ja?'WASD で歩く · ドラッグで見回す · Shift で早歩き · Esc で戻る':'WASD to walk · Drag to look · Shift to run · Esc to return');
+    toggle.title=active?(ja?'元の視点に戻る':'Return to the previous view'):help;
+    pad.hidden=!active||!touch;
+    if(active){
+      info.textContent=help;
+      canvas.setAttribute('aria-describedby','walkInfo');
+    }else canvas.removeAttribute('aria-describedby');
+  }
+  function flash(message){
+    clearTimeout(timer);info.textContent=message;info.hidden=false;
+    timer=setTimeout(()=>info.hidden=true,4300);
+  }
+  function sync(){
+    body.classList.toggle('walking',!!feet);
+    labels();
+    function link(href){
+      const url=new URL(href);
+      if(feet)url.searchParams.set('walk','1');else url.searchParams.delete('walk');
+      return url.href;
+    }
+    for(const a of document.querySelectorAll('#tabs a'))a.href=link(a.href);
+    if(/^https?:$/.test(location.protocol)&&link(location.href)!==location.href)
+      history.replaceState(history.state,'',link(location.href));
+  }
+  function center(){
+    stick=null;axisX=axisY=0;pad.firstChild.style.transform='';
+  }
+  function stop(){keys.clear();drag=null;center();last=0}
+  function exit(){
+    if(!feet)return;
+    stop();feet=source=field=null;info.hidden=true;
+    sync();host.exit();
+  }
+  function rebuild(scene){
+    const old=field;
+    source=scene;field=walkingGround(scene);
+    if(feet&&old.kind===field.kind){
+      const y=field.floor(feet.x,feet.z,feet.y);
+      if(y!==null){feet.y=y;dirty=true;return true}
+    }
+    if(!field.start){
+      exit();field=source=null;
+      flash(root.lang==='ja'?'歩ける足場が見つかりません。':'No walkable surface found.');
+      return false;
+    }
+    feet={...field.start};elevation=feet.y;stride=bounce=0;dirty=true;
+    stop();return true;
+  }
+  function enter(){
+    if(feet||body.classList.contains('edit'))return;
+    const scene=host.scene();
+    if(!scene||!rebuild(scene))return;
+    host.enter();sync();flash(info.textContent);
+  }
+  toggle.onclick=()=>feet?exit():enter();
+  new MutationObserver(labels).observe(root,{attributes:true,attributeFilter:['lang']});
+  const keyboard=['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright','pageup','pagedown'];
+  function suspended(){
+    return document.hidden||document.querySelector('dialog[open]')||body.classList.contains('edit');
+  }
+  addEventListener('keydown',e=>{
+    if(!feet||suspended()||e.altKey||e.metaKey||e.ctrlKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+    const k=e.key.toLowerCase();
+    if(k==='escape'){exit();return}
+    if(!keyboard.includes(k))return;
+    e.preventDefault();e.stopImmediatePropagation();keys.add(k);
+  },true);
+  addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+  addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+  canvas.addEventListener('webglcontextlost',stop);
+  function look(dx,dy){
+    feet.yaw+=dx;feet.pitch=Math.max(-1.4,Math.min(1.36,feet.pitch+dy));dirty=true;
+  }
+  function steer(e){
+    const rect=pad.getBoundingClientRect(),x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
+    const len=Math.hypot(x,y),k=Math.max(0,Math.min(1,(len-5)/36))/(len||1);
+    axisX=x*k;axisY=-y*k;
+    pad.firstChild.style.transform='translate('+axisX*29+'px,'+(-axisY*29)+'px)';
+  }
+  pad.onpointerdown=e=>{
+    if(!feet||stick!=null)return;
+    e.preventDefault();pad.setPointerCapture(e.pointerId);stick=e.pointerId;steer(e);
+  };
+  pad.onpointermove=e=>{if(e.pointerId===stick)steer(e)};
+  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===stick)center()};
+  // Leave the existing orbit, zoom and editor handlers untouched outside Walk.
+  canvas.addEventListener('pointerdown',e=>{
+    if(!feet)return;
+    e.stopImmediatePropagation();
+    if(e.pointerType==='touch'&&!touch){touch=true;labels()}
+    if(drag||e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  },true);
+  canvas.addEventListener('pointermove',e=>{
+    if(!feet)return;
+    e.stopImmediatePropagation();
+    if(e.pointerId!==drag?.id)return;
+    const gain=2.3/Math.max(440,Math.min(canvas.clientWidth,canvas.clientHeight));
+    look((drag.x-e.clientX)*gain,(e.clientY-drag.y)*gain);
+    drag.x=e.clientX;drag.y=e.clientY;
+  },true);
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])
+    canvas.addEventListener(ev,e=>{if(e.pointerId===drag?.id)drag=null},true);
+  canvas.addEventListener('wheel',e=>{if(feet){e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
+  function advance(dx,dz){
+    const steps=Math.ceil(Math.hypot(dx,dz)/(.035*field.height));
+    let moved=0;
+    for(let i=0;i<steps;i++){
+      const {x,y,z}=feet,nx=x+dx/steps,nz=z+dz/steps;
+      const next=field.floor(nx,nz,y);
+      if(next!==null){feet.x=nx;feet.y=next;feet.z=nz}
+      else{
+        const alongX=field.floor(nx,z,y);
+        if(alongX!==null){feet.x=nx;feet.y=alongX}
+        const alongZ=field.floor(feet.x,nz,feet.y);
+        if(alongZ!==null){feet.z=nz;feet.y=alongZ}
+      }
+      moved+=Math.hypot(feet.x-x,feet.z-z);
+    }
+    return moved;
+  }
+  function tick(now){
+    if(!feet)return false;
+    const scene=host.scene();
+    if(scene&&scene!==source&&!rebuild(scene))return false;
+    if(suspended()){stop();return false}
+    const dt=last?Math.min(.08,(now-last)/1000):0;
+    last=now;
+    const down=(...codes)=>+codes.some(k=>keys.has(k));
+    const turn=down('arrowright')-down('arrowleft'),tilt=down('e','pageup')-down('q','pagedown');
+    if(turn||tilt)look(turn*1.6*dt,tilt*1.2*dt);
+    const f=down('w','arrowup')-down('s','arrowdown')+axisY,r=down('d')-down('a')+axisX;
+    const scale=field.height/1.57;
+    let moved=0;
+    if((f||r)&&dt>0){
+      const speed=(down('shift')?3.45:1.81)*scale*dt/Math.max(1,Math.hypot(f,r));
+      const s=Math.sin(feet.yaw),c=Math.cos(feet.yaw);
+      moved=advance((s*f+c*r)*speed,(-c*f+s*r)*speed);
+      stride+=moved/scale;
+    }
+    const follow=1-Math.exp(-dt*21),before=elevation+bounce;
+    elevation+=follow*(feet.y-elevation);
+    bounce+=follow*((moved&&!reduce.matches?.017*scale*Math.sin(stride*2*Math.PI/.78):0)-bounce);
+    const changed=dirty||moved>0||Math.abs(before-elevation-bounce)>.00001;
+    dirty=false;return changed;
+  }
+  function view(time){
+    const {x,z,yaw,pitch}=feet,k=Math.cos(pitch),b=field.bob;
+    const y=elevation+field.height+bounce+(b?b[0]*Math.sin(time*2*Math.PI/b[1]):0);
+    return [x,y,z,x+k*Math.sin(yaw),y+Math.sin(pitch),z-k*Math.cos(yaw)];
+  }
+  labels();
+  if(new URL(location.href).searchParams.get('walk')==='1')enter();
+  return {get active(){return !!feet},tick,view,exit,stop};
+}
+
 (function player(source){
 function languagePreference(){
   const key='little-l.language',url=new URL(location.href);
@@ -923,7 +1251,7 @@ function languagePreference(){
     buttons[3].onclick=()=>{english=!english;play();pref.save(document.documentElement.lang);pref.sync()};
     buttons[0].hidden=!scene.animated;
     buttons[0].onclick=()=>{running=!running;play();last=0;dirty=true};
-    buttons[1].onclick=home;
+    buttons[1].onclick=()=>{walk.exit();home()};
     buttons[2].onclick=()=>{renderer.lite=!renderer.lite;play();dirty=true};
     function resize(){
       const s=Math.min(devicePixelRatio,2,Math.sqrt((modes?.real?1800000:2100000)/(innerWidth*innerHeight)));
@@ -932,9 +1260,10 @@ function languagePreference(){
     }
     function frame(now){
       if(modes?.lost){requestAnimationFrame(frame);return}
+      if(walk.tick(now))dirty=true;
       if(dirty||running&&scene.animated&&now-last>=31){
         if(last&&running)time+=Math.min(.1,(now-last)*.001);
-        (modes||renderer).render(scene,time,view);dirty=false;last=now;
+        (modes||renderer).render(scene,time,walk.active?walk.view(time):view);dirty=false;last=now;
       }
       requestAnimationFrame(frame);
     }
@@ -946,7 +1275,10 @@ function languagePreference(){
       canvas.onwebglcontextlost=e=>e.preventDefault();
       canvas.onwebglcontextrestored=()=>{renderer=new Renderer(canvas);dirty=true;play()};
     }
-    resize();home();play();requestAnimationFrame(frame);
+    resize();home();play();
+    document.body.classList.add('player');
+    const walk=mountWalk(canvas,{scene:()=>scene,enter(){pointers.clear();dirty=true},exit(){dirty=true}});
+    requestAnimationFrame(frame);
   }catch(e){note.textContent=english&&e.message.includes('WebGL 2 対応')?'Open this page in a browser that supports WebGL 2.':e.message}
 })("little 1\n// 潮待ちの灯台  ·  An island post office in the inner sea\nseed 1321\nview 10 5.6 15 0 2.36 0\nsky #3697cc #ffefce\nsun -4 7 5\nwater 0 #137e90\n\nmat wall #fff1cc matte\nmat stripe #d74832 matte\nmat tile #aa3a23 wood\nmat trim #153946 metal\nmat glass #286776 metal\nmat brass #ffb344 metal\nmat lamp #ffe294 glow\nmat oak #a95930 wood\nmat cliff #736967 rock\nmat pale #baa58a rock\nmat sod #96aa43 leaf\nmat pine #195645 leaf\nmat moss #39824c leaf\nmat sail #fff7dc matte\n\n// Reusable vocabulary in this file only\ndef cypress\n  rod trunk oak .12 .085 .57\n  orb leaf pine .29 1.05 .29 at 0 1.22 0\n  orb crown moss .246 .76 .24 at -.03 1.55 .02\nend\ndef cottage\n  box house wall 2 1.26 1.57 at 0 .63 0\n  tri gable wall -1 1.26 .785 1 1.26 .785 0 2 .785\n  tri back wall -1 1.26 -.785 1 1.26 -.785 0 2 -.785\n  box roofL tile 1.48 .13 1.96 at -.54 1.61 0 rot 0 0 36\n  box roofR stripe 1.48 .13 1.96 at .54 1.61 0 rot 0 0 -36\n  box chimney wall .27 1 .26 at .58 1.79 -.37\n  box cap tile .32 .1 .32 at .58 2.29 -.37\n  box door trim .44 .96 .06 at .25 .48 .79\n  orb knob brass .04 .04 .04 at .37 .51 .84\n  box window glass .42 .46 .04 at -.51 .74 .79\n  box bar wall .035 .47 .06 at -.51 .74 .8\n  box flower oak .54 .14 .16 at -.51 .48 .86\n  row side 2 0 0 .69\n    box pane glass .04 .39 .35 at 1 .78 -.39\n    box sill wall .09 .07 .44 at 1 .55 -.39\n  end\n  orb eye trim .15 .15 .06 at 0 1.55 .79\nend\ndef post\n  rod pile oak .091 .084 1.03\n  rod band trim .088 .088 .09 at 0 .83 0\n  rod cap wall .085 .085 .10 at 0 1 0\nend\ndef skiff\n  orb hull stripe .46 .26 1.2\n  orb rim sail .465 .12 1.18 at 0 .135 0\n  orb inside oak .39 .1 1.03 at 0 .2 0\n  rod mast oak .04 .028 2.19 at 0 .2 0\n  tri main sail .005 2.32 .073 .01 .52 .08 .16 .52 1.05\n  tri jib #ffb234 0 2.08 -.105 -.12 .48 -1.07 0 .48 -.09\n  tri pennant stripe 0 2.41 0 0 2.23 0 -.07 2.32 .58\nend\ndef gull\n  tri a sail 0 0 0 -.51 .19 -.04 -.22 -.02 .19\n  tri b sail 0 0 0 .51 .19 -.04 .22 -.02 .19\n  orb body sail .062 .05 .18\nend\n\n// Outer sea and stepped rocky coast\nring horizon 42 48\n  orb isle #7ca7a9 3~10 1~6 3~7 at 0 -1 0\nend\nring middle 16 30\n  rod ridge #568f92 1.3~4 .55~1.2 .8~3.8 at 0 -.4 0\nend\ngroup island\n  rod base cliff 3.96 3.37 1.42 at 0 -.48 0\n  rod meadow sod 3.42 3.23 .25 at 0 .88 0\n  ring cliffs 33 3.32\n    rod basalt cliff .44~.78 .25~.52 .62~1.48 at 0 -.39 0 rot -12~6 0 0\n    orb boulder pale .22~.49 .31~.61 .26~.52 at 0 .01 .67\n    orb weed moss .26~.54 .12~.39 .22~.46 at 0 .9 -.06\n  end\n  ring ledge 21 4.4\n    orb pool cliff .27~.68 .13~.45 .29~.51 at 0 -.11 0\n  end\n  use west cottage at -1.43 1.12 1.17 rot 0 19 0 scale .91 .91 .91\n  use east cottage at 1.48 1.12 -.29 rot 0 56 0 scale .84 .84 .84\n  use left cypress at -2.63 1.08 .49 scale 1 1.35 1\n  use right cypress at 2.53 1.08 -.88\n  row grove 5 .82 0 -.1 at -1.9 1.08 -1.64\n    use tree cypress scale 1 .78~1.45 1\n  end\n  scatter flowers 94 3.4 1.22 at .42 1.11 1.55 near 27\n    orb bloom #ffce51 .055 .034~.14 .056\n  end\nend\n\ngroup beacon at -.47 1.1 -.53\n  rod base pale 1.16 1.03 .45\n  rod low wall 1.02 .84 1.7 at 0 .44 0\n  rod red stripe .844 .73 1.12 at 0 2.13 0\n  rod high wall .734 .621 1.14 at 0 3.24 0\n  rod gallery trim .67 1.04 .22 at 0 4.37 0\n  rod walk wall 1.05 1.05 .112 at 0 4.583 0\n  hoop rim trim .99 .026 at 0 5.074 0\n  ring rail 22 .99 at 0 4.67 0\n    rod pillar trim .019 .019 .42\n  end\n  ring lantern 8 .54 at 0 4.68 0\n    rod stud trim .045 .044 .87\n  end\n  orb light lamp .433 .407 .433 at 0 5.14 0\n  group lens at 0 5.16 0 spin 0 45 0\n    orb flare lamp .19 .18 .102 at 0 0 .57\n    box plate brass .44 .48 .07 at 0 0 -.37\n  end\n  rod eave trim .772 .79 .119 at 0 5.53 0\n  rod hat stripe .852 .128 .59 at 0 5.64 0\n  rod needle brass .053 .018 .53 at 0 6.21 0\n  orb bead brass .091 .091 .091 at 0 6.74 0\n  box door trim .48 1.2 .185 at 0 .91 .92\n  orb window glass .121 .178 .094 at 0 3.78 .697\n  orb port glass .111 .167 .097 at .65 1.54 .628\nend\n\ngroup pier at 1 .04 2.4 rot 0 18 0\n  row deck 21 0 0 .205\n    box slat oak 1.38~1.5 .124 .191 at 0 .51 0\n  end\n  row pairs 5 0 0 1\n    use l post at -.62 0 0\n    use r post at .62 0 0\n  end\n  row stair 5 0 0 .18\n    box tread pale 1.02 .16 .19 at 0 1:-.11 -.49\n  end\nend\nuse moored skiff at 4.1 .092 2.84 rot 0 -39 -3 bob .062 3 sway 2 4\nuse afloat skiff at -5 .085 1.97 rot 0 -54 2 bob .071 4 scale 1.21 1.21 1.21\ngroup birds spin 0 -6 0\n  scatter flight 7 3.1 2.5 at 3 6.1 -.85\n    use tern gull at 0 -.5~.7 0 scale .8 .8 .8 bob .18 4~7 sway 9 3~6\n  end\nend\ngroup balloon at -7.3 2.16 -.85 bob .24 9\n  ring scarlet 6 .49 at 0 3.54 0\n    orb gore #e63126 .68 1.84 1.12\n  end\n  ring vanilla 6 .49 at 0 3.54 0 rot 0 30 0\n    orb gore #fff0c9 .68 1.84 1.12\n  end\n  orb crown #dc3424 .53 .13 .53 at 0 5.31 0\n  rod skirt #fff0c9 .44 1.03 .54 at 0 1.37 0\n  hoop mouth stripe .445 .06 at 0 1.38 0\n  ring rigging 6 .335 at 0 .39 0\n    rod rope trim .023 .023 1.03 rot 6.4 0 0\n  end\n  rod basket oak .28 .35 .45\n  hoop lip #edb664 .352 .048 at 0 .45 0\n  hoop binding trim .306 .024 at 0 .15 0\n  rod burner trim .105 .125 .14 at 0 .96 0\n  orb fire lamp .085 .18 .085 at 0 1.22 0\nend\nedit pier/pairs[2]/r/cap tint #6ddaff\n");
 </script></html>
