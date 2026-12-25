@@ -43,6 +43,20 @@ footer{left:18px;bottom:145px}section{left:50%;transform:translateX(-50%);width:
 #tabs{display:flex;align-items:center;gap:1px;position:absolute;top:22px;left:50%;transform:translateX(-50%);margin:0;padding:4px;border-radius:30px;z-index:2;background:#0a212bd4;backdrop-filter:blur(15px);border:1px solid #ffffff33}
 footer p{margin:6px 0 0;font-weight:550;font-size:13px;text-shadow:0 1px 4px #052a2a}
 footer{pointer-events:none}
+#studyRow{display:flex;align-items:center;gap:12px}
+#painterlyLink{display:inline-flex;align-items:center;gap:6px;pointer-events:auto;text-decoration:none;
+ padding:6px 11px;border-radius:18px;color:#ffe1a3;background:#112b31dd;border:1px solid #ffe1a355;
+ font:600 12px/1.5 system-ui;letter-spacing:0;white-space:nowrap;text-shadow:none}
+#painterlyLink::after{content:'→';font-size:15px;line-height:1}
+#painterlyLink:hover,#painterlyLink:focus-visible{background:#ffdf99;color:#202f2a}
+@media(max-width:420px){#studyRow{gap:8px}#studyRow small{letter-spacing:1px}#painterlyLink{font-size:11px;padding:6px 9px}}
+@media(max-height:540px){
+ body:not(.walking)>footer{display:block;left:12px;bottom:16px;right:auto}
+ footer :is(h1,p,small){display:none}
+}
+@media(max-height:540px) and (max-width:760px){body:not(.walking)>footer{bottom:124px}}
+@media(max-height:370px) and (max-width:760px){body:not(.walking)>footer{bottom:99px}}
+
 body:after{background:linear-gradient(#10273260,transparent 22%,transparent 59%,#061f25cd)}
 @media(max-width:970px){
  #tabs{top:133px}output{top:195px}
@@ -329,7 +343,7 @@ body>#walk{left:300px}
 <a style="--dot:#d69c4d" href="studio.html?world=sands">Clock</a>
 </nav>
 <aside title="Selected arrays and instance buffer. Other GPU covers additional Real resources. Excludes shadows, reflections, the display and other memory."><div>Nodes <b id="nodes"></b></div><em><i></i></em><div>CPU arrays <b id="cpu"></b></div><div>GPU buffer <b id="gpu"></b></div><div id="targetsRow" hidden>Other GPU <b id="targets"></b></div></aside>
-<footer><small>01　 /　 DISTANCE &amp; MEMORY</small><h1>Birchwood Post Office</h1><p>Move away, paint the mailbox blue, then come back.</p></footer>
+<footer><div id="studyRow"><small>01　 /　 DISTANCE &amp; MEMORY</small><a id="painterlyLink" href="painterly.html">Compare Painterly</a></div><h1>Birchwood Post Office</h1><p>Move away, paint the mailbox blue, then come back.</p></footer>
 <section><label>Near<input type="range" min="8" max="85" step=".1" aria-label="Camera distance">Far<span id="distance"></span></label>
 <nav aria-label="Change distance and color"><button id="travel">Move away</button><button id="paint">Paint it blue</button></nav></section>
 <output hidden></output>
@@ -508,7 +522,7 @@ function siteLocale(messages) {
     button.lang=english?'ja':'en';
     button.setAttribute('aria-label',english?'日本語に切り替える':'Switch to English');
     button.title=button.getAttribute('aria-label');
-    for(const link of document.querySelectorAll('#tabs a')){
+    for(const link of document.querySelectorAll('#tabs a, #painterlyLink')){
       const url=new URL(link.href);
       url.searchParams.set('lang',lang);
       link.href=url.href;
@@ -523,7 +537,7 @@ function siteLocale(messages) {
   update();
   return api;
 }
-const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","追加領域":"Other GPU","追加の GPU 領域":"Other GPU resources","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","Little L · 白樺の森の郵便局":"Little L · Birchwood Post Office","森をドラッグで回転、スクロールで前後移動":"Drag to orbit the forest. Scroll to zoom.","対象の配列と GPU バッファの公称値です。追加領域は Real の描画用データで、影・反射・画面や端末の総メモリは含みません。":"Selected arrays and instance buffer. Other GPU covers additional Real resources. Excludes shadows, reflections, the display and other memory.","展開ノード":"Nodes","白樺の森の郵便局":"Birchwood Post Office","遠ざかってから、ポストを青くして戻ってみよう。":"Move away, paint the mailbox blue, then come back.","視点の距離":"Camera distance","近":"Near","遠":"Far","距離と色を変える":"Change distance and color","遠ざかる":"Move away","近くに戻る":"Come closer","ポストを青く":"Paint it blue","ポストを赤く":"Paint it red","色の変更を記録しました。近くに戻ってみてください。":"Color saved. Come closer to see the mailbox."});
+const ui=siteLocale({"GitHubでソースを読む（別タブ）":"View source on GitHub (new tab)","小さな言葉でできた、動く世界。白樺の森の郵便局、灯台の島、空中庭園、砂漠の時計をブラウザで体験できます。":"Explore four tiny 3D worlds in your browser. Edit their code and watch the scenery change.","Little L を動かすには JavaScript と WebGL 2 が必要です。":"Little L requires JavaScript and WebGL 2.","森の郵便局":"Post Office","灯台の島":"Island","空中庭園":"Garden","砂漠の時計":"Clock","世界を選ぶ":"Choose a world","作例":"Sample worlds","CPU 配列":"CPU arrays","GPU 配置":"GPU buffer","追加領域":"Other GPU","追加の GPU 領域":"Other GPU resources","WebGL 2 対応ブラウザで開いてください":"Open this page in a browser that supports WebGL 2.","Painterly で比較":"Compare Painterly","Little L · 白樺の森の郵便局":"Little L · Birchwood Post Office","森をドラッグで回転、スクロールで前後移動":"Drag to orbit the forest. Scroll to zoom.","対象の配列と GPU バッファの公称値です。追加領域は Real の描画用データで、影・反射・画面や端末の総メモリは含みません。":"Selected arrays and instance buffer. Other GPU covers additional Real resources. Excludes shadows, reflections, the display and other memory.","展開ノード":"Nodes","白樺の森の郵便局":"Birchwood Post Office","遠ざかってから、ポストを青くして戻ってみよう。":"Move away, paint the mailbox blue, then come back.","視点の距離":"Camera distance","近":"Near","遠":"Far","距離と色を変える":"Change distance and color","遠ざかる":"Move away","近くに戻る":"Come closer","ポストを青く":"Paint it blue","ポストを赤く":"Paint it red","色の変更を記録しました。近くに戻ってみてください。":"Color saved. Come closer to see the mailbox."});
 </script>
 <script>
 "use strict";

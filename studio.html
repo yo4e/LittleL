@@ -756,7 +756,7 @@ function siteLocale(messages) {
     button.lang=english?'ja':'en';
     button.setAttribute('aria-label',english?'日本語に切り替える':'Switch to English');
     button.title=button.getAttribute('aria-label');
-    for(const link of document.querySelectorAll('#tabs a')){
+    for(const link of document.querySelectorAll('#tabs a, #painterlyLink')){
       const url=new URL(link.href);
       url.searchParams.set('lang',lang);
       link.href=url.href;
