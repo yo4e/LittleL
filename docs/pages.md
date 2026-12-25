@@ -3,6 +3,7 @@
 [体験サイト](https://yo4e.github.io/LittleL/) は GitHub Pages で公開しています。`main` がソース、`gh-pages` のルートが配信対象です。どちらも公開されています。リポジトリ全体を配信用ブランチにコピーする必要はありません。
 
 - [森の郵便局](https://yo4e.github.io/LittleL/) は距離による破棄と再生成の実験です。右上の容量表示は計測対象の一部です。[測定条件](distance.md)
+- 森の郵便局の「Painterly で比較」から[秋の郵便局](https://yo4e.github.io/LittleL/painterly.html?lang=ja)へ移れます。左上の矢印で元の森に戻ります。小さな横長画面では矢印は左下にあります。
 - 編集用スタジオからは [灯台の島](https://yo4e.github.io/LittleL/studio.html)、[空中庭園](https://yo4e.github.io/LittleL/studio.html?world=garden)、[砂漠の時計](https://yo4e.github.io/LittleL/studio.html?world=sands) を直接開けます。編集内容は URL に入りません。残すときはページを移動する前にファイルに保存します。
 - [気球の島](https://yo4e.github.io/LittleL/flight.html) は操作画面の少ない単体プレイヤーです。
 
@@ -28,9 +29,15 @@
 
 比較機能は公開スタジオのみに含めます。保存する `.ll` や HTML には、そのとき選んだ島だけが入ります。`dist/index.html` でも精密版の `.ll` を個別に開けます。
 
+## 白樺の造形と Painterly
+
+[白樺を近くで見る](https://yo4e.github.io/LittleL/painterly.html?lang=ja&shot=birch)か、[木の下から見上げる](https://yo4e.github.io/LittleL/painterly.html?lang=ja&shot=canopy)ところから始められます。専用ページの初期表示は Painterly です。`style=classic` と `style=real` は元の森、`style=form` と `style=painterly` は秋の森です。3 と 4 のキーで比較すると新しい世界の記述を保ったまま描画だけを切り替えられます。比較用の描画コードと作例は、このページ内にまとめてあります。
+
+「AIに渡す」は [A2 の指針](../studies/painterly/STYLE.md)、文法、編集した A2 の全文をコピーします。`</>` で編集し、反映後は「造形のみ」と Painterly の両方に同じ変更が出ます。「.ll」は表示中の世界を保存します。内容はブラウザ内にのみ保持され、再読み込みすると初期状態に戻ります。[試作の操作と測定](../studies/painterly/)
+
 ## 描画エンジン
 
-初回は Classic で開きます。Real を押すか、[灯台の島の比較用リンク](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real)のように `render=real` を指定したときだけ `real.js` を読み込みます。一時停止中は同じ瞬間を比較できます。[描画の仕組みと測定条件](real.md#日本語)も参照してください。
+通常の森とスタジオは初回に Classic で開きます。Real を押すか、[灯台の島の比較用リンク](https://yo4e.github.io/LittleL/studio.html?lang=ja&render=real)のように `render=real` を指定したときだけ `real.js` を読み込みます。一時停止中は同じ瞬間を比較できます。[描画の仕組みと測定条件](real.md#日本語)も参照してください。
 
 ## 表示言語
 
@@ -46,7 +53,7 @@ Node.js 22 を使います。
 
 ```sh
 node tools/pages.mjs
-node --test tests/*.test.mjs
+npm test
 node tools/browser-test.mjs --native --pages
 ```
 
@@ -61,7 +68,7 @@ git clone --single-branch --branch gh-pages https://github.com/yo4e/LittleL.git 
 ```
 
 ```sh
-cp .tmp/pages/index.html .tmp/pages/studio.html .tmp/pages/flight.html .tmp/pages/real.js .tmp/pages/mark.svg .tmp/pages/LICENSE .tmp/pages/.nojekyll .tmp/publish/
+cp .tmp/pages/index.html .tmp/pages/painterly.html .tmp/pages/studio.html .tmp/pages/flight.html .tmp/pages/real.js .tmp/pages/mark.svg .tmp/pages/LICENSE .tmp/pages/.nojekyll .tmp/publish/
 git -C .tmp/publish status --short
 git -C .tmp/publish diff --stat
 ```
@@ -69,9 +76,9 @@ git -C .tmp/publish diff --stat
 対象を確認して更新します。
 
 ```sh
-git -C .tmp/publish add index.html studio.html flight.html real.js mark.svg LICENSE .nojekyll
+git -C .tmp/publish add index.html painterly.html studio.html flight.html real.js mark.svg LICENSE .nojekyll
 git -C .tmp/publish commit -m "Update the Little L demo"
 git -C .tmp/publish push origin gh-pages
 ```
 
-反映後に配信中の HTML および `real.js` と手元のファイルを比較します。4つの世界を Classic と Real で開き、ポストの復元、気球の追加、各作例の変化、コード編集を確かめます。
+反映後に配信中の HTML および `real.js` と手元のファイルを比較します。4つの世界を Classic と Real で開き、ポストの復元、気球の追加、各作例の変化、コード編集を確かめます。森から Painterly を開き、表示言語を変え、3つの視点と4通りの表示、歩行と元の森へのリンクを試します。

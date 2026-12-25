@@ -1,5 +1,6 @@
 // Static Pages edition. Keep the measured offline files and the live CLI separate.
 import './build.mjs';
+import {painterlyHTML} from '../studies/painterly/build.mjs';
 import {walking,walkingPlayer} from './walk.mjs';
 import {compareModels} from './models.mjs';
 import {bilingual,bilingualPlayer} from './translate.mjs';
@@ -62,6 +63,20 @@ let grove=page('grove.html',`
 #tabs{display:flex;align-items:center;gap:1px;position:absolute;top:22px;left:50%;transform:translateX(-50%);margin:0;padding:4px;border-radius:30px;z-index:2;background:#0a212bd4;backdrop-filter:blur(15px);border:1px solid #ffffff33}
 footer p{margin:6px 0 0;font-weight:550;font-size:13px;text-shadow:0 1px 4px #052a2a}
 footer{pointer-events:none}
+#studyRow{display:flex;align-items:center;gap:12px}
+#painterlyLink{display:inline-flex;align-items:center;gap:6px;pointer-events:auto;text-decoration:none;
+ padding:6px 11px;border-radius:18px;color:#ffe1a3;background:#112b31dd;border:1px solid #ffe1a355;
+ font:600 12px/1.5 system-ui;letter-spacing:0;white-space:nowrap;text-shadow:none}
+#painterlyLink::after{content:'→';font-size:15px;line-height:1}
+#painterlyLink:hover,#painterlyLink:focus-visible{background:#ffdf99;color:#202f2a}
+@media(max-width:420px){#studyRow{gap:8px}#studyRow small{letter-spacing:1px}#painterlyLink{font-size:11px;padding:6px 9px}}
+@media(max-height:540px){
+ body:not(.walking)>footer{display:block;left:12px;bottom:16px;right:auto}
+ footer :is(h1,p,small){display:none}
+}
+@media(max-height:540px) and (max-width:760px){body:not(.walking)>footer{bottom:124px}}
+@media(max-height:370px) and (max-width:760px){body:not(.walking)>footer{bottom:99px}}
+
 body:after{background:linear-gradient(#10273260,transparent 22%,transparent 59%,#061f25cd)}
 @media(max-width:970px){
  #tabs{top:133px}output{top:195px}
@@ -77,6 +92,9 @@ body:after{background:linear-gradient(#10273260,transparent 22%,transparent 59%,
 @media(max-width:355px){header svg{display:none}aside{width:170px}}
 `);
 grove=inject(grove,'</header>','</header>\n'+links);
+// Keep the optional comparison alongside this world's caption. Its code loads only on navigation.
+const studyLabel='<small>01　 /　 DISTANCE &amp; MEMORY</small>';
+grove=inject(grove,studyLabel,`<div id="studyRow">${studyLabel}<a id="painterlyLink" href="painterly.html">Painterly で比較</a></div>`);
 grove=inject(grove,'</h1>','</h1><p>遠ざかってから、ポストを青くして戻ってみよう。</p>');
 grove=inject(grove,'<aside>', '<aside title="対象の配列と GPU バッファの公称値です。追加領域は Real の描画用データで、影・反射・画面や端末の総メモリは含みません。">');
 grove=inject(grove,'<nav><button id="travel">','<nav aria-label="距離と色を変える"><button id="travel">');
@@ -108,6 +126,7 @@ studio=bilingualPlayer(bilingual(studio,'studio'),true);
 studio=walking(studio,true,inject);
 write('studio.html',walkingPlayer(studio,true,inject));
 write('flight.html',walkingPlayer(bilingualPlayer(readFileSync('dist/flight.html','utf8'),false),false,inject));
+write('painterly.html',painterlyHTML({site:true}));
 write('real.js',readFileSync('dist/real.js','utf8'));
 write('mark.svg',logo);
 write('LICENSE',readFileSync('LICENSE','utf8'));

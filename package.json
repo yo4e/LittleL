@@ -9,7 +9,7 @@
   "engines": {"node": ">=22"},
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs studies/painterly/*.test.mjs",
     "live": "node tools/live.mjs worlds/harbor.ll",
     "browser": "node tools/browser-test.mjs",
     "bench": "node tools/bench.mjs"

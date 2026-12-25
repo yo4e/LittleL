@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263e38">
+<title>Little L · Painterly · Birchwood Post Office</title>
+<!--SITE_HEAD-->
+<style>
+/*WALK_CSS*/
+:root{--paper:#fff9e9;--ink:#202f2a;--gold:#ffdb95;--pad:clamp(16px,2.5vw,40px);--glass:#142d29e0;--edge:1px solid #fff8da42}
+*{box-sizing:border-box}
+body{position:fixed;inset:0;margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font:550 13px/1.4 system-ui,sans-serif;user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus{outline:none}
+[hidden]{display:none!important}
+body::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#14262268,transparent 18%,transparent 76%,#13201f9c)}
+header,main,#title,#places,#notice{position:absolute;z-index:3}
+header{top:max(var(--pad),env(safe-area-inset-top));left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}
+#wordmark{font:700 27px/1 Georgia,serif;letter-spacing:-.05em;display:flex;align-items:center;gap:9px;text-shadow:0 2px 8px #12231870;pointer-events:none}
+#homeLink{color:inherit;text-decoration:none;display:flex;align-items:center;gap:6px}
+#homeLink::before{content:'←';font:600 18px system-ui;text-shadow:0 1px 5px #0c2a29}
+#homeLink:is(:hover,:focus-visible){color:var(--gold)}
+#wordmark svg{width:29px;height:34px;fill:var(--gold);filter:drop-shadow(0 2px 4px #48291d3b)}
+.bar{display:flex;align-items:center;gap:2px;border:var(--edge);border-radius:32px;padding:4px;background:var(--glass);box-shadow:0 4px 14px #12261f27;backdrop-filter:blur(15px)}
+button{height:36px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:24px;font:inherit;color:inherit;background:none;border:0;touch-action:manipulation;white-space:nowrap;cursor:pointer}
+button svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;width:17px;height:17px;flex:none}
+button:hover{background:#fff6e619}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:700}
+#styles button[data-mode=painterly][aria-pressed=true]{background:var(--gold)}
+.icon{width:36px;padding:0}
+#actions button{padding:0 10px}
+#actions .icon{padding:0}
+#actions #lang{font-size:12px}
+.sep{height:16px;width:1px;background:#fffbdd3d;margin:0 2px}
+main{top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+#styles svg{fill:var(--gold);stroke:none}
+#styles [aria-pressed=true] svg{fill:currentColor}
+#title,#places{bottom:max(var(--pad),env(safe-area-inset-bottom))}
+#title{left:max(var(--pad),env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 6px #081913cc,0 3px 14px #08191399}
+#caption{display:flex;align-items:center;gap:10px;font:600 11px/1.6 ui-monospace,monospace;letter-spacing:.12em}
+#caption::before{content:"";width:28px;height:2px;background:var(--gold)}
+h1{font:500 clamp(28px,3.15vw,54px)/1.2 'Yu Mincho','Hiragino Mincho ProN',serif;margin:6px 0 0;letter-spacing:.04em}
+:lang(en)>h1{font-family:Georgia,serif;letter-spacing:-.035em}
+#places{right:max(var(--pad),env(safe-area-inset-right));display:flex;gap:8px;align-items:center}
+#places #walk{position:static;left:auto;top:auto;right:auto;bottom:auto;border:0;box-shadow:none;background:none;backdrop-filter:none;padding:0 12px;font:inherit;height:36px;color:var(--paper)}
+#places #walk:hover{background:#ffffff1f}
+#places #walk[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#places #walk svg{display:block;stroke:currentColor}
+#walkInfo,#notice{font:inherit;text-align:center;text-wrap:balance;background:var(--glass);border:var(--edge);border-radius:20px;color:var(--paper);padding:9px 16px;bottom:100px;box-shadow:0 3px 14px #1c332630}
+#notice{left:50%;transform:translateX(-50%);width:max-content;max-width:90%;pointer-events:none}
+body.walking #title{display:none}
+#restore{position:absolute;inset:10px 10px auto auto;z-index:5;display:none;opacity:0;background:var(--glass);width:44px;height:44px}
+body.bare :is(header,main,#places,#title,#walkInfo,#walkPad,#notice),body.bare::after{display:none}
+body.bare #restore{display:flex}
+body.bare #restore:is(:hover,:focus-visible){opacity:1}
+dialog{color:var(--ink);background:var(--paper);border:0;border-radius:20px;padding:20px;width:min(520px,90vw)}
+dialog::backdrop{background:#172a28a1}
+dialog textarea{display:block;font:13px/1.4 monospace;user-select:text;width:100%;height:40vh;margin:12px 0}
+dialog button{background:var(--ink);color:var(--paper);float:right}
+dialog button:hover{background:#3b594c}
+#editor{width:min(760px,94vw);max-height:94dvh}
+#editor label{font:600 19px Georgia,serif}
+#editor textarea{box-sizing:border-box;resize:vertical;min-height:90px;height:min(51dvh,560px);padding:15px;white-space:pre;tab-size:2;line-height:1.58;background:#182d2c;color:var(--paper);border:0;border-radius:10px;outline-color:#b97932}
+#editor p{margin:12px 0}
+#editor .controls{display:flex;justify-content:flex-end;gap:5px}
+#editor button{float:none}
+#editor #reset{margin-right:auto;background:#ece2cd;color:var(--ink)}
+#editor #cancel{color:var(--ink);background:transparent}
+#editor #cancel:hover,#editor #reset:hover{background:#dfd9c7}
+#editor #warning{color:#992e1c;overflow-wrap:anywhere}
+@media(max-width:1100px){
+ main{top:calc(max(var(--pad),env(safe-area-inset-top)) + 53px)}
+}
+@media(max-width:840px){
+ #title{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 63px)}
+ #places{right:50%;transform:translateX(50%)}
+ body.walking:has(#walkPad:not([hidden])) #places{flex-direction:column-reverse;align-items:flex-end;right:var(--pad);transform:none}
+}
+@media(max-width:620px){
+ :root{--pad:12px}
+ body{font-size:12px}
+ #wordmark{font-size:22px;gap:5px}
+ #wordmark svg{width:20px}
+ button{height:33px;padding:0 10px;gap:4px}
+ .icon{width:33px}
+ #places #walk{height:33px;padding:0 9px}
+ .bar{padding:3px;gap:1px}
+ #actions button{padding:0 7px}
+ #actions #ai span,#actions .sep{display:none}
+ #title{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 57px)}
+ #caption{font-size:10px}
+ #places{gap:5px}
+ #walkInfo,#notice{bottom:135px}
+ body.walking:has(#walkPad:not([hidden])) #walkInfo{bottom:132px}
+}
+@media(max-width:406px){
+ #wordmark{font-size:20px}
+ button{padding:0 8px}
+ #places #walk{padding:0 7px}
+ #places .icon{width:30px}
+ #places .sep{display:none}
+ #styles svg{display:none}
+}
+@media(max-width:357px){
+ body{font-size:11px}
+ button{padding:0 6px}
+ #places #walk svg,#wordmark svg{display:none}
+ #places #walk{padding:0 6px}
+ .icon{width:29px}
+ #actions button{padding:0 6px}
+ h1{font-size:25px}
+}
+@media(max-height:460px) and (min-width:530px){
+ :root{--pad:10px}
+ #wordmark,#title{display:none}
+ #homeLink{position:fixed;left:var(--pad);bottom:var(--pad);justify-content:center;
+   width:35px;height:35px;background:var(--glass);border-radius:50%}
+ body.walking #homeLink{bottom:132px}
+ main{left:max(var(--pad),env(safe-area-inset-left));transform:none;top:max(var(--pad),env(safe-area-inset-top))}
+ header{justify-content:flex-end}
+ #actions span,#actions .sep{display:none}
+ #actions button{padding:0 8px}
+ #places{right:max(var(--pad),env(safe-area-inset-right));transform:none}
+ #walkInfo,#notice{bottom:75px}
+}
+@media(max-height:460px) and (min-width:530px) and (max-width:735px){
+ body{font-size:11px}
+ button{padding:0 7px;height:31px}
+ .icon{width:31px}
+ #styles svg{display:none}
+ #actions #lang{font-size:11px}
+}
+</style>
+</head>
+<body>
+<canvas tabindex="-1" aria-label="白樺の森の郵便局"></canvas>
+<header>
+ <!--HOME_BEGIN--><div id="wordmark"><svg viewBox="0 0 30 34" aria-hidden="true"><path d="M26 1C14 5-2 10 6 24c3-7 8-13 15-16C13 15 8 24 2 32l2 1 5-8C22 28 29 16 26 1Z"/></svg>Little L</div><!--HOME_END-->
+ <div class="bar" id="actions">
+  <button class="icon" id="code"><svg viewBox="0 0 24 24"><path d="M7 6 2 12l5 6m10-12 5 6-5 6M14 4l-4 16"/></svg></button>
+  <button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>.ll</button>
+  <button id="ai"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg><span>AIに渡す</span></button>
+  <i class="sep"></i><button id="lang">EN</button>
+  <button class="icon" id="hide"><svg viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0ZM3 3l18 18"/><circle cx="12" cy="12" r="3"/></svg></button>
+ </div>
+</header>
+<main>
+ <div id="styles" role="group" class="bar">
+  <button data-mode="classic">Classic</button>
+  <button data-mode="real">Real</button>
+  <button data-mode="form">造形のみ</button>
+  <button data-mode="painterly"><svg viewBox="0 0 24 24"><path d="M19 2Q8 10 9 14l3 2Q18 13 22 3q-1-2-3-1ZM7 14q-4 0-4 4 0 2-2 3 10 1 10-4Z"/></svg>Painterly</button>
+ </div>
+</main>
+<div id="title">
+ <div id="caption"></div>
+ <h1>白樺の森の郵便局</h1>
+</div>
+<div id="places">
+ <div id="shots" class="bar" role="group">
+  <button data-shot="post">郵便局</button>
+  <button data-shot="birch">白樺</button>
+  <button data-shot="canopy">木の下</button>
+ </div>
+ <div id="navigation" class="bar">
+  <button id="play" class="icon"></button>
+ </div>
+</div>
+<div id="notice" role="status" hidden></div>
+<button id="restore" class="icon"><svg viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<dialog id="copy"><label for="brief"></label><textarea id="brief" readonly></textarea><button>閉じる</button></dialog>
+<dialog id="editor">
+ <label for="source">Painterly · A2</label>
+ <p id="help"></p>
+ <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+ <p id="warning" role="alert" hidden></p>
+ <div class="controls"><button id="reset"></button><button id="cancel"></button><button id="apply"></button></div>
+</dialog>
+<script>
+/*BUNDLE*/
+;(()=>{
+'use strict';
+const by=id=>document.getElementById(id),canvas=document.querySelector('canvas');
+const query=new URL(location.href).searchParams;
+const pref=languagePreference(),home=by('homeLink');
+document.documentElement.lang=pref.lang;
+pref.sync();
+const original=new World(originalSource).scene;
+let source=painterlySource,autumn=new World(source).scene;
+const modes={classic:[Renderer,original],real:[globalThis.LittleLReal,original],form:[Renderer,autumn],painterly:[PainterlyRenderer,autumn]};
+const styles=Object.keys(modes),views=['post','birch','canopy'],fingers=new Map();
+const ja=()=>document.documentElement.lang==='ja',t=(j,e)=>ja()?j:e;
+let current='painterly',scene=autumn,renderer,walk,view,orbit,shotId,dirty=true,last=0,time=0,timer,lost=false;
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function notice(message,stay=false){
+ clearTimeout(timer);
+ by('notice').textContent=message;by('notice').hidden=false;
+ if(!stay)timer=setTimeout(()=>by('notice').hidden=true,3200);
+}
+function fail(error){
+ console.error(error);
+ const message=error.message||String(error);
+ notice(ja()?message:englishError(message),true);
+}
+function hint(el,title){
+ el.title=title;el.setAttribute('aria-label',title);
+}
+function update(){
+ const custom=scene===autumn&&source!==painterlySource;
+ const title=custom?t('わたしの世界','My World'):t('白樺の森の郵便局','Birchwood Post Office');
+ document.title='Little L · Painterly · '+title;canvas.setAttribute('aria-label',title);
+ if(home){
+   home.href='index.html?lang='+document.documentElement.lang;
+   hint(home,t('森の郵便局に戻る','Return to the original post office'));
+ }
+ document.querySelector('h1').textContent=title;
+ by('caption').textContent=(scene===autumn?(custom?'A2 · CUSTOM':'A2 · AUTUMN'):'ORIGINAL')+'  /  '+scene.bytes.toLocaleString('en-US')+' B';
+ by('lang').textContent=t('EN','日本語');
+ hint(by('lang'),t('Switch to English','日本語に切り替え'));
+ hint(by('play'),playing?t('一時停止','Pause'):t('再生','Play'));
+ by('play').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(playing?'M8 5v14M16 5v14':'M7 4l12 8-12 8Z')+'"/></svg>';
+ hint(by('hide'),t('操作を隠す · H で戻す','Hide controls · H to restore'));
+ hint(by('restore'),t('操作を表示する','Show controls'));
+ hint(by('code'),t('A2 の世界を編集','Edit the A2 world'));
+ by('help').textContent=t('A2 の .ll を編集するか、AI が書いた全文を貼り付けてください。「造形のみ」と Painterly に反映します。変更はこのタブだけに残ります。','Edit the A2 world or paste a complete .ll file. Changes affect Form only and Painterly in this tab.');
+ by('reset').textContent=t('作例を挿入','Load example');
+ by('cancel').textContent=t('閉じる','Close');
+ by('apply').textContent=t('反映する','Apply');
+ hint(by('save'),t('表示中の世界を .ll で保存','Save the current .ll file'));
+ hint(by('ai'),t('造形指針・文法・A2 の世界をコピー','Copy the art guide, language reference and A2 world'));
+ by('ai').querySelector('span').textContent=t('AIに渡す','Copy for AI');
+ hint(by('styles'),t('造形と描画の比較','Model and renderer comparison'));
+ hint(by('shots'),t('視点','Viewpoints'));
+ document.querySelector('dialog label').textContent=t('以下をコピーして AI に渡してください。','Copy this text into your AI conversation.');
+ document.querySelector('dialog button').textContent=t('閉じる','Close');
+ const labels=t(['元の造形と Classic','元の造形と Real','新しい造形と Classic','新しい造形と Painterly'],
+                ['Original in Classic','Original in Real','New model in Classic','New model in Painterly']);
+ document.querySelector('[data-mode=form]').textContent=t('造形のみ','Form only');
+ document.querySelectorAll('[data-mode]').forEach((b,i)=>{
+   b.title=labels[i]+' · '+(i+1);
+   b.setAttribute('aria-pressed',current===b.dataset.mode);
+ });
+ document.querySelectorAll('[data-shot]').forEach((b,i)=>{
+   b.textContent=t(['郵便局','白樺','木の下'],['Post office','Birch','Canopy'])[i];
+   b.setAttribute('aria-pressed',shotId===b.dataset.shot&&!document.body.classList.contains('walking'));
+ });
+}
+function choose(name){
+ if(!styles.includes(name)||lost)return;
+ const [Type,next]=modes[name];
+ if(!renderer||modes[current][0]!==Type){
+   const old=renderer;
+   renderer=new Type(canvas);old?.dispose();
+ }
+ current=name;scene=next;dirty=true;update();
+}
+function free(){
+ if(shotId){shotId=null;update()}
+ dirty=true;
+}
+function shot(name){
+ if(!views.includes(name))return;
+ walk?.exit();fingers.clear();
+ const a=shots[name],widen=Math.min(2.4,Math.max(1,.86*innerHeight/innerWidth));
+ view=a.map((x,i)=>i<3?x+(widen-1)*(x-a[i+3]):x);
+ shotId=name;dirty=true;update();
+}
+function clean(on=true){
+ document.body.classList.toggle('bare',on);
+ if(on)canvas.focus({preventScroll:true});
+}
+function pause(on=true){playing=!on;dirty=true;last=0;update()}
+function orbitDrag(dx,dy,zoom,pan){
+ const [x,y,z,...p]=view,rx=x-p[0],ry=y-p[1],rz=z-p[2],dist=Math.hypot(rx,ry,rz);
+ const az=Math.atan2(rx,rz),el=Math.atan2(ry,Math.hypot(rx,rz));
+ if(pan){
+   const k=dist/innerHeight,move=[
+     -dx*Math.cos(az)-dy*Math.sin(az)*Math.sin(el),dy*Math.cos(el),dx*Math.sin(az)-dy*Math.cos(az)*Math.sin(el)
+   ];
+   view=view.map((v,i)=>v+k*move[i%3]);
+ }else{
+   const yaw=az-dx*.006,pitch=Math.max(-1.52,Math.min(1.52,el+dy*.005));
+   const radius=Math.min(82,Math.max(.21,dist*zoom)),along=Math.cos(pitch)*radius;
+   view=[p[0]+along*Math.sin(yaw),p[1]+radius*Math.sin(pitch),p[2]+along*Math.cos(yaw),...p];
+ }
+ free();
+}
+// A stationary tap restores the controls on phones, even while walking.
+let restoreTap;
+canvas.addEventListener('pointerdown',e=>{
+ restoreTap=document.body.classList.contains('bare')&&e.isPrimary?e:null;
+},true);
+canvas.addEventListener('pointerup',e=>{
+ if(restoreTap&&e.pointerId===restoreTap.pointerId&&Math.hypot(e.clientX-restoreTap.clientX,e.clientY-restoreTap.clientY)<5)clean(false);
+ restoreTap=null;
+},true);
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointerdown=e=>{
+ if(walk?.active)return;
+ fingers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+ const old=fingers.get(e.pointerId);
+ if(!old||walk?.active)return;
+ const p=[e.clientX,e.clientY];fingers.set(e.pointerId,p);
+ const other=[...fingers.values()].find(v=>v!==p);
+ const len=a=>Math.max(5,Math.hypot(a[0]-other[0],a[1]-other[1]));
+ const k=other ? .5 : 1;
+ const dx=(p[0]-old[0])*k,dy=(p[1]-old[1])*k;
+ if(other)orbitDrag(0,0,len(old)/len(p),false);
+ orbitDrag(dx,dy,1,other||e.shiftKey||e.buttons===2);
+};
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>fingers.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();if(!walk?.active)orbitDrag(0,0,Math.exp(Math.max(-.3,Math.min(.3,e.deltaY*(e.deltaMode?.05:.0012)))),false)};
+addEventListener('blur',()=>fingers.clear());
+by('lang').onclick=()=>{
+ document.documentElement.lang=t('en','ja');pref.save(document.documentElement.lang);pref.sync();
+ by('notice').hidden=true;update();
+};
+if(home)home.onclick=e=>{
+ if(source!==painterlySource&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&
+    !confirm(t('このタブでの変更は消えます。森の郵便局に戻りますか？','Leave the study and discard changes in this tab?')))e.preventDefault();
+};
+by('play').onclick=()=>pause(playing);
+by('hide').onclick=()=>clean();
+by('restore').onclick=()=>clean(false);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+ try{choose(b.dataset.mode)}catch(e){fail(e)}
+});
+document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>shot(b.dataset.shot));
+by('save').onclick=()=>{
+ const file=new Blob([scene===autumn?source:originalSource],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(file);a.download=scene===autumn?(source===painterlySource?'autumn.ll':'custom.ll'):'grove.ll';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+by('code').onclick=()=>{
+ by('warning').hidden=true;
+ by('source').value=source;
+ by('editor').showModal();by('source').scrollTop=0;
+};
+by('cancel').onclick=()=>by('editor').close();
+by('reset').onclick=()=>{by('source').value=painterlySource;by('warning').hidden=true;by('source').scrollTop=0};
+by('apply').onclick=()=>{
+ try{
+   const next=by('source').value,model=new World(next).scene;
+   const move=String(autumn.settings.view)!==String(model.settings.view);
+   if(move)walk.exit();
+   source=next;autumn=model;
+   modes.painterly[1]=modes.form[1]=model;
+   choose(current==='form'?'form':'painterly');
+   if(move){view=model.settings.view.slice();free()}
+   by('editor').close();notice(t('A2 に反映しました。','Applied to A2.'));
+ }catch(e){
+   by('warning').textContent=ja()?e.message:englishError(e.message);by('warning').hidden=false;
+ }
+};
+by('ai').onclick=async()=>{
+ const text=aiBrief+references[ja()?'ja':'en']+'\n\n--- '+(source===painterlySource?'autumn.ll':'custom.ll')+' ---\n'+source;
+ try{
+   await navigator.clipboard.writeText(text);
+   notice(t('造形指針・文法・A2 の .ll をコピーしました。','Copied the art guide, language reference and A2 world.'));
+ }catch{
+   by('brief').value=text;by('copy').showModal();by('brief').select();
+ }
+};
+document.querySelector('dialog button').onclick=()=>by('copy').close();
+addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||document.querySelector('dialog[open]'))return;
+ const key=e.key.toLowerCase();
+ if(key==='escape')clean(false);
+ if(key==='h')clean(!document.body.classList.contains('bare'));
+ if(/^[1-4]$/.test(key))document.querySelectorAll('[data-mode]')[+key-1].click();
+ if(/^[5-7]$/.test(key))shot(views[+key-5]);
+ if(key===' '&&!e.target.closest?.('button')){e.preventDefault();pause(playing)}
+});
+function resize(){
+ const k=Math.min(2,devicePixelRatio||1,Math.sqrt(1900000/(innerWidth*innerHeight)));
+ canvas.width=Math.max(1,Math.round(innerWidth*k));canvas.height=Math.max(1,Math.round(innerHeight*k));
+ if(shotId&&!walk?.active)shot(shotId);
+ dirty=true;
+}
+function frame(now){
+ if(!lost){
+   if(walk.tick(now))dirty=true;
+   if(dirty||playing&&now-last>31){
+     if(playing&&last)time+=Math.min(.08,(now-last)/1000);
+     if(walk.active)view=walk.view(time);
+     try{renderer.render(scene,time,view)}
+     catch(error){fail(error);playing=false}
+     last=now;dirty=false;
+   }
+ }
+ requestAnimationFrame(frame);
+}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
+canvas.addEventListener('webglcontextrestored',()=>{
+ try{renderer=null;lost=false;choose(current)}catch(e){fail(e)}
+});
+try{
+ choose(styles.includes(query.get('style'))?query.get('style'):'painterly');
+ shot(views.includes(query.get('shot'))?query.get('shot'):'post');
+ resize();addEventListener('resize',resize);
+ walk=mountWalk(canvas,{
+   scene:()=>scene,
+   enter(){orbit=view.slice();fingers.clear();dirty=true;queueMicrotask(update)},
+   exit(){view=orbit;dirty=true;update()}
+ });
+ by('navigation').append(by('walk'));
+ window.study={
+   choose,shot,pause,clean,
+   get style(){return current},get scene(){return scene},get renderer(){return renderer},get walk(){return walk},
+   get view(){return view.slice()},set view(v){walk.exit();view=Array.from(v);free()},
+   get time(){return time},set time(seconds){time=Number(seconds);dirty=true},
+   get playing(){return playing}
+ };
+ requestAnimationFrame(frame);
+}catch(e){fail(e)}
+})();
+</script>
+</body>
+</html>

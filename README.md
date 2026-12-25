@@ -38,6 +38,14 @@ Select **Walk** in any of the four demos. Move with **WASD**, drag to look aroun
 
 The viewer estimates floors and obstacles from simple shapes. You can climb the steps of the Desert Clock and walk inside the central Sky Garden pavilion. The houses are still closed. The public studio includes walking in saved HTML players. The small offline builds in `dist/` remain unchanged.
 
+## The post office in autumn · Painterly
+
+[Visit the post office in autumn](https://yo4e.github.io/LittleL/painterly.html?lang=en) and select **Canopy**. Follow a branch from the trunk to a few leaves on a twig. The [A2 art guide](studies/painterly/STYLE.md) asks artists and AI to show those connections and group the rest of the foliage into broad patches of colour.
+
+![Golden birches frame the post office. A sealed letter rests on a bench beside the red post box.](docs/images/painterly.jpg)
+
+**Classic** and **Real** show the original grove. **Form only** draws the [new autumn world](studies/painterly/autumn.ll) in Classic. Switch to **Painterly** to see how brush marks, light and softer edges change that same world. The [study](studies/painterly/) runs on its own page. The main demo still opens in Classic.
+
 ## Try the studio
 
 Open the [studio](https://yo4e.github.io/LittleL/studio.html?lang=en) in a browser with WebGL 2. The buttons replay saved edits. Everything runs in your tab, and the site never sends your work to an AI service.
@@ -107,7 +115,7 @@ Use Node.js 22. No packages to install.
 
 ```sh
 node tools/build.mjs
-node --test tests/*.test.mjs
+npm test
 node tools/bench.mjs
 node tools/live.mjs worlds/harbor.ll
 ```
@@ -176,6 +184,14 @@ Little L は、動く 3D 世界を記述する言語です。言語と標準の�
 4つの作例で **「歩く」** を選べます。**WASD** で移動し、ドラッグで見回します。**Shift** を押しながら移動すると早歩きです。矢印キーの上下で前後に移動、左右で旋回、**Q・E** で下と上を見られます。スマホでは左のスティックで移動し、別の指で見回します。**「俯瞰」か Esc** で元の視点に戻れます。アニメーションを止めたままでも歩けます。
 
 足場や障害物は基本図形から推定します。砂漠の時計では階段を上がれます。空中庭園の歩行範囲は中央の東屋で、島の家はまだ中に入れません。公開サイトから保存する HTML でも歩けます。`dist/` の小さなオフライン版は従来どおりです。
+
+### 秋の郵便局を描く試作　Painterly
+
+[秋の郵便局](https://yo4e.github.io/LittleL/painterly.html?lang=ja)で「木の下」を選び、白い幹から枝をたどって、小枝についた数枚の葉を探してみてください。枝と葉のつながりまで描き、残りの葉は大きな色のまとまりで見せる。これが作者と AI で共有する [A2 の造形指針](studies/painterly/STYLE.md)です。
+
+![金色の白樺が郵便局を囲む。赤いポストの隣のベンチに封をした手紙が置いてある](docs/images/painterly.jpg)
+
+**Classic** と **Real** では元の森を、「造形のみ」では[新しい秋の森](studies/painterly/autumn.ll)を Classic で描きます。そこから **Painterly** に切り替えると、同じ秋の森で筆跡や光、輪郭の柔らかさを見比べられます。[この試作](studies/painterly/)は専用ページで開きます。体験サイトの初期表示は従来どおり Classic です。
 
 ### スタジオで遊ぶ
 
@@ -246,7 +262,7 @@ Node.js 22 を使用します。依存パッケージはありません。
 
 ```sh
 node tools/build.mjs
-node --test tests/*.test.mjs
+npm test
 node tools/bench.mjs
 node tools/live.mjs worlds/harbor.ll
 ```

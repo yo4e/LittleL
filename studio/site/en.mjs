@@ -9,6 +9,7 @@ export const common={
   'WebGL 2 対応ブラウザで開いてください':'Open this page in a browser that supports WebGL 2.'
 };
 export const grove={
+  'Painterly で比較':'Compare Painterly',
   'Little L · 白樺の森の郵便局':'Little L · Birchwood Post Office',
   '森をドラッグで回転、スクロールで前後移動':'Drag to orbit the forest. Scroll to zoom.',
   '対象の配列と GPU バッファの公称値です。追加領域は Real の描画用データで、影・反射・画面や端末の総メモリは含みません。':'Selected arrays and instance buffer. Other GPU covers additional Real resources. Excludes shadows, reflections, the display and other memory.',

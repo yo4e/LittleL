@@ -80,7 +80,7 @@ try{
   if(process.argv.includes('--pages')){
     const license=readFileSync('LICENSE','utf8');
     assert.equal(readFileSync('.tmp/pages/LICENSE','utf8'),license);
-    for(const file of ['index.html','studio.html','flight.html','real.js']){
+    for(const file of ['index.html','studio.html','flight.html','painterly.html','real.js']){
       assert.ok(readFileSync('.tmp/pages/'+file,'utf8').includes(license));
     }
     await go(pathToFileURL(resolve('.tmp/pages/index.html')).href);
@@ -147,6 +147,9 @@ try{
     assert.deepEqual(await run('eye'),groveEye);
     await mode('classic');await switchLanguage('ja');
     const jpIsland=await run("document.querySelector('#tabs>a:nth-child(2)').href");
+    const jpStudy=new URL(await run("document.querySelector('a#painterlyLink').href"));
+    assert.equal(jpStudy.pathname,pathToFileURL(resolve('.tmp/pages/painterly.html')).pathname);
+    assert.equal(jpStudy.searchParams.get('lang'),'ja');
     await switchLanguage('en');
     const links=await run("Array.from(document.querySelectorAll('#tabs>a'),a=>a.href)");
     assert.equal(links.length,4);
@@ -178,6 +181,39 @@ try{
       await dims(1350,854);
     }
     await checkNav();
+    // The study has a separate renderer and keeps its camera across comparisons.
+    await call('Page.navigate',{url:jpStudy.href});
+    await wait('document.readyState==="complete"&&!!window.study');
+    const studyFrame=async()=>{
+      await run('new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok())))');
+      assert.equal(await run('study.renderer.gl.getError()'),0);
+      assert.ok(await run("document.getElementById('notice').hidden"));
+    };
+    assert.equal(await run('study.style'),'painterly');
+    assert.equal(await run("document.querySelector('[data-mode=form]').textContent"),'造形のみ');
+    const home=new URL(await run("document.querySelector('a#homeLink').href"));
+    assert.equal(home.pathname.replace(/index\.html$/,''),new URL('./',jpStudy).pathname);
+    assert.equal(home.searchParams.get('lang'),'ja');
+    await run("document.getElementById('lang').click()");
+    assert.equal(await run("document.querySelector('[data-mode=form]').textContent"),'Form only');
+    const views=new Set();
+    for(const shot of ['post','canopy','birch']){
+      await run(`document.querySelector('[data-shot=${shot}]').click()`);
+      await studyFrame();
+      views.add(await run('JSON.stringify(study.view)'));
+    }
+    assert.equal(views.size,3);
+    const birch=await run('study.view');
+    for(const style of ['classic','real','form','painterly']){
+      await run(`document.querySelector('[data-mode=${style}]').click()`);
+      await studyFrame();
+      assert.equal(await run('study.style'),style);
+      assert.deepEqual(await run('study.view'),birch);
+    }
+    await run("document.getElementById('walk').click()");
+    await studyFrame();assert.ok(await run('study.walk.active'));
+    await run("document.getElementById('walk').click()");
+    await studyFrame();assert.deepEqual(await run('study.view'),birch);
     await call('Page.navigate',{url:jpIsland});
     await wait('typeof active!=="undefined"&&active==="harbor"&&!!info');
     assert.equal(await run("$('flight').textContent"),'気球を呼ぶ');
