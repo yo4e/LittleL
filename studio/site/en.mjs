@@ -20,6 +20,8 @@ export const grove={
 };
 export const studio={
   '島の造形':'Island model','通常':'Original','精密':'Detailed',
+  '地面を歩く':'Walk through the world',
+  '「歩く」で地上に降ります。WASD で移動、ドラッグで見回し、Shift で早歩き。上下の矢印で前後に進み、左右の矢印で方向を変え、Q と E で下と上を見ます。タッチ画面では左のスティックで歩き、別の指で見回せます。「俯瞰」か Esc で元の視点に戻ります。':'Select Walk to step onto the ground. Move with WASD, drag to look around and hold Shift to move faster. The up and down arrows move you forward and back. The left and right arrows turn you. Use Q and E to look down and up. On a touchscreen, use the left stick to move and another finger to look around. Choose Orbit or press Esc to return to your previous view.',
   '島の造形を比べる':'Compare island models',
   '灯台の島では「通常」と「精密」で建物や船の造形を切り替えられます。気球、昼と夕暮れ、視点はそのままです。モデルの変更は「元に戻す」で戻せます。編集中の下書きがあるときは切り替えを止め、独自の世界ではボタンを隠します。':'On Lighthouse Island, switch between Original and Detailed to compare buildings and boats. The balloon, time of day and camera stay in place. Undo also restores your previous model. The switch is disabled while you have a draft and hidden for custom worlds.',
   '描画を切り替える':'Compare renderers',

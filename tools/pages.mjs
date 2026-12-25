@@ -1,5 +1,6 @@
 // Static Pages edition. Keep the measured offline files and the live CLI separate.
 import './build.mjs';
+import {walking,walkingPlayer} from './walk.mjs';
 import {compareModels} from './models.mjs';
 import {bilingual,bilingualPlayer} from './translate.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
@@ -90,7 +91,9 @@ let studio=page('index.html',`
 @media(max-height:515px) and (max-width:640px){#tabs{top:60px}}
 `);
 studio=inject(studio,'形状と影、水面用の配列・バッファの公称値です。','主な配列とバッファの公称値です。');
-studio=inject(studio,'<h3>作例を書き換える</h3>',`<h3>描画を切り替える</h3>
+studio=inject(studio,'<h3>作例を書き換える</h3>',`<h3>地面を歩く</h3>
+<p>「歩く」で地上に降ります。WASD で移動、ドラッグで見回し、Shift で早歩き。上下の矢印で前後に進み、左右の矢印で方向を変え、Q と E で下と上を見ます。タッチ画面では左のスティックで歩き、別の指で見回せます。「俯瞰」か Esc で元の視点に戻ります。</p>
+<h3>描画を切り替える</h3>
 <p>Classic と Real で、同じ世界を見比べられます。Real は初めて選んだときに読み込みます。一時停止して切り替えると、同じ瞬間で比べられます。Real で HTML を保存すると両方が入ります。</p>
 <h3>作例を書き換える</h3>`);
 const opening='<nav id="tabs" class="glass" aria-label="作例">';
@@ -100,9 +103,11 @@ studio=inject(studio,"function begin(){",`document.querySelector('#tabs a').oncl
   if((dirty||!active)&&!confirm('保存していない編集は消えます。森の郵便局に移りますか？'))e.preventDefault();
 };
 function begin(){`);
-write('index.html',bilingual(grove,'grove'));
-write('studio.html',bilingualPlayer(bilingual(studio,'studio'),true));
-write('flight.html',bilingualPlayer(readFileSync('dist/flight.html','utf8'),false));
+write('index.html',walking(bilingual(grove,'grove'),false,inject));
+studio=bilingualPlayer(bilingual(studio,'studio'),true);
+studio=walking(studio,true,inject);
+write('studio.html',walkingPlayer(studio,true,inject));
+write('flight.html',walkingPlayer(bilingualPlayer(readFileSync('dist/flight.html','utf8'),false),false,inject));
 write('real.js',readFileSync('dist/real.js','utf8'));
 write('mark.svg',logo);
 write('LICENSE',readFileSync('LICENSE','utf8'));

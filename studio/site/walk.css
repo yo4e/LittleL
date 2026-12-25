@@ -1,0 +1,95 @@
+/* Walking shares the camera toolbar. The look area remains the canvas. */
+#walk,#walkInfo,#walkPad{
+ position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;
+ border:1px solid #ffffff38;border-radius:32px;background:#0a212bde;color:#f3fffa;
+ box-shadow:0 2px 16px #00292728;backdrop-filter:blur(15px);user-select:none;
+ font:600 12px/1.35 system-ui,sans-serif;letter-spacing:.01em
+}
+#walk{left:188px;top:81px;height:40px;padding:0 14px;gap:6px;white-space:nowrap;touch-action:manipulation}
+#walk svg{width:17px;height:17px;stroke:#aaf1d2;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#walk:hover{background:#345c5b}
+#walk:focus-visible{outline:2px solid #acffdf;outline-offset:3px}
+#walk[aria-pressed=true]{background:#b5f8dc;color:#12332e}
+#walk[aria-pressed=true] svg{stroke:currentColor}
+#walk[hidden],#walkInfo[hidden],#walkPad[hidden],body.edit :is(#walk,#walkInfo,#walkPad){display:none}
+#walkInfo{left:50%;transform:translateX(-50%);bottom:105px;width:max-content;
+ max-width:90%;padding:9px 16px;pointer-events:none;text-align:center;text-wrap:balance}
+#walkPad{width:100px;height:100px;border-radius:50%;bottom:max(22px,env(safe-area-inset-bottom));
+ left:max(21px,env(safe-area-inset-left));touch-action:none;background:#0a212b6e;
+ border:2px solid #ffffff87;backdrop-filter:blur(3px);-webkit-touch-callout:none}
+#walkPad i{display:block;width:40px;height:40px;border-radius:50%;background:#e9fff7e8;
+ border:1px solid #fff;box-shadow:0 2px 9px #00292755;pointer-events:none}
+#walkPad:active i{background:#9aefcb}
+body.walking.clean:not(.edit) #stage>#walkPad:not([hidden]){display:flex}
+body.walking :is(#caption,footer),body.walking>section :is(label,#travel){display:none}
+body.walking>section{left:auto;transform:none;right:18px;bottom:max(23px,env(safe-area-inset-bottom));width:auto;padding:4px;border-radius:28px}
+body.walking>section nav{margin:0}
+body.walking:has(#walkPad:not([hidden])) #walkInfo{bottom:140px}
+@media(max-width:620px){
+ body.walking:has(#walkPad:not([hidden])) #tools{left:auto;flex-direction:column;align-items:flex-end}
+ body.walking:has(#walkPad:not([hidden])) #tools .glass{margin-right:0}
+ body.walking:has(#walkPad:not([hidden])) #walkInfo{bottom:178px}
+}
+@media(max-height:410px) and (max-width:620px){
+ body.walking:has(#walkPad:not([hidden])) #tools :is(#balloon,#transform){display:none}
+ body.walking:has(#walkPad:not([hidden])) #walkInfo{bottom:70px;left:140px;transform:none;max-width:calc(100% - 150px)}
+}
+
+/* Forest. The small-screen controls share the column beside the counters. */
+body>#walk{left:300px}
+@media(max-width:1100px){body>#walk{left:288px;top:78px}}
+@media(max-width:760px){
+ body>#walk{left:115px;top:104px;height:34px;padding:0 11px}
+}
+@media(max-width:410px){
+ body>#lang{min-width:0;padding:0 8px}
+ body>#lang svg,body>#walk svg{display:none}
+ body>#walk{left:84px;padding:0 10px}
+}
+@media(max-width:350px){
+ body>#lang{padding:0 6px;font-size:11px}
+ body>#walk{left:73px;padding:0 7px;font-size:11px}
+}
+@media(max-height:540px) and (min-width:551px){body>#walk{left:170px;top:64px}}
+@media(max-height:540px) and (max-width:550px){body>#walk{top:109px}}
+
+/* Studio. The editor uses a narrower stage. */
+#models:not([hidden])~#walk{left:355px}
+@container stage (min-width:1021px) and (max-width:1320px){
+ #stage:has(#models:not([hidden])) #toast{top:131px}
+}
+@container stage (max-width:1020px){
+ #stage>#walk,#stage>#models:not([hidden])~#walk{left:auto;right:16px;top:78px}
+}
+@container stage (max-width:760px){
+ #stage>#walk{left:174px;right:auto;top:129px}
+ #stage>#models:not([hidden])~#walk{left:341px;right:auto;top:129px}
+}
+@container stage (max-width:620px){
+ #stage>#walk{left:171px;top:118px}
+ #stage>#models:not([hidden])~#walk{left:338px;top:118px}
+}
+@media(max-width:430px){
+ #stage>#walk{left:156px;height:37px;padding:0 10px}
+ #stage>#models:not([hidden])~#walk{left:313px}
+}
+@media(max-width:398px) and (min-height:516px){
+ body:not(.edit) #stage:has(#models:not([hidden])) #mode{left:9px}
+ body:not(.edit) #stage:has(#models:not([hidden])) #mode button{font-size:11px;padding:0 7px}
+ body:not(.edit) #stage:has(#models:not([hidden])) #mode svg,
+ body:not(.edit) #models [data-model=detailed]::before{display:none}
+ body:not(.edit) #models{left:117px;width:116px}
+ body:not(.edit) #models button{font-size:11px;padding:0 4px}
+ #stage>#models:not([hidden])~#walk{left:240px;padding:0 8px;font-size:11px}
+}
+@media(max-height:515px){
+ #stage>#walk{top:68px;left:172px;right:auto;padding:0 10px}
+ #stage>#models:not([hidden])~#walk{left:338px;right:auto;top:68px}
+ @container stage (max-width:735px){
+  #stage>#walk,#stage>#models:not([hidden])~#walk{left:auto;right:10px;top:62px;height:38px}
+ }
+ @container stage (max-width:530px){
+  #stage>#walk,#stage>#models:not([hidden])~#walk{left:177px;right:auto;top:111px;height:37px}
+  body:not(.edit) #stage #toast,body:not(.edit) #stage #measure{top:155px}
+ }
+}

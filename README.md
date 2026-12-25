@@ -1,6 +1,6 @@
 # Little L
 
-[Open the demo](https://yo4e.github.io/LittleL/?lang=en) · [Compare the island models](https://yo4e.github.io/LittleL/studio.html?lang=en&model=detailed&render=real&view=pier) · [日本語で読む](#日本語)
+[Open the demo](https://yo4e.github.io/LittleL/?lang=en) · [Walk through the birches](https://yo4e.github.io/LittleL/?lang=en&render=real&walk=1) · [Compare the island models](https://yo4e.github.io/LittleL/studio.html?lang=en&model=detailed&render=real&view=pier) · [日本語で読む](#日本語)
 
 Little L is a language for describing animated 3D worlds. The language and its Classic renderer fit in a [32,158-byte JavaScript module](dist/little-l.mjs). An optional second renderer, **Real**, adds surface relief, foliage, underwater views and light scattering effects.
 
@@ -25,6 +25,18 @@ We asked an AI to make two changes while the scene was running. Its [833-byte JS
 Both views use Real. The [detailed model](worlds/harbor-detailed.ll) uses the same language and accepts the same balloon and dusk edits as the [original](worlds/harbor.ll). Open **Code** to edit either one. Switching models replaces the source and supports **Undo**. The switch locks while you have a draft and disappears for custom worlds.
 
 The studio loads [real.js](dist/real.js) only when requested. Both renderers and the language together take **91,819 B** uncompressed. The editor, examples and runtime memory are separate. Save **HTML** in Real to get both renderers in one offline file. Save in Classic for a smaller Classic player. [Rendering and measurement notes](docs/real.md)
+
+## Walk through a world
+
+[Follow the path to the post office](https://yo4e.github.io/LittleL/?lang=en&render=real&walk=1) or [walk up the steps from the pier](https://yo4e.github.io/LittleL/studio.html?lang=en&model=detailed&render=real&walk=1). Turn around at the top to see the sailboats from shore.
+
+| Birchwood Post Office | Lighthouse Island |
+|---|---|
+| ![A path between birch trees leads to the post office and its red mailbox](docs/images/walk-forest-en.jpg) | ![The stone steps and cottages seen at eye level from the pier](docs/images/walk-pier-en.jpg) |
+
+Select **Walk** in any of the four demos. Move with **WASD**, drag to look around and hold **Shift** to walk faster. You can also steer with the arrow keys and look down or up with **Q/E**. On a touchscreen, use the left stick and drag with a second finger. **Orbit** or **Esc** returns to your previous view. You can walk even when animation is paused.
+
+The viewer estimates floors and obstacles from simple shapes. You can climb the steps of the Desert Clock and walk inside the central Sky Garden pavilion. The houses are still closed. The public studio includes walking in saved HTML players. The small offline builds in `dist/` remain unchanged.
 
 ## Try the studio
 
@@ -127,7 +139,7 @@ Keep the copyright and license notice when redistributing Little L or its bundle
 
 ## 日本語
 
-[体験サイトを開く](https://yo4e.github.io/LittleL/?lang=ja) · [English](#little-l)
+[体験サイトを開く](https://yo4e.github.io/LittleL/?lang=ja) · [白樺の森を歩く](https://yo4e.github.io/LittleL/?lang=ja&render=real&walk=1) · [English](#little-l)
 
 Little L は、動く 3D 世界を記述する言語です。言語と標準の描画エンジン Classic が [32,158 バイトの JavaScript モジュール](dist/little-l.mjs)に収まります。もう一つの描画エンジン **Real** を選ぶと、素材の凹凸や枝葉、水中の景色、光のにじみが加わります。
 
@@ -152,6 +164,18 @@ Little L は、動く 3D 世界を記述する言語です。言語と標準の�
 両方とも Real で描いた島です。[精密版](worlds/harbor-detailed.ll)は[通常版](worlds/harbor.ll)と同じ文法で書かれ、気球と夕暮れの差分も共通です。「コード」でどちらも編集できます。造形の切り替えは世界の文章を書き換える操作で、「元に戻す」が使えます。下書きがある間は切り替えが無効になり、独自の世界にはボタンが出ません。
 
 [real.js](dist/real.js) は Real を選んだときに読み込みます。言語と両方の描画エンジンを合わせて非圧縮 **91,819 B**。エディター、作例、実行時のメモリは別です。「HTML」で保存すると、Real では両方の描画エンジンが入った単体ファイル、Classic では小さな Classic 専用プレイヤーができます。[描画の仕組みと測定条件](docs/real.md#日本語)
+
+### ワールドを歩く
+
+[白樺の小道を郵便局まで歩く](https://yo4e.github.io/LittleL/?lang=ja&render=real&walk=1)か、[桟橋から石段を上がってみてください](https://yo4e.github.io/LittleL/studio.html?lang=ja&model=detailed&render=real&walk=1)。上で振り返ると、岸からヨットが見えます。
+
+| 白樺の森の郵便局 | 灯台の島 |
+|---|---|
+| ![白樺の小道の先に郵便局と赤いポストが見える](docs/images/walk-forest-ja.jpg) | ![桟橋に立って見た石段と家](docs/images/walk-pier-ja.jpg) |
+
+4つの作例で **「歩く」** を選べます。**WASD** で移動し、ドラッグで見回します。**Shift** を押しながら移動すると早歩きです。矢印キーの上下で前後に移動、左右で旋回、**Q・E** で下と上を見られます。スマホでは左のスティックで移動し、別の指で見回します。**「俯瞰」か Esc** で元の視点に戻れます。アニメーションを止めたままでも歩けます。
+
+足場や障害物は基本図形から推定します。砂漠の時計では階段を上がれます。空中庭園の歩行範囲は中央の東屋で、島の家はまだ中に入れません。公開サイトから保存する HTML でも歩けます。`dist/` の小さなオフライン版は従来どおりです。
 
 ### スタジオで遊ぶ
 

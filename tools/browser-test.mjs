@@ -59,7 +59,7 @@ async function snap(name){
   await after();
   const {data}=await call('Page.captureScreenshot',{format:'png'});
   writeFileSync(join(dest,name+'.png'),Buffer.from(data,'base64'));
-  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue','grove-en','flight-en','grove-ja','flight-ja','harbor-real-en','harbor-real-ja','harbor-detailed-en','harbor-detailed-ja','pier-detail','grove-real-en','grove-real-ja'].includes(name)){
+  if(['garden','sands','flight','studio','garden-after','sands-after','grove','grove-far','grove-blue','grove-en','flight-en','grove-ja','flight-ja','harbor-real-en','harbor-real-ja','harbor-detailed-en','harbor-detailed-ja','walk-forest-en','walk-forest-ja','walk-pier-en','walk-pier-ja','pier-detail','grove-real-en','grove-real-ja'].includes(name)){
     const shot=await call('Page.captureScreenshot',{format:'jpeg',quality:89});
     writeFileSync(join(dest,name+'.jpg'),Buffer.from(shot.data,'base64'));
   }
@@ -124,6 +124,28 @@ try{
     assert.equal(await run("document.querySelector('h1').textContent"),'白樺の森の郵便局');
     assert.ok(await run("Array.from(document.querySelectorAll('#tabs>a')).every(a=>a.href.includes('lang=ja'))"));
     await snap('grove-ja');await checkNav();
+    const press=(key,on)=>call('Input.dispatchKeyEvent',{type:on?'keyDown':'keyUp',key});
+    const walkForward=async(level=true)=>{
+      const from=await run('walk.view(0)');
+      await press('w',true);
+      await wait('walk.view(0)[2]<'+(from[2]-.15));
+      await press('w',false);await after();
+      const to=await run('walk.view(0)');
+      if(level)assert.equal(from[1],to[1],'movement follows level ground');
+      assert.equal(await run('renderer.gl.getError()'),0);
+    };
+    const exitWalk=async()=>{
+      await press('Escape',true);await press('Escape',false);await after();
+      assert.ok(await run("!walk.active&&!document.body.classList.contains('walking')"));
+    };
+    const groveEye=await run('[...eye]');
+    await run("el('walk').click()");await mode('real');
+    assert.equal(await run("el('walk').textContent"),'俯瞰');
+    await snap('walk-forest-ja');await switchLanguage('en');await snap('walk-forest-en');
+    assert.ok(await run("Array.from(document.querySelectorAll('#tabs>a')).every(a=>a.href.includes('walk=1'))"));
+    await walkForward();await exitWalk();
+    assert.deepEqual(await run('eye'),groveEye);
+    await mode('classic');await switchLanguage('ja');
     const jpIsland=await run("document.querySelector('#tabs>a:nth-child(2)').href");
     await switchLanguage('en');
     const links=await run("Array.from(document.querySelectorAll('#tabs>a'),a=>a.href)");
@@ -148,7 +170,7 @@ try{
     async function checkNav(){
       for(const [width,height] of [[320,640],[390,844],[667,375],[768,1024],[844,390],[1024,768],[1350,854]]){
         await dims(width,height);await after();
-        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*,#lang,#mode button,#models:not([hidden]) button')).every(t=>{
+        assert.ok(await run(`Array.from(document.querySelectorAll('#tabs>*,#lang,#walk,#mode button,#models:not([hidden]) button')).every(t=>{
           const r=t.getBoundingClientRect();
           return r.left>=0&&r.right<=innerWidth&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a,button')===t;
         })`),'Pages navigation at '+width+'×'+height);
@@ -179,7 +201,14 @@ try{
     await model('detailed');
     assert.equal(await run('world.source'),fine);
     await snap('harbor-detailed-en');await switchLanguage('ja');await snap('harbor-detailed-ja');
-    await switchLanguage('en');await measure('detailedReal');
+    const orbitBefore=await run('[...view]');
+    await click('walk');await after();await snap('walk-pier-ja');
+    await switchLanguage('en');await snap('walk-pier-en');await walkForward();
+    const walked=await run('[...view]');
+    await mode('classic');await model('original');await model('detailed');await mode('real');
+    assert.deepEqual(await run('view'),walked);
+    await exitWalk();assert.deepEqual(await run('view'),orbitBefore);
+    await measure('detailedReal');
     await mode('classic');await measure('detailedClassic');
     await checkNav();
     await run('orbit(45,22,.7);clock=8;redraw=true');
@@ -222,6 +251,24 @@ try{
     await snap('pier-detail');await model('original');await click('home');
     assert.deepEqual(await run('view'),await run('world.scene.settings.view'));
     await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
+    // One thumb walks while the other pans. Cancelling both must stop movement.
+    await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    await dims(390,844);
+    await go(pathToFileURL(resolve('.tmp/pages/studio.html')).href+'?model=detailed&walk=1');
+    await after();
+    const stick=await run("(()=>{const p=$('walkPad').getBoundingClientRect();return {x:p.x+p.width/2,y:p.y+p.height/2,id:1}})()");
+    const touch=(type,...touchPoints)=>call('Input.dispatchTouchEvent',{type,touchPoints});
+    const push={...stick,y:stick.y-42},finger={x:240,y:440,id:2};
+    await touch('touchStart',stick);await touch('touchMove',push);
+    await wait('view[2]<5.81');
+    await touch('touchStart',push,finger);await touch('touchMove',push,{...finger,x:186,y:422});
+    await wait('view[3]-view[0]>-.16');
+    await touch('touchCancel');await after();
+    const held=await run('[...view]');await sleep(180);await after();
+    assert.deepEqual(await run('view'),held);
+    await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+    await dims(1350,854);
+    await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
     let realURL;
     for(const [i,name] of [[1,'harbor'],[2,'garden'],[3,'sands']]){
       await call('Page.navigate',{url:links[i]});
@@ -249,8 +296,11 @@ try{
         await switchLanguage('en');
         assert.ok(await run("flying&&$('flight').textContent==='Remove balloon'"));
       }
-      await click('transform');await after();assert.ok(await run('alternate'));
+      await click('walk');await after();assert.ok(await run('walk.active'));
+      await click('transform');await after();assert.ok(await run('alternate&&walk.active'));
+      await walkForward(name!=='sands');
       await click('codeButton');
+      assert.ok(await run('!walk.active'));
       await run("input.value+='\\n// preview';input.oninput()");
       const state=()=>run("JSON.stringify([world.snapshot(),input.value,view,tab,chosen,dirty,past,future,clock,playing])");
       const before=await state();
@@ -267,6 +317,9 @@ try{
     await wait('location.href==="about:blank"');
     await call('Page.navigate',{url:pathToFileURL(resolve('.tmp/pages/flight.html')).href});
     await wait("document.title==='Little L · World'&&document.querySelector('button').textContent==='Play'");
+    await run("document.getElementById('walk').click()");
+    await wait("document.body.classList.contains('walking')");
+    await run("document.getElementById('walk').click()");
     await run("document.getElementById('lang').click()");
     assert.equal(await run("document.querySelector('button').textContent"),'再生');
     await run("document.getElementById('lang').click()");
@@ -274,6 +327,8 @@ try{
     await call('Page.navigate',{url:'about:blank'});await wait('location.href==="about:blank"');
     await call('Page.navigate',{url:realURL});
     await wait('document.documentElement.dataset.render==="real"');
+    await run("document.getElementById('walk').click()");
+    await wait("document.body.classList.contains('walking')");
     assert.equal(await run('document.querySelector("p").textContent'),'');
     assert.equal(await run('document.querySelector("canvas").getContext("webgl2").getError()'),0);
     await run("document.querySelector('#mode [data-render=classic]').click()");
